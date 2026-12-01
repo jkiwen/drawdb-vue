@@ -324,6 +324,8 @@
   "layout_flow": "テーブルをフロー状に配置",
   "layout_grid": "テーブルをグリッド状に配置",
   "layout_group": "配置",
+  "layout_confirm_title": "大きなダイアグラムにレイアウトを適用しますか？",
+  "layout_confirm_message": "{count} 個のテーブルを移動します。ロックされたテーブルはスキップされ、レイアウトは取り消せます。",
   "light": "ライト",
   "load_more": "さらに読み込む",
   "loading": "読み込み中...",

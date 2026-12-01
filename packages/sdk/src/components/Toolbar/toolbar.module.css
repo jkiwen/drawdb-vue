@@ -100,3 +100,64 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+/* The confirmation of a layout on a large scope (plan Task 4). The overlay
+   mirrors the shell the import wizard uses: a fixed centered panel, no
+   Naive modal. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  background: rgb(0 0 0 / 30%);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 360px;
+  max-width: 92vw;
+  padding: 16px;
+  border: 1px solid var(--ddb-border, var(--toolbar-border, #d9d9d9));
+  border-radius: 8px;
+  background: var(--ddb-surface, #fff);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+}
+
+.dialogTitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ddb-text, var(--toolbar-fg, #333333));
+}
+
+.dialogMessage {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ddb-text-muted, #666666);
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialogButton {
+  padding: 4px 14px;
+  border: 1px solid var(--ddb-border, var(--toolbar-border, #d9d9d9));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ddb-text, var(--toolbar-fg, #333333));
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dialogPrimary {
+  border-color: var(--ddb-accent, #175e7a);
+  background: var(--ddb-accent, #175e7a);
+  color: #fff;
+}

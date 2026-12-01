@@ -324,6 +324,8 @@
   "layout_flow": "Plasser tabellene i en flyt",
   "layout_grid": "Plasser tabellene i et rutenett",
   "layout_group": "Oppsett",
+  "layout_confirm_title": "Bruk layout på et stort diagram?",
+  "layout_confirm_message": "Dette flytter {count} tabeller. Låste tabeller hoppes over, og layouten kan angres.",
   "light": "Lys",
   "load_more": "Last inn flere",
   "loading": "Laster...",

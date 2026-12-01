@@ -324,6 +324,8 @@
   "layout_flow": "Panga majedwali kwa mtiririko",
   "layout_grid": "Panga majedwali kwenye gridi",
   "layout_group": "Mpangilio",
+  "layout_confirm_title": "Kutumia mpangilio kwenye mchoro mkubwa?",
+  "layout_confirm_message": "Hii itahamisha meza {count}. Meza zilizofungwa zitarukwa na mpangilio unaweza kufutwa.",
   "light": "Mwangaza",
   "load_more": "Pakia zaidi",
   "loading": "Inapakia...",

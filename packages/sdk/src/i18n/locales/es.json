@@ -324,6 +324,8 @@
   "layout_flow": "Colocar las tablas en un flujo",
   "layout_grid": "Colocar las tablas en una cuadrícula",
   "layout_group": "Disposición",
+  "layout_confirm_title": "¿Aplicar la distribución a un diagrama grande?",
+  "layout_confirm_message": "Esto moverá {count} tablas. Las tablas bloqueadas se omiten y la distribución se puede deshacer.",
   "light": "Claro",
   "load_more": "Cargar más",
   "loading": "Cargando...",

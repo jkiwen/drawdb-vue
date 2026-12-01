@@ -324,6 +324,8 @@
   "layout_flow": "Aranjează tabelele într-un flux",
   "layout_grid": "Aranjează tabelele într-o grilă",
   "layout_group": "Aranjare",
+  "layout_confirm_title": "Aplicare aranjament pe o diagramă mare?",
+  "layout_confirm_message": "Aceasta va muta {count} tabele. Tabelele blocate sunt sărite, iar aranjamentul poate fi anulat.",
   "light": "Luminos",
   "load_more": "Încarcă mai multe",
   "loading": "Se încarcă...",

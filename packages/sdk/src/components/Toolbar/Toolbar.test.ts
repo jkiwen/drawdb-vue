@@ -370,6 +370,55 @@ test("the layout applies to the selection when there is one (Q1)", async () => {
   wrapper.unmount();
 });
 
+function makeLargeDiagram(count = 51) {
+  const tables = Array.from(
+    { length: count },
+    (_, i) => ({ ...makeTable(`t_${i}`, i * 40 + 40, 100) as object, fields: [] }),
+  ) as never[];
+  const before = Array.from({ length: count }, (_, i) => ({ x: i * 40 + 40, y: 100 }));
+  return { tables, before };
+}
+
+test("a layout that would move more than 50 tables asks for confirmation", async () => {
+  const ctx = mountToolbar();
+  const { tables, before } = makeLargeDiagram();
+  ctx.diagram.setDiagram({ ...ctx.diagram.diagram, tables } as never);
+  await ctx.wrapper.vm.$nextTick();
+
+  await ctx.wrapper.find('[data-testid="toolbar-layout-grid"]').trigger("click");
+
+  const dialog = ctx.wrapper.find('[data-testid="layout-confirm"]');
+  assert.ok(dialog.exists());
+  assert.ok(dialog.text().includes("51"));
+
+  await ctx.wrapper.find('[data-testid="layout-confirm-cancel"]').trigger("click");
+  assert.ok(!ctx.wrapper.find('[data-testid="layout-confirm"]').exists());
+  // Cancel left every table where it was.
+  assert.deepEqual(
+    ctx.diagram.diagram.tables.map((t) => ({ x: t.x, y: t.y })),
+    before,
+  );
+  ctx.wrapper.unmount();
+});
+
+test("confirming the dialog applies the pending layout", async () => {
+  const ctx = mountToolbar();
+  const { tables, before } = makeLargeDiagram();
+  ctx.diagram.setDiagram({ ...ctx.diagram.diagram, tables } as never);
+  await ctx.wrapper.vm.$nextTick();
+
+  await ctx.wrapper.find('[data-testid="toolbar-layout-auto"]').trigger("click");
+  assert.ok(ctx.wrapper.find('[data-testid="layout-confirm"]').exists());
+
+  await ctx.wrapper.find('[data-testid="layout-confirm-apply"]').trigger("click");
+  assert.ok(!ctx.wrapper.find('[data-testid="layout-confirm"]').exists());
+  assert.notDeepEqual(
+    ctx.diagram.diagram.tables.map((t) => ({ x: t.x, y: t.y })),
+    before,
+  );
+  ctx.wrapper.unmount();
+});
+
 // —— Alignment group (6.5) ——
 
 test("alignment needs two targets and the reason shows in the tooltip", async () => {

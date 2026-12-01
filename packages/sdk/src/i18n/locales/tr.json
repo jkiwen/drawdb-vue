@@ -324,6 +324,8 @@
   "layout_flow": "Tabloları akış hâlinde yerleştir",
   "layout_grid": "Tabloları ızgara hâlinde yerleştir",
   "layout_group": "Yerleşim",
+  "layout_confirm_title": "Büyük bir diyagrama yerleşim uygulansın mı?",
+  "layout_confirm_message": "Bu, {count} tabloyu taşır. Kilitli tablolar atlanır ve yerleşim geri alınabilir.",
   "light": "Açık",
   "load_more": "Daha fazla yükle",
   "loading": "Yükleniyor...",

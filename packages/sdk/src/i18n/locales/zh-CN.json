@@ -324,6 +324,8 @@
   "layout_flow": "将表按流向排列",
   "layout_grid": "将表按网格排列",
   "layout_group": "布局",
+  "layout_confirm_title": "要对这个大型图表执行布局吗？",
+  "layout_confirm_message": "将移动 {count} 张表。锁定的表会被跳过，布局可以撤销。",
   "light": "浅色",
   "load_more": "加载更多",
   "loading": "加载中...",

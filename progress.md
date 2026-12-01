@@ -775,3 +775,13 @@ P7 计划记录的偏差「导入报告只有模态内计数与列表，告警�
 4. **测试**：`use-alerts.test.ts` 新增 6 例（归档只收 error/warning、表/字段 subject 解析、subject 消失时无 target、focus 走 ui store、重复导入去重到最新、无 imports 的图没有归档通道）；全量 **1447 pass / fail 0**（开工前 1441），`pnpm typecheck` 五段 0 错，`use-alerts.ts` 289 行未触 300 行门禁。
 5. **文档同步**：P7 计划的「执行偏差记录」标注已补齐（2026-11-08）。
 
+## 大表布局确认对话框关了 P5 Task 4 的第一个缺口（2026-11-08）
+
+P5 计划「第二轮补齐后的剩余缺口」里 Task 4 挂着的「布局前的『>50 表确认』对话框」本次落地：
+
+1. **`ToolbarLayout.vue` 拦截布局请求**：`request()` 先算 `diagram.targetTables(ui.selectedTableIds)`（选择优先 Q1、锁定表已跳过 Q6），目标数 ≤50 直接执行（原行为不变）；>50 进 `pending` 态渲染确认模态（fixed 遮罩 + 居中面板，沿用 ImportWizard 的壳模式，SDK 无 Naive 模态的先例），Esc/取消按钮关闭，确认后执行原命令（Grid/Flow/Auto 三个入口同走一条路径，全部可 undo）。阈值抽成 `LARGE_LAYOUT_THRESHOLD = 50`。
+2. **样式进 `toolbar.module.css`**：`.overlay/.dialog/.dialogTitle/.dialogMessage/.dialogActions/.dialogButton(.dialogPrimary)`，全部走 `--ddb-*` 设计令牌。`ToolbarLayout.vue` 118 行，未触 300 行门禁。
+3. **i18n**：新增 `layout_confirm_title`、`layout_confirm_message`（带 `{count}`）两键，`scripts/add-layout-confirm-i18n.mjs` 一次性插入全部 51 个语言文件（真翻译，非英文占位；脚本用完即删）。按钮复用既有通用键 `cancel`/`confirm`。
+4. **测试**：`Toolbar.test.ts` 新增 2 例（51 表点 Grid → 弹窗显示数量、取消后位置原样；Auto 路径确认后表格确实移动）；全量 **1449 pass / fail 0**（开工前 1447），`pnpm typecheck` 五段 0 错。
+5. **文档同步**：P5 计划剩余缺口清单标注该对话框已交付（2026-11-08）。
+

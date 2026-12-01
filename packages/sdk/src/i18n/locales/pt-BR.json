@@ -324,6 +324,8 @@
   "layout_flow": "Disponha as tabelas em um fluxo",
   "layout_grid": "Disponha as tabelas em uma grade",
   "layout_group": "Disposição",
+  "layout_confirm_title": "Aplicar o layout a um diagrama grande?",
+  "layout_confirm_message": "Isso moverá {count} tabelas. Tabelas bloqueadas são ignoradas e o layout pode ser desfeito.",
   "light": "Claro",
   "load_more": "Carregar mais",
   "loading": "Carregando...",
