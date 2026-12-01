@@ -228,7 +228,7 @@
 
 ### 第二轮补齐后的剩余缺口
 
-- Task 4：布局前的「>50 表确认」对话框；Print / PrintPreview（Q8 形态已定，属后续阶段）。
-- Task 5：总览条点击跳诊断；R15 整表折叠物理列；字段级独立详情面板。
+- Task 4：布局前的「>50 表确认」对话框（✅ 已交付 2026-11-08，见 progress.md）；Print / PrintPreview（✅ 实际已于 2026-10-30 随「type system left the editor」一波交付——components/Print/ 五件 + DrawDBEditor 接线，progress.md:622-624 有记录；本清单当时未同步）。
+- Task 5：总览条点击跳诊断（✅ 已交付 2026-11-08，见 progress.md）；R15 整表折叠物理列；字段级独立详情面板。
 - Task 6：max 态的 50% 视口上限；Trace 的性能计数；导入/导出/保存事件写日志。
 - 跨阶段：Q4 的 36px 窄栏 + 类目图标浮层；P2' 的约束/索引双名对象与条目区；P6 的 DSM 与首选项（`ToolbarConfig` 目前只 emit `config:open`）。
