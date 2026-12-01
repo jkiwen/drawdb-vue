@@ -70,14 +70,14 @@ erwin 官方 Bookshelf（Quest Software 官方文档站）：
 | spec §4.2 / §6.4 换库提示确认转换 | https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/User%20Guides/erwin%20Help/Data_Types_and_Data_Type_Standards.html | `references/erwin/html/Data_Types_and_Data_Type_Standards.html` | `:226` | 已锚定 |
 | spec §7.1 显示 Attribute Domain | https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/User%20Guides/erwin%20Help/Set_Entity_Display_Preferences.html | `references/erwin/html/Set_Entity_Display_Preferences.html` | `:221` | 已锚定 |
 | spec §11 XML Standard vs Repository | https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/User%20Guides/erwin%20Help/Save_a_Model_in_XML_Format_XML_Export.html | `references/erwin/html/Save_a_Model_in_XML_Format_XML_Export.html` | `:222` | 已锚定 |
-| spec §3.3 Domain 对象构成 | https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/User%20Guides/erwin%20Help/Data_Types_and_Data_Type_Standards.html | `references/erwin/html/Data_Types_and_Data_Type_Standards.html` | — | **行号待补** |
-| spec §8 Domain 的物理类型 + Schema | https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/User%20Guides/erwin%20Help/Data_Types_and_Data_Type_Standards.html | `references/erwin/html/Data_Types_and_Data_Type_Standards.html` | — | **行号待补** |
+| spec §3.3 Domain 对象构成 | https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/PDFs/Implementation%20Guide.pdf（PDF 第 66–71 页，「Creating and Using Domains」章） | `references/erwin/extracts/impl-guide-domains.txt` | `:42`、`:46`（逻辑 edit mode）、`:76`、`:80`、`:83`、`:85`、`:87`（物理 edit mode）、`:120`（non-inheritable） | 已锚定 |
+| spec §8 Domain 的物理类型 + Schema | https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/PDFs/Implementation%20Guide.pdf（PDF 第 68 页，「Add a Domain in the Physical Edit Mode」） | `references/erwin/extracts/impl-guide-domains.txt` | `:76`、`:83` | 已锚定 |
 
 ### 行号待补清单
 
-| 待补项 | 官方页级 URL | 缓存副本检索结果 | 候选来源 | 状态 |
-|---|---|---|---|---|
-| Domain 持有可继承/不可继承属性；逻辑 edit mode 有 Logical Data Type、物理 edit mode 有 Physical Data Type（可带 Schema / Anchored to Type / Distinct Type）；支持 Logical Only / Physical Only | https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/User%20Guides/erwin%20Help/Data_Types_and_Data_Type_Standards.html | 该页缓存件（`.html` / `.txt`）全文无 `Domain`、`Physical Data Type`、`Anchored to Type`、`Distinct Type` 字样，无法定位精确事实 | Implementation Guide PDF 抽取件：`references/erwin/extracts/impl-guide-domains.txt:113`、`references/erwin/extracts/implementation-guide-15.0-fulltext.txt`（PDF 无页内行号，待确认对应官方页/章节后再补锚点） | **行号待补**（结论按"待校对"处理） |
+（2026-11-08 清空：Domain 两条已改锚 Implementation Guide PDF 抽取件并登记为「已锚定」，
+见上表最后两行。原候选来源 `impl-guide-domains.txt:113` 经复核，精确事实行号为
+`:42`/`:46`/`:76`/`:80`/`:83`/`:85`/`:87`/`:120`。）
 
-> 待补说明：以上两条引用在 spec 中已按规则回退为**页级 URL** 并就地标注「行号待补」，
-> 不写入任何臆造行号；补齐锚点后请回到本表更新状态，并同步 spec 中的标注。
+> 待补规则：引用点若在某官方 URL 的缓存件中定位不到支撑结论的精确事实，回退为**页级 URL**
+> 并就地标注「行号待补」、登记入上表，结论按"待校对"处理；**不得臆造行号**。补齐锚点后回本表更新状态，并同步 spec 中的标注。

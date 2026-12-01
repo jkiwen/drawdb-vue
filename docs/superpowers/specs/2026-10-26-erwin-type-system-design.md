@@ -297,7 +297,7 @@ export interface LogicalTypeFamily {
 
 ### 3.3 逻辑域（Domain）
 
-erwin 官方的 Domain 机制（`references/erwin/html/Data_Types_and_Data_Type_Standards.html`，官方页级 URL：https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/User%20Guides/erwin%20Help/Data_Types_and_Data_Type_Standards.html；**行号待补**）
+erwin 官方的 Domain 机制（Implementation Guide 15.0「Creating and Using Domains」章，官方 PDF：https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/PDFs/Implementation%20Guide.pdf；缓存抽取件 `references/erwin/extracts/impl-guide-domains.txt:42`、`:46`、`:76`、`:80`、`:83`、`:85`、`:87`，non-inheritable 佐证 `:120`）
 不是单向别名，而是**逻辑类型 + 物理类型 + 可选父域 + 可继承属性**的完整对象：
 
 > Domain 持有可继承属性与不可继承属性；**逻辑 edit mode 下有 Logical Data Type，
