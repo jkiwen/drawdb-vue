@@ -10,7 +10,69 @@ packages follow [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
-The commits of this section, in the order they landed:
+### @drawdb/vue-sdk
+
+- The issues panel carries a third channel: the diagnostics of the last import
+  are archived with the diagram, so a rejected or partly applied erwin import
+  stays readable after the import wizard is closed. The subject of a message
+  is resolved back to its table or field when the diagram is displayed, the
+  message can be clicked to jump to it, and a repeated import of the same
+  problem keeps only the newest one.
+- The layout of a large diagram asks before it moves the tables: more than
+  fifty tables in one operation open a confirmation first, because a grid or
+  an automatic arrangement of a hundred tables is expensive to undo by hand.
+- The field overview of a table is a button: it opens the issues tab on the
+  diagnostics of that table, the same way the validate command does.
+
+## 0.2.0
+
+The second version closes the gap with the React application of drawDB. Every
+capability of the phase 2 plan is in the SDK now, with the tests to hold it.
+
+### @drawdb/core
+
+- The quality validation of a diagram: `validateDiagram` reports structured
+  issues with a code, a severity and the parameters of the message, for the
+  tables, the fields, the indices, the constraints, the types, the enums, the
+  views and the relationships.
+- The automatic layout with dagre (`autoArrange`) and the inference of the
+  relationships from the foreign keys (`inferRelationships`).
+- The import and the export of a diagram as JSON (`exportDiagramJson`,
+  `importDiagramJson`), including the legacy `.ddb` shape and the diagnostics
+  of a rejected file.
+- The missing commands: the batch of relationships, the automatic layout and
+  the rest of the table, field and relationship operations.
+- The type registry and the plugins gained the entries the editors needed.
+
+### @drawdb/vue-sdk
+
+- The canvas can be edited in place: the relationships are drawn between two
+  handles, the fields are reordered by dragging, the tables are locked and the
+  viewport is zoomed, with the minimap.
+- The side panel carries every editor of the React application: the views, the
+  types, the enums, the custom types, the SQL header and the issues panel.
+- The dialogs: the SQL preview, the import (SQL, DBML and JSON), the image
+  export and the automatic relationships.
+- The fullscreen mode, the image export (`exportPng`) and the keyboard driven
+  editing.
+- The stores gained the actions of the phase 2 features and the selection was
+  split into a store of its own.
+
+### drawdb-vue-app
+
+- The application imports and exports a diagram as JSON, arranges the tables
+  and opens the issues of the diagram from its own toolbar.
+
+### The workspace
+
+- The workspace test runner runs every spec of every package in one process,
+  with the Vue single file components compiled on the fly and the mocks of the
+  UI library.
+
+### The polish of the canvas and the chrome
+
+The work below landed after the plan and ships in the same version. The
+commits, in the order they landed:
 
 | Commit | Content |
 |---|---|
@@ -50,7 +112,7 @@ release, and nothing read the movement of the pointer in between. A release
 outside of the canvas never ended the gesture, and a click recorded a move of
 zero.
 
-### @drawdb/vue-sdk
+#### @drawdb/vue-sdk
 
 - The first stylesheet of the SDK (`packages/sdk/src/components/Canvas/canvas.css`):
   the dotted background of the canvas, the table with its border, its shadow and
@@ -101,7 +163,7 @@ zero.
   transition of the editor is dropped to one millisecond when the system asks
   for a reduced motion.
 
-### @drawdb/core
+#### @drawdb/core
 
 - The classification of the types and their colours (`classifyTypeFamily`,
   `typeColor`, `TYPE_COLORS`), so that the canvas paints the type of a field
@@ -110,7 +172,7 @@ zero.
   group of elements — an area and the tables inside it — is one entry of the
   history and one undo puts them all back.
 
-### drawdb-vue-app
+#### drawdb-vue-app
 
 - The shell of the application follows the same tokens as the editor: one
   spacing rhythm, one type scale, a visible focus ring on every control, a
@@ -122,7 +184,7 @@ zero.
   `.visually-hidden` rule the import button relies on was referenced but never
   declared, so the raw control of the browser was drawn next to the button.
 
-### The example
+#### The example
 
 - The example is now a harness with two pages: the page of the SDK and the
   page of the application, which mounts the real `drawdb-vue-app`. Each page
@@ -130,14 +192,14 @@ zero.
   its buttons, the component area of the SDK and the core area the test
   asserts on — so it is clear who owns what.
 
-### The workspace
+#### The workspace
 
 - The build of the distribution of the SDK creates the directory of a new
   stylesheet instead of failing with `ENOENT`.
 - The task graph of turbo is named `tasks`, which is the name turbo 2 expects;
   the old name `pipeline` was rejected by the installed version.
 
-### The menu, the dialogs and the tests that drive them
+#### The menu, the dialogs and the tests that drive them
 - **@drawdb/vue-sdk**: the menu of the editor answers on its own. `runEditorMenu(key, actions)` runs the action behind a key of the menu and returns whether the editor handled it; `isHostOwnedMenuKey(key)` names the five keys that belong to the host application (a new diagram, an opened file, the relationship editor, the documentation and the page about). The commands of the editor gained `deleteSelection()` and `exportJson()`.
 - **@drawdb/vue-sdk**: the dialogs live in the SDK and share their state through a store (`sqlPreview`, `import`, `imageExport`, `autoRelationships`, with the format of the preview and of the import). The preview names its format, the import names the format and the database, and the export of an image reads the live canvas for its preview.
 - **@drawdb/core**: the IndexedDB adapter writes a plain copy of a diagram. The structured clone of the browser refuses a reactive proxy, so saving a diagram that the editor had touched failed.
@@ -145,7 +207,7 @@ zero.
 - **The end to end tests of the application**: the commands of a plugin and the validation, the SQL of MySQL, PostgreSQL and SQLite, the editing of a table in the side panel, the language of the editor and the persistence in the browser.
 - **The workspace**: the mock of the UI library of the specifications holds the container `NConfigProvider` and the `NGlobalStyle`, so the specifications that mount the editor no longer report unresolved components.
 
-### The defects of the canvas and the work that closed them
+#### The defects of the canvas and the work that closed them
 - **@drawdb/core**: the area carries an optional `collapsed` flag and an optional `locked` flag next to its `color`, so a folded or a locked area survives the round trip of the diagram JSON and the storage of the browser. The `Area` gained a unit specification of its own.
 - **@drawdb/vue-sdk**: the membership rule of an area is the **overlap of the two rectangles** and not the corner of the element any more (`areaHolds` in `packages/sdk/src/utils/elements.ts`). An element that lies in an area belongs to it, even when it hangs over the edge, so the fold, the lock and the drag answer the same question the same way. The rule still needs no field in the model, so a diagram keeps its arrangement through a round trip of the JSON.
 - **@drawdb/vue-sdk**: a collapsed area hides the tables, the notes and the views it holds, and the relationships that reach out of it are counted on a badge of the title bar (`AreaLinkBadge.vue`) instead of being lost. The fold and the expand are one undoable command each.
@@ -157,51 +219,6 @@ zero.
 - **@drawdb/vue-sdk**: the type of a field is reachable. The hover of the row took the marks of the field away, so the name of the field stretched over the type and the double click opened the wrong input. The marks keep their own place now.
 - **@drawdb/vue-sdk**: a note is an element of the canvas and not a picture: it is dragged, resized, written in and locked. A drag that ends outside of the canvas lands on the grid, like the reference does.
 - **@drawdb/vue-sdk**: the drag of the pointer is written on the screen while the pointer moves, and the release writes the whole gesture once.
-
-## 0.2.0
-
-The second version closes the gap with the React application of drawDB. Every
-capability of the phase 2 plan is in the SDK now, with the tests to hold it.
-
-### @drawdb/core
-
-- The quality validation of a diagram: `validateDiagram` reports structured
-  issues with a code, a severity and the parameters of the message, for the
-  tables, the fields, the indices, the constraints, the types, the enums, the
-  views and the relationships.
-- The automatic layout with dagre (`autoArrange`) and the inference of the
-  relationships from the foreign keys (`inferRelationships`).
-- The import and the export of a diagram as JSON (`exportDiagramJson`,
-  `importDiagramJson`), including the legacy `.ddb` shape and the diagnostics
-  of a rejected file.
-- The missing commands: the batch of relationships, the automatic layout and
-  the rest of the table, field and relationship operations.
-- The type registry and the plugins gained the entries the editors needed.
-
-### @drawdb/vue-sdk
-
-- The canvas can be edited in place: the relationships are drawn between two
-  handles, the fields are reordered by dragging, the tables are locked and the
-  viewport is zoomed, with the minimap.
-- The side panel carries every editor of the React application: the views, the
-  types, the enums, the custom types, the SQL header and the issues panel.
-- The dialogs: the SQL preview, the import (SQL, DBML and JSON), the image
-  export and the automatic relationships.
-- The fullscreen mode, the image export (`exportPng`) and the keyboard driven
-  editing.
-- The stores gained the actions of the phase 2 features and the selection was
-  split into a store of its own.
-
-### drawdb-vue-app
-
-- The application imports and exports a diagram as JSON, arranges the tables
-  and opens the issues of the diagram from its own toolbar.
-
-### The workspace
-
-- The workspace test runner runs every spec of every package in one process,
-  with the Vue single file components compiled on the fly and the mocks of the
-  UI library.
 
 ## 0.1.0
 
