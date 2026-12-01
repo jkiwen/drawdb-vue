@@ -1,6 +1,6 @@
 # P2' — 键与约束对象化实施计划
 
-**Status:** 执行中（2026-10-30）——Task 1–7 已交付；Task 8 剩「删除旧属性」一步
+**Status:** 已完成（2026-11-02）——Task 1–8 全部交付（commit `62a6eb6` 删除旧属性形状）
 **Spec:** [`docs/superpowers/specs/2026-10-26-erwin-type-system-design.md`](../specs/2026-10-26-erwin-type-system-design.md) §3.8.3（裁决 1/2/3/5/6/7）、§3.5（INV-8/9/10）、§7.1（条目区）、§8（诊断通道）
 **前置:** P1–P4（双层模型、解析器、lint、导出接入）与 P5（编辑器 UI）均已合并
 
