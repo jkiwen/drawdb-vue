@@ -764,3 +764,14 @@ Physical Data Type + Schema）所在页面的缓存件全文没有 `Domain` / `P
 2. **源码里最后一条 TODO 关闭**：Postgres 导出此前把 `diagram.types` 一律物化成 `CREATE TYPE`，而引用这些名字的列写的是裸名字（`"role" user_role`），一个不是裸小写标识符的名字（`Address`、`user role`）在导出里就散了。新增 `packages/core/src/export/postgres-types.ts`：`buildTypeNameResolver()` 按名字（不分大小写）找出图自己声明的枚举与自定义类型，`isBuiltin` 先问一句，**方言自带的类型不会被自定义类型遮蔽**；`materialiseCustomType()` 写出 `CREATE TYPE`，其字段若指向另一个自定义类型就写被引号包起来的名字。`postgres.ts` 用解析器改写列的类型引用，于是 `"addr" "Address"` 与 `CREATE TYPE "Address"` 对得上。原来那条 TODO 换成裁决说明：**自定义类型的物化与内联之争、以及携带来源的标记，留给下一阶段**。测试：`postgres-types.test.ts` 6 例、`postgres.test.ts` 新增 4 例（core 534 pass）。
 3. **侧栏不再把英文写进界面**：`CustomTypesTab.vue`、`NotesTab.vue`、`RelationshipsTab.vue`、`EnumsTab.vue`、`ViewsTab.vue`、`AreasTab.vue`、`TablesTab.vue` 里的空状态、按钮与占位文字改从 `t()` 取（`no_custom_types`、`no_notes`、`no_relationships`、`no_views`、`no_enums`/`add_enum`、`no_areas`、`add_custom_type`、`search`、`name`、`type`、`add_field` 等），新增的两个键 `no_areas`、`untitled_note` 在**全部 51 个语言文件**里都是真翻译（不是英文占位）。测试：`packages/sdk/src/components/SidePanel/side-panel-locales.test.ts` 3 例（英文原样、中文跟随 locale）。
 4. **门禁**：`pnpm typecheck` 退出码 0（core / SDK / app / example / e2e 五段）；`node --experimental-strip-types scripts/run-tests.mjs` 全量 **1441 pass / fail 0**（开工前 1428）；`no sdk file is longer than 300 lines` 与 `no app file is longer than 300 lines` 通过，`TablesTab.vue` 297 → 298 行仍在门禁内；`@drawdb/core` 与 `@drawdb/vue-sdk` 逐包构建成功（turbo 在这个沙箱里不能 fork 子进程，`turbo run build` 报 `os error 5`，故按包构建；app 的 `vue-tsc` 通过，vite 的 esbuild 同样因 `spawn EPERM` 起不来）；`pnpm e2e` 在这里不可跑（Playwright `spawn EPERM`），e2e 仍是 55 个用例。
+
+## 导入告警归档关了 P7 的最后一个偏差（2026-11-08）
+
+P7 计划记录的偏差「导入报告只有模态内计数与列表，告警归档（Q18 的第三个通道）留给后续」本次落地。设计稿 `docs/import-and-merge-design.md` §6.2 早就写了「`error`/`warning` 进入底部面板的告警 Tab（现有 `use-alerts.ts` 双通道加第三通道 `imports`），点击可跳回该表」，现在照此实现：
+
+1. **`use-alerts.ts` 的第三通道 `imports`**：`AlertSource` 扩为 `"diagram" | "dialect" | "imports"`。新通道从 `diagram.diagram.imports`（随文档携带的 `ImportSession[]`）派生，把每次已应用导入的审计条目（`ImportAuditEntry`）里 `level` 为 `error`/`warning` 的项归档成告警；`info` 条目只留审计视图，不进告警。归档**随图持久化**，重开文档仍在；会话按最新在前展开，同一 `(code, tableId, fieldId)` 经既有 `mergeAlerts()` 去重到最新一次导入。
+2. **subject 名 → 对象 id 的显示期解析**：审计条目只带 `Table[users]/Column[id]` 式的名字（`core/import/audit.ts` 的 `subjectOf` 从不写 id），归档通道在渲染时按名查当前图：表 subject 解析 `{ tableId }`，字段 subject（`users.email`）解析 `{ tableId, fieldId }`；名字对不上（表已改名/删除、中止的导入）返回 `null`，AlertsTab 按既有约定渲染为禁用行，不猜。
+3. **复用既有交互契约**：点击告警走统一的 `ui.focusIssue()`（选表/字段并滚动居中），severity 筛选、复制、导出对三个通道一视同仁，AlertsTab 无需改动（仅注释更新为「两诊断通道 + 导入归档」）。
+4. **测试**：`use-alerts.test.ts` 新增 6 例（归档只收 error/warning、表/字段 subject 解析、subject 消失时无 target、focus 走 ui store、重复导入去重到最新、无 imports 的图没有归档通道）；全量 **1447 pass / fail 0**（开工前 1441），`pnpm typecheck` 五段 0 错，`use-alerts.ts` 289 行未触 300 行门禁。
+5. **文档同步**：P7 计划的「执行偏差记录」标注已补齐（2026-11-08）。
+

@@ -52,7 +52,10 @@
 ## 执行偏差记录
 
 - 计划里「导入报告模态摘要 + 告警归档」目前只做到模态里的计数与列表；
-  告警归档（Q18 的第三个通道）留给后续。
+  告警归档（Q18 的第三个通道）留给后续。——**已补齐（2026-11-08）**：
+  `use-alerts.ts` 增加第三通道 `imports`，把 `Diagram.imports` 里 error/warning
+  审计条目归档进底部面板告警 Tab，按 subject 名解析回表/字段，点击即跳转；
+  同一 (code, target) 重复导入去重到最新一次。info 条目只留审计视图。
 - 域（Domain）只读进报告、不挂到图上：SDK 的 type-scope store 才是域的宿主，
   importer 不越层写它。
 

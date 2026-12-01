@@ -1,6 +1,6 @@
 import { computed } from "vue";
 import { scopeWithDiagram } from "@drawdb/core";
-import type { PhysicalSpec } from "@drawdb/core";
+import type { Diagram, ImportAuditEntry, PhysicalSpec } from "@drawdb/core";
 import type { LocalizedIssue } from "../../composables/use-issues.ts";
 import { useIssues } from "../../composables/use-issues.ts";
 import { useDiagramStore } from "../../stores/diagram.ts";
@@ -11,16 +11,19 @@ import { lintDialect } from "./dialect-lint.ts";
 import { useTypeScopeStore } from "../../stores/type-scope.ts";
 
 /** The channel an alert of the bottom panel comes from. */
-export type AlertSource = "diagram" | "dialect";
+export type AlertSource = "diagram" | "dialect" | "imports";
 
 /**
  * One entry of the alerts tab of the bottom panel.
  *
- * The tab merges the two diagnostic channels of the design (section 8.1):
- * the DiagramIssue list of the core validator and the DialectDiagnostic
- * list of the dialect lint. Both are recomputed from the diagram on every
- * edit and never stored; the alert carries the ids of the object it is
- * about, so a click can select and scroll to it.
+ * The tab merges three channels of the design: the two diagnostic channels
+ * of section 8.1 — the DiagramIssue list of the core validator and the
+ * DialectDiagnostic list of the dialect lint — and the import archive of
+ * section 6.2, the error/warning entries the applied imports recorded on
+ * the diagram. The diagnostic channels are recomputed from the diagram on
+ * every edit and never stored; the archive travels with the document. The
+ * alert carries the ids of the object it is about, so a click can select
+ * and scroll to it.
  *
  * A dialect diagnostic may carry a suggested physical specification; an
  * alert with `fixable` shows a button that applies it through the command
@@ -94,6 +97,38 @@ function dialectTarget(
 }
 
 /**
+ * Resolves the subject of an import audit entry to a focus target, so a
+ * click on the archive jumps back to the table (design 6.2).
+ *
+ * Audit entries name their subject (`Table[users]/Column[id]`) but never
+ * carry ids, so the archive channel resolves the name at display time; a
+ * subject the diagram no longer holds — a renamed or deleted table — gets
+ * no target rather than a guess, and the tab renders it disabled.
+ */
+function importTarget(
+  entry: ImportAuditEntry,
+  diagram: Diagram,
+): FocusIssueTarget | null {
+  const subject = entry.subject;
+  if (subject?.kind === "table" && subject.name !== undefined) {
+    const table = diagram.tables.find((item) => item.name === subject.name);
+    return table === undefined ? null : { tableId: String(table.id) };
+  }
+  if (subject?.kind === "field") {
+    const name = subject.name;
+    if (name === undefined) return null;
+    const dot = name.indexOf(".");
+    if (dot < 0) return null;
+    const table = diagram.tables.find((item) => item.name === name.slice(0, dot));
+    const field = table?.fields.find((item) => item.name === name.slice(dot + 1));
+    return table === undefined || field === undefined
+      ? null
+      : { tableId: String(table.id), fieldId: String(field.id) };
+  }
+  return null;
+}
+
+/**
  * Deduplicates, caps and orders the merged alerts (plan Task 6 item 6).
  *
  * The incoming list is the newest-first generation order of the two
@@ -120,11 +155,13 @@ export function mergeAlerts(items: AlertItem[]): AlertItem[] {
 }
 
 /**
- * The alerts of the bottom panel, merged from both diagnostic channels.
+ * The alerts of the bottom panel, merged from the two diagnostic channels
+ * and the import archive.
  *
- * The list is derived from the diagram, so it changes with every edit; the
- * dialect lint runs with the minimal empty type scope (plan Task 6 item 2:
- * compute on the fly, never store).
+ * The diagnostic list is derived from the diagram, so it changes with every
+ * edit; the dialect lint runs with the minimal empty type scope (plan Task 6
+ * item 2: compute on the fly, never store). The archive is read from the
+ * import sessions the diagram carries, so it survives a reload.
  */
 export function useAlerts(): {
   alerts: import("vue").ComputedRef<AlertItem[]>;
@@ -146,6 +183,34 @@ export function useAlerts(): {
       diagram.diagram,
       scopeWithDiagram(useTypeScopeStore().getSnapshot(), diagram.diagram),
     );
+  });
+
+  /**
+   * The archive channel: the error/warning entries the applied imports
+   * recorded on the diagram (design 6.2). Sessions are flattened newest
+   * first so a repeated import of the same file deduplicates to its latest
+   * run; `info` entries stay in the audit view and never become alerts.
+   */
+  const importAlerts = computed<AlertItem[]>(() => {
+    void diagram.revision;
+    const sessions = diagram.diagram.imports ?? [];
+    const items: AlertItem[] = [];
+    for (let index = sessions.length - 1; index >= 0; index -= 1) {
+      const session = sessions[index];
+      session.entries.forEach((entry, entryIndex) => {
+        if (entry.level === "info") return;
+        items.push({
+          id: `imports-${session.id}-${entryIndex}`,
+          source: "imports",
+          severity: entry.level,
+          code: entry.code,
+          label: entry.message,
+          target: importTarget(entry, diagram.diagram),
+          fixable: false,
+        });
+      });
+    }
+    return items;
   });
 
   const alerts = computed<AlertItem[]>(() => {
@@ -170,6 +235,9 @@ export function useAlerts(): {
         fixable: diagnostic.fixable,
         suggestion: diagnostic.suggestion,
       });
+    }
+    for (const item of importAlerts.value) {
+      items.push(item);
     }
     return mergeAlerts(items);
   });

@@ -8,10 +8,12 @@ import { useAlerts } from "./use-alerts.ts";
 
 /**
  * The alerts tab of the bottom panel: the merged list of the two
- * diagnostic channels (design section 8.1). Every entry shows a severity
- * icon, the code and the message; clicking an entry with an object selects
- * and scrolls to it. An entry whose object is gone — or that never carried
- * one, like a domain conflict — is disabled (design section 8.3).
+ * diagnostic channels and the import archive (design sections 8.1 and 6.2).
+ * Every entry shows a severity icon, the code and the message; clicking an
+ * entry with an object selects and scrolls to it. An entry whose object is
+ * gone — or that never carried one, like a domain conflict or an import
+ * skip of a table the diagram no longer holds — is disabled (design
+ * section 8.3).
  *
  * The severity filter is pure view state: it never changes the derived
  * alert list, only what the tab shows. A fixable dialect alert offers a
