@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Επιλέξτε πίνακα, σχέση ή περιοχή για επεξεργασία.",
   "edit_panel_empty_note": "Οι σημειώσεις επεξεργάζονται στον καμβά.",
   "edit_panel_fields_overview": "{count} στήλη: {paired} σε ζεύγος, {diverged} με απόκλιση | {count} στήλες: {paired} σε ζεύγος, {diverged} με απόκλιση",
+  "edit_panel_fields_overview_hint": "Εμφάνιση των διαγνώσεων αυτού του πίνακα στην καρτέλα προβλημάτων",
   "edit_panel_foreign_local": "Τοπική στήλη",
   "edit_panel_foreign_referenced": "Στήλη αναφοράς",
   "edit_panel_foreign_target": "Πίνακας αναφοράς",

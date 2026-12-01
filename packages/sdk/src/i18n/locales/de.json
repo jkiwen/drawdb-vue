@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Wählen Sie zum Bearbeiten eine Tabelle, Beziehung oder einen Bereich.",
   "edit_panel_empty_note": "Notizen werden auf der Arbeitsfläche bearbeitet.",
   "edit_panel_fields_overview": "{count} Feld: {paired} gepaart, {diverged} abweichend | {count} Felder: {paired} gepaart, {diverged} abweichend",
+  "edit_panel_fields_overview_hint": "Diagnose dieser Tabelle im Probleme-Tab anzeigen",
   "edit_panel_foreign_local": "Lokale Spalte",
   "edit_panel_foreign_referenced": "Referenzierte Spalte",
   "edit_panel_foreign_target": "Referenzierte Tabelle",

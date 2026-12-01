@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "ಸಂಪಾದಿಸಲು ಕೋಷ್ಟಕ, ಸಂಬಂಧ ಅಥವಾ ಪ್ರದೇಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
   "edit_panel_empty_note": "ಟಿಪ್ಪಣಿಗಳನ್ನು ಕ್ಯಾನ್ವಾಸ್‌ನಲ್ಲಿ ಸಂಪಾದಿಸಲಾಗುತ್ತದೆ.",
   "edit_panel_fields_overview": "{count} ಲಂಬಸಾಲು: {paired} ಜೋಡಿಯಾಗಿದೆ, {diverged} ಬೇರೆಯಾಗಿದೆ | {count} ಲಂಬಸಾಲುಗಳು: {paired} ಜೋಡಿಯಾಗಿದೆ, {diverged} ಬೇರೆಯಾಗಿದೆ",
+  "edit_panel_fields_overview_hint": "ამ ცხრილის დიაგნოსტიკის პრობლემების ჩანართში ჩვენება",
   "edit_panel_foreign_local": "ಸ್ಥಳೀಯ ಲಂಬಸಾಲು",
   "edit_panel_foreign_referenced": "ಉಲ್ಲೇಖಿತ ಲಂಬಸಾಲು",
   "edit_panel_foreign_target": "ಉಲ್ಲೇಖಿತ ಕೋಷ್ಟಕ",

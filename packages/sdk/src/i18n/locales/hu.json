@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Válasszon ki egy táblát, kapcsolatot vagy területet a szerkesztéshez.",
   "edit_panel_empty_note": "A jegyzetek a vásznon szerkeszthetők.",
   "edit_panel_fields_overview": "{count} mező: {paired} párosított, {diverged} eltérő | {count} mező: {paired} párosított, {diverged} eltérő",
+  "edit_panel_fields_overview_hint": "A tábla diagnosztikájának megjelenítése a problémák fülön",
   "edit_panel_foreign_local": "Helyi oszlop",
   "edit_panel_foreign_referenced": "Hivatkozott oszlop",
   "edit_panel_foreign_target": "Hivatkozott tábla",

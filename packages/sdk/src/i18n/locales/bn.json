@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "এডিট করতে একটি টেবিল, রিলেশন বা এরিয়া নির্বাচন করুন।",
   "edit_panel_empty_note": "নোটগুলো ক্যানভাসে এডিট করা হয়।",
   "edit_panel_fields_overview": "{count}টি ফিল্ড: {paired} জোড়া, {diverged} ভিন্ন | {count}টি ফিল্ড: {paired} জোড়া, {diverged} ভিন্ন",
+  "edit_panel_fields_overview_hint": "সমস্যা ট্যাবে এই টেবিলের ডায়াগনস্টিক দেখান",
   "edit_panel_foreign_local": "স্থানীয় কলাম",
   "edit_panel_foreign_referenced": "উল্লেখিত কলাম",
   "edit_panel_foreign_target": "উল্লেখিত টেবিল",

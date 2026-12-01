@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Velg en tabell, relasjon eller et område for å redigere det.",
   "edit_panel_empty_note": "Notater redigeres på lerretet.",
   "edit_panel_fields_overview": "{count} felt: {paired} paret, {diverged} avvikende | {count} felt: {paired} paret, {diverged} avvikende",
+  "edit_panel_fields_overview_hint": "Vis diagnostikken for denne tabellen i problemfanen",
   "edit_panel_foreign_local": "Lokal kolonne",
   "edit_panel_foreign_referenced": "Referert kolonne",
   "edit_panel_foreign_target": "Referert tabell",

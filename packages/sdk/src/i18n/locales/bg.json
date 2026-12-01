@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Изберете таблица, връзка или област, за да я редактирате.",
   "edit_panel_empty_note": "Бележките се редактират на платното.",
   "edit_panel_fields_overview": "{count} колона: {paired} в двойка, {diverged} с разминаване | {count} колони: {paired} в двойка, {diverged} с разминаване",
+  "edit_panel_fields_overview_hint": "Покажи диагностиката на тази таблица в раздела с проблеми",
   "edit_panel_foreign_local": "Локална колона",
   "edit_panel_foreign_referenced": "Реферирана колона",
   "edit_panel_foreign_target": "Реферирана таблица",

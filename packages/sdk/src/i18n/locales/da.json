@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Vælg en tabel, relation eller et område for at redigere det.",
   "edit_panel_empty_note": "Noter redigeres på lærredet.",
   "edit_panel_fields_overview": "{count} felt: {paired} parret, {diverged} afvigende | {count} felter: {paired} parret, {diverged} afvigende",
+  "edit_panel_fields_overview_hint": "Vis denne tabels diagnosticering under fanen med problemer",
   "edit_panel_foreign_local": "Lokal kolonne",
   "edit_panel_foreign_referenced": "Refereret kolonne",
   "edit_panel_foreign_target": "Refereret tabel",

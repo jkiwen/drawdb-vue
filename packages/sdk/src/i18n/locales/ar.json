@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "حدد جدولًا أو علاقة أو منطقة لتحريرها.",
   "edit_panel_empty_note": "تُحرَّر الملاحظات على لوحة الرسم.",
   "edit_panel_fields_overview": "{count} عمود: {paired} مقترن، {diverged} متباين | {count} أعمدة: {paired} مقترن، {diverged} متباين",
+  "edit_panel_fields_overview_hint": "إظهار تشخيصات هذا الجدول في تبويب المشكلات",
   "edit_panel_foreign_local": "العمود المحلي",
   "edit_panel_foreign_referenced": "العمود المرجعي",
   "edit_panel_foreign_target": "الجدول المرجعي",

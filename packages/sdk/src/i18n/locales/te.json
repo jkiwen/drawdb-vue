@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "సవరించడానికి పట్టిక, సంబంధం లేదా ప్రాంతాన్ని ఎంచుకోండి.",
   "edit_panel_empty_note": "నోట్స్ క్యాన్వాస్‌పై సవరించబడతాయి.",
   "edit_panel_fields_overview": "{count} ఫీల్డ్: {paired} జత, {diverged} భిన్నం | {count} ఫీల్డ్లు: {paired} జత, {diverged} భిన్నం",
+  "edit_panel_fields_overview_hint": "ఈ టేబుల్ యొక్క డయాగ్నోస్టిక్స్ సమస్యల ట్యాబ్‌లో చూపించు",
   "edit_panel_foreign_local": "స్థానిక కాలమ్",
   "edit_panel_foreign_referenced": "సూచిత కాలమ్",
   "edit_panel_foreign_target": "సూచిత పట్టిక",

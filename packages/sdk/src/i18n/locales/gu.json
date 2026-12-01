@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "સંપાદિત કરવા માટે ટેબલ, સંબંધ અથવા વિસ્તાર પસંદ કરો.",
   "edit_panel_empty_note": "નોંધો કેનવાસ પર સંપાદિત થાય છે.",
   "edit_panel_fields_overview": "{count} ફીલ્ડ: {paired} જોડી, {diverged} અલગ | {count} ફીલ્ડ: {paired} જોડી, {diverged} અલગ",
+  "edit_panel_fields_overview_hint": "આ ટેબલની ડાયગ્નોસ્ટિક્સને સમસ્યા ટેબમાં બતાવો",
   "edit_panel_foreign_local": "સ્થાનિક કૉલમ",
   "edit_panel_foreign_referenced": "સંદર્ભિત કૉલમ",
   "edit_panel_foreign_target": "સંદર્ભિત ટેબલ",

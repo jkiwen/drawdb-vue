@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Düzenlemek için bir tablo, ilişki veya alan seçin.",
   "edit_panel_empty_note": "Notlar tuval üzerinde düzenlenir.",
   "edit_panel_fields_overview": "{count} alan: {paired} eşleşmiş, {diverged} ayrışmış | {count} alan: {paired} eşleşmiş, {diverged} ayrışmış",
+  "edit_panel_fields_overview_hint": "Bu tablonun tanısını sorunlar sekmesinde göster",
   "edit_panel_foreign_local": "Yerel sütun",
   "edit_panel_foreign_referenced": "Başvurulan sütun",
   "edit_panel_foreign_target": "Başvurulan tablo",

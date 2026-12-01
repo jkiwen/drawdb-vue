@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "திருத்த ஒரு அட்டவணை, உறவு அல்லது பகுதியைத் தேர்ந்தெடுக்கவும்.",
   "edit_panel_empty_note": "குறிப்புகள் கேன்வாஸில் திருத்தப்படும்.",
   "edit_panel_fields_overview": "{count} புலம்: {paired} இணைந்தவை, {diverged} விலகியவை | {count} புலங்கள்: {paired} இணைந்தவை, {diverged} விலகியவை",
+  "edit_panel_fields_overview_hint": "இந்த அட்டவணையின் நோயறிதலை சிக்கல்கள் தாவலில் காட்டு",
   "edit_panel_foreign_local": "உள்ளூர் நெடுவரிசை",
   "edit_panel_foreign_referenced": "சுட்டப்பட்ட நெடுவரிசை",
   "edit_panel_foreign_target": "சுட்டப்பட்ட அட்டவணை",

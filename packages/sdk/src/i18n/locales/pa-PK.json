@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "ترمیم لئی ٹیبل، تعلق یا ایریا چنو۔",
   "edit_panel_empty_note": "نوٹس کینوس تے ترمیم ہوندے نیں۔",
   "edit_panel_fields_overview": "{count} فیلڈ: {paired} جوڑی، {diverged} وکھرا | {count} فیلڈ: {paired} جوڑی، {diverged} وکھرے",
+  "edit_panel_fields_overview_hint": "اس ٹیبل دی تشخیص مسئلے والے ٹیب وچ وکھاؤ",
   "edit_panel_foreign_local": "مقامی کالم",
   "edit_panel_foreign_referenced": "حوالہ شدہ کالم",
   "edit_panel_foreign_target": "حوالہ شدہ ٹیبل",

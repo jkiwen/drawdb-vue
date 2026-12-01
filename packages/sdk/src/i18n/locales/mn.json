@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Засваарлахын тулд хүснэгт, харилцаа эсвэл бүс сонгоно уу.",
   "edit_panel_empty_note": "Тэмдэглэлийг канвас дээр засварлана.",
   "edit_panel_fields_overview": "{count} талбар: {paired} хосолсон, {diverged} зөрүүтэй | {count} талбар: {paired} хосолсон, {diverged} зөрүүтэй",
+  "edit_panel_fields_overview_hint": "Энэ хүснэгтийн диагностикийг асуудлын табд харуулах",
   "edit_panel_foreign_local": "Локал багана",
   "edit_panel_foreign_referenced": "Лавлагаа багана",
   "edit_panel_foreign_target": "Лавлагаа хүснэгт",

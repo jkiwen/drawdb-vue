@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Wybierz tabelę, relację lub obszar, aby go edytować.",
   "edit_panel_empty_note": "Notatki edytuje się na płótnie.",
   "edit_panel_fields_overview": "{count} kolumna: {paired} w parach, {diverged} z rozbieżnością | {count} kolumny: {paired} w parach, {diverged} z rozbieżnością | {count} kolumn: {paired} w parach, {diverged} z rozbieżnością",
+  "edit_panel_fields_overview_hint": "Pokaż diagnostykę tej tabeli na karcie problemów",
   "edit_panel_foreign_local": "Kolumna lokalna",
   "edit_panel_foreign_referenced": "Kolumna referencyjna",
   "edit_panel_foreign_target": "Tabela referencyjna",

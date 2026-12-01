@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Pumili ng talahanayan, relasyon o area para i-edit ito.",
   "edit_panel_empty_note": "Ini-edit ang mga note sa canvas.",
   "edit_panel_fields_overview": "{count} field: {paired} naka-pares, {diverged} nagkaiba | {count} fields: {paired} naka-pares, {diverged} nagkaiba",
+  "edit_panel_fields_overview_hint": "Ipakita ang diagnostic ng table na ito sa tab ng mga isyu",
   "edit_panel_foreign_local": "Lokal na kolum",
   "edit_panel_foreign_referenced": "Kolum na tinutukoy",
   "edit_panel_foreign_target": "Talahanayan na tinutukoy",

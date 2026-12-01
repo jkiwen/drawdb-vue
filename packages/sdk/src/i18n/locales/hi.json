@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "एडिट करने के लिए टेबल, संबंध या एरिया चुनें।",
   "edit_panel_empty_note": "नोट्स कैनवास पर एडिट किए जाते हैं।",
   "edit_panel_fields_overview": "{count} फ़ील्ड: {paired} युग्मित, {diverged} भिन्न | {count} फ़ील्ड: {paired} युग्मित, {diverged} भिन्न",
+  "edit_panel_fields_overview_hint": "इस तालिका का निदान समस्याओं वाले टैब में दिखाएँ",
   "edit_panel_foreign_local": "स्थानीय कॉलम",
   "edit_panel_foreign_referenced": "संदर्भित कॉलम",
   "edit_panel_foreign_target": "संदर्भित टेबल",

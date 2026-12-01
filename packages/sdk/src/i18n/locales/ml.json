@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "തിരുത്താൻ ടേബിൾ, ബന്ധം അല്ലെങ്കിൽ മേഖല തിരഞ്ഞെടുക്കുക.",
   "edit_panel_empty_note": "നോട്ടുകൾ ക്യാൻവാസിൽ തിരുത്തുന്നു.",
   "edit_panel_fields_overview": "{count} ഫീൽഡ്: {paired} ജോടി, {diverged} വ്യത്യസ്തം | {count} ഫീൽഡുകൾ: {paired} ജോടി, {diverged} വ്യത്യസ്തം",
+  "edit_panel_fields_overview_hint": "ഈ ടേബിളിന്റെ ഡയഗ്നോസ്റ്റിക്സ് പ്രശ്നങ്ങളുടെ ടാബിൽ കാണിക്കുക",
   "edit_panel_foreign_local": "ലോക്കൽ കോളം",
   "edit_panel_foreign_referenced": "റഫറൻസ് കോളം",
   "edit_panel_foreign_target": "റഫറൻസ് ടേബിൾ",

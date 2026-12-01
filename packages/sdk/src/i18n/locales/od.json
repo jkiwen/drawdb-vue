@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "ସମ୍ପାଦନା କରିବାକୁ ଏକ ଟେବଲ୍, ସମ୍ପର୍କ କିମ୍ବା ଅଞ୍ଚଳ ଚୟନ କରନ୍ତୁ।",
   "edit_panel_empty_note": "ଟିପ୍ପଣୀଗୁଡ଼ିକ କ୍ୟାନଭାସରେ ସମ୍ପାଦିତ ହୁଏ।",
   "edit_panel_fields_overview": "{count} ଫିଲ୍ଡ: {paired} ଯୋଡ଼ା, {diverged} ବିଚ୍ଛିନ୍ନ | {count} ଫିଲ୍ଡଗୁଡ଼ିକ: {paired} ଯୋଡ଼ା, {diverged} ବିଚ୍ଛିନ୍ନ",
+  "edit_panel_fields_overview_hint": "ଏହି ଟେବୁଲର ଡାଇଗନୋଷ୍ଟିକସକୁ ଇସୁ ଟାବରେ ଦେଖାନ୍ତୁ",
   "edit_panel_foreign_local": "ସ୍ଥାନୀୟ କଲମ୍",
   "edit_panel_foreign_referenced": "ସନ୍ଦର୍ଭିତ କଲମ୍",
   "edit_panel_foreign_target": "ସନ୍ଦର୍ଭିତ ଟେବଲ୍",

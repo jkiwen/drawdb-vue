@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Ընտրեք աղյուսակ, հարաբերություն կամ մակերես՝ այն խմբագրելու համար։",
   "edit_panel_empty_note": "Նշումները խմբագրվում են կտավի վրա։",
   "edit_panel_fields_overview": "{count} սյունակ՝ {paired} զուգակցված, {diverged} շեղված | {count} սյունակ՝ {paired} զուգակցված, {diverged} շեղված",
+  "edit_panel_fields_overview_hint": "Ցուցադրել այս աղյուսակի ախտորոշումը խնդիրների ներդիրում",
   "edit_panel_foreign_local": "Տեղական սյունակ",
   "edit_panel_foreign_referenced": "Հղված սյունակ",
   "edit_panel_foreign_target": "Հղված աղյուսակ",

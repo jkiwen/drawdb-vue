@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Markera en tabell, relation eller ett område för att redigera det.",
   "edit_panel_empty_note": "Anteckningar redigeras på arbetsytan.",
   "edit_panel_fields_overview": "{count} fält: {paired} ihopparade, {diverged} avvikande | {count} fält: {paired} ihopparade, {diverged} avvikande",
+  "edit_panel_fields_overview_hint": "Visa diagnostiken för den här tabellen på fliken med problem",
   "edit_panel_foreign_local": "Lokal kolumn",
   "edit_panel_foreign_referenced": "Refererad kolumn",
   "edit_panel_foreign_target": "Refererad tabell",

@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Seleziona una tabella, una relazione o un'area per modificarla.",
   "edit_panel_empty_note": "Le note si modificano sulla tela.",
   "edit_panel_fields_overview": "{count} campo: {paired} abbinati, {diverged} divergenti | {count} campi: {paired} abbinati, {diverged} divergenti",
+  "edit_panel_fields_overview_hint": "Mostra la diagnostica di questa tabella nella scheda dei problemi",
   "edit_panel_foreign_local": "Colonna locale",
   "edit_panel_foreign_referenced": "Colonna referenziata",
   "edit_panel_foreign_target": "Tabella referenziata",

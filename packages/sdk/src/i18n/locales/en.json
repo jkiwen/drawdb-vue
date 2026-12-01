@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Select a table, relationship or area to edit it.",
   "edit_panel_empty_note": "Notes are edited on the canvas.",
   "edit_panel_fields_overview": "{count} field: {paired} paired, {diverged} diverged | {count} fields: {paired} paired, {diverged} diverged",
+  "edit_panel_fields_overview_hint": "Show the diagnostics of this table in the issues tab",
   "edit_panel_foreign_local": "Local column",
   "edit_panel_foreign_referenced": "Referenced column",
   "edit_panel_foreign_target": "Referenced table",

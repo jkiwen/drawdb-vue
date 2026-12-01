@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "เลือกตาราง ความสัมพันธ์ หรือพื้นที่เพื่อแก้ไข",
   "edit_panel_empty_note": "แก้ไขบันทึกบนแคนวาส",
   "edit_panel_fields_overview": "{count} ฟิลด์: จับคู่แล้ว {paired}, แตกต่าง {diverged} | {count} ฟิลด์: จับคู่แล้ว {paired}, แตกต่าง {diverged}",
+  "edit_panel_fields_overview_hint": "แสดงการวินิจฉัยของตารางนี้ในแท็บปัญหา",
   "edit_panel_foreign_local": "คอลัมน์ภายใน",
   "edit_panel_foreign_referenced": "คอลัมน์อ้างอิง",
   "edit_panel_foreign_target": "ตารางอ้างอิง",

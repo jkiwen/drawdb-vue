@@ -785,3 +785,15 @@ P5 计划「第二轮补齐后的剩余缺口」里 Task 4 挂着的「布局前
 4. **测试**：`Toolbar.test.ts` 新增 2 例（51 表点 Grid → 弹窗显示数量、取消后位置原样；Auto 路径确认后表格确实移动）；全量 **1449 pass / fail 0**（开工前 1447），`pnpm typecheck` 五段 0 错。
 5. **文档同步**：P5 计划剩余缺口清单标注该对话框已交付（2026-11-08）。
 
+## 总览条点击跳诊断关了 P5 Task 5 的第一个缺口（2026-11-08）
+
+P5 计划「第二轮补齐后的剩余缺口」里 Task 5 挂着的「总览条点击跳诊断」本次落地：
+
+1. **TableEditor.vue 的总览条改为可点击按钮**：`data-testid="field-overview"` 保留，点击调 `ui.setActiveTab("issues")`——与 validate 命令完全同一条通路（BottomPanel.vue 的 watcher 侦测 `ui.activeTab === "issues"` 后展开面板并切到问题 Tab），不新增过滤/聚焦逻辑。
+2. **样式进 `edit-panel.module.css`**：`.overview` 重写为按钮 reset（block 宽度 100%、无边框底部分隔、inherit 字体、pointer 光标）+ `:hover` 前景色。`TableEditor.vue` ~105 行，未触 300 行门禁。
+3. **i18n**：新增 `edit_panel_fields_overview_hint` 一键进全部 51 个语言文件（真翻译），按钮 `title` 用该键。
+4. **测试**：`EditPanel.test.ts` 新增 1 例（点击总览条 → `ui.activeTab === "issues"`）；全量 **1450 pass / fail 0**（开工前 1449），`pnpm typecheck` 五段 0 错。
+5. **文档同步**：P5 计划剩余缺口清单标注该项已交付（2026-11-08）。
+
+**教训（i18n 批量插入）**：locale 文件在 HEAD 中是纯 LF；按字节索引改 JSON 必须考虑换行符；每批改完立即 `JSON.parse` 校验；复杂正则修复写脚本文件，不要用 `node -e` 内联。本次插键曾引入游离逗号与 EOL churn，最终用「从 HEAD blob 字节重建 + 纯 LF 规范化」收口，diff 收敛为每文件恰 +3 行。
+

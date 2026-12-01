@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Выберите таблицу, отношение или область для редактирования.",
   "edit_panel_empty_note": "Заметки редактируются на холсте.",
   "edit_panel_fields_overview": "{count} столбец: {paired} в паре, {diverged} с расхождением | {count} столбца: {paired} в паре, {diverged} с расхождением | {count} столбцов: {paired} в паре, {diverged} с расхождением",
+  "edit_panel_fields_overview_hint": "Показать диагностику этой таблицы на вкладке проблем",
   "edit_panel_foreign_local": "Локальный столбец",
   "edit_panel_foreign_referenced": "Ссылочный столбец",
   "edit_panel_foreign_target": "Ссылочная таблица",

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { DatabaseType, FieldId, Table } from "@drawdb/core";
 import { t } from "../../i18n/index.ts";
 import { useDiagramStore } from "../../stores/diagram.ts";
+import { useUIStore } from "../../stores/ui.ts";
 import styles from "./edit-panel.module.css";
 import { buildFieldRows, fieldOverview } from "./edit-panel-model.ts";
 import {
@@ -30,9 +31,20 @@ const props = defineProps<{
 }>();
 
 const store = useDiagramStore();
+const ui = useUIStore();
 
 const rows = computed(() => buildFieldRows(props.table, props.database));
 const overview = computed(() => fieldOverview(rows.value));
+
+/**
+ * The overview bar is the door to the diagnostics of the table (design
+ * section 4.2): a click opens the issues tab of the bottom panel, the same
+ * path the validate command takes, so the user lands on the alerts that
+ * carry this table or one of its fields as their target.
+ */
+function jumpToDiagnostics(): void {
+  ui.setActiveTab("issues");
+}
 
 function onRemove(row: (typeof rows.value)[number]): void {
   removeFieldPair(store, props.table, row);
@@ -55,9 +67,15 @@ function onCommitPrimary(fieldId: FieldId, on: boolean): void {
 
 <template>
   <div data-testid="table-editor">
-    <div :class="styles.overview" data-testid="field-overview">
+    <button
+      type="button"
+      :class="styles.overview"
+      data-testid="field-overview"
+      :title="t('edit_panel_fields_overview_hint')"
+      @click="jumpToDiagnostics"
+    >
       {{ overview.text }}
-    </div>
+    </button>
     <div :class="styles.scroll" data-testid="field-grid">
       <div :class="styles.rows" data-testid="field-rows">
         <FieldPairRow

@@ -95,6 +95,15 @@ describe("EditPanel selection states", () => {
     assert.equal(wrapper.findAll('[data-testid="field-row"]').length, 2);
   });
 
+  it("opens the issues tab when the field overview is clicked", async () => {
+    const { wrapper, ui } = mountPanel();
+    ui.selectTable("t_users");
+    await wrapper.vm.$nextTick();
+    assert.notEqual(ui.activeTab, "issues");
+    await wrapper.find('[data-testid="field-overview"]').trigger("click");
+    assert.equal(ui.activeTab, "issues");
+  });
+
   it("shows the batch editor for two selected tables", async () => {
     const { wrapper, ui } = mountPanel();
     ui.selectTable("t_users");

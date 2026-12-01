@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Selecteer een tabel, relatie of gebied om dit te bewerken.",
   "edit_panel_empty_note": "Notities bewerkt u op het tekenveld.",
   "edit_panel_fields_overview": "{count} veld: {paired} gekoppeld, {diverged} afwijkend | {count} velden: {paired} gekoppeld, {diverged} afwijkend",
+  "edit_panel_fields_overview_hint": "Toon de diagnose van deze tabel op het tabblad met problemen",
   "edit_panel_foreign_local": "Lokale kolom",
   "edit_panel_foreign_referenced": "Gerefereerde kolom",
   "edit_panel_foreign_target": "Gerefereerde tabel",

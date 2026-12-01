@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Vyberte tabulku, vztah nebo oblast k úpravě.",
   "edit_panel_empty_note": "Poznámky se upravují na plátně.",
   "edit_panel_fields_overview": "{count} sloupec: {paired} ve dvojici, {diverged} s odchylkou | {count} sloupce: {paired} ve dvojici, {diverged} s odchylkou | {count} sloupců: {paired} ve dvojici, {diverged} s odchylkou",
+  "edit_panel_fields_overview_hint": "Zobrazit diagnostiku této tabulky na kartě problémů",
   "edit_panel_foreign_local": "Lokální sloupec",
   "edit_panel_foreign_referenced": "Referencovaný sloupec",
   "edit_panel_foreign_target": "Referencovaná tabulka",

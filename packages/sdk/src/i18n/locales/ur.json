@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "ترمیم کے لیے ٹیبل، تعلق یا علاقہ منتخب کریں۔",
   "edit_panel_empty_note": "نوٹس کینوس پر ترمیم کیے جاتے ہیں۔",
   "edit_panel_fields_overview": "{count} کالم: {paired} جفت، {diverged} مختلف | {count} کالم: {paired} جفت، {diverged} مختلف",
+  "edit_panel_fields_overview_hint": "اس ٹیبل کا تشخیص مسائل والے ٹیب میں دکھائیں",
   "edit_panel_foreign_local": "مقامی کالم",
   "edit_panel_foreign_referenced": "حوالہ شدہ کالم",
   "edit_panel_foreign_target": "حوالہ شدہ ٹیبل",

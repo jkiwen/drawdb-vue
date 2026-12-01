@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Valitse taulu, suhde tai alue muokataksesi sitä.",
   "edit_panel_empty_note": "Muistiinpanoja muokataan piirtoalustalla.",
   "edit_panel_fields_overview": "{count} kenttä: {paired} paritettu, {diverged} poikkeavaa | {count} kenttää: {paired} paritettu, {diverged} poikkeavaa",
+  "edit_panel_fields_overview_hint": "Näytä tämän taulun diagnostiikka ongelmavälilehdellä",
   "edit_panel_foreign_local": "Paikallinen sarake",
   "edit_panel_foreign_referenced": "Viitattu sarake",
   "edit_panel_foreign_target": "Viitattu taulu",

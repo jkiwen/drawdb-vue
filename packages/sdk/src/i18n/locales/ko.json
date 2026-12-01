@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "편집할 테이블, 관계 또는 영역을 선택하세요.",
   "edit_panel_empty_note": "노트는 캔버스에서 편집합니다.",
   "edit_panel_fields_overview": "필드 {count}개: 짝지음 {paired}개, 불일치 {diverged}개 | 필드 {count}개: 짝지음 {paired}개, 불일치 {diverged}개",
+  "edit_panel_fields_overview_hint": "이 테이블의 진단을 문제 탭에 표시",
   "edit_panel_foreign_local": "로컬 열",
   "edit_panel_foreign_referenced": "참조 열",
   "edit_panel_foreign_target": "참조 테이블",

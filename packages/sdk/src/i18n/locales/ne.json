@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "सम्पादन गर्न टेबल, सम्बन्ध वा क्षेत्र चयन गर्नुहोस्।",
   "edit_panel_empty_note": "नोटहरू क्यानभासमै सम्पादन गरिन्छ।",
   "edit_panel_fields_overview": "{count} फिल्ड: {paired} जोडी, {diverged} भिन्न | {count} फिल्डहरू: {paired} जोडी, {diverged} भिन्न",
+  "edit_panel_fields_overview_hint": "यो तालिकाको निदान समस्या ट्याबमा देखाउनुहोस्",
   "edit_panel_foreign_local": "स्थानीय कोलम",
   "edit_panel_foreign_referenced": "सन्दर्भित कोलम",
   "edit_panel_foreign_target": "सन्दर्भित टेबल",

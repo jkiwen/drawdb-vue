@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Chagua jedwali, uhusiano au eneo ili kulihariri.",
   "edit_panel_empty_note": "Kumbukumbu huhaririwa kwenye turubai.",
   "edit_panel_fields_overview": "Sehemu {count}: {paired} zilizooanishwa, {diverged} zilizotofautiana | Sehemu {count}: {paired} zilizooanishwa, {diverged} zilizotofautiana",
+  "edit_panel_fields_overview_hint": "Onyesha utambuzi wa jedwali hili kwenye kichupo cha matatizo",
   "edit_panel_foreign_local": "Safu wima ya ndani",
   "edit_panel_foreign_referenced": "Safu wima inayorejelewa",
   "edit_panel_foreign_target": "Jedwali linalorejelewa",

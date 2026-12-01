@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "संपादित करण्यासाठी टेबल, संबंध किंवा क्षेत्र निवडा.",
   "edit_panel_empty_note": "नोट्स कॅनव्हासवर संपादित केले जातात.",
   "edit_panel_fields_overview": "{count} फील्ड: {paired} जोडी, {diverged} वेगळे | {count} फील्ड: {paired} जोडी, {diverged} वेगळे",
+  "edit_panel_fields_overview_hint": "या टेबलचे निदान समस्या टॅबमध्ये दाखवा",
   "edit_panel_foreign_local": "स्थानिक कॉलम",
   "edit_panel_foreign_referenced": "संदर्भित कॉलम",
   "edit_panel_foreign_target": "संदर्भित टेबल",

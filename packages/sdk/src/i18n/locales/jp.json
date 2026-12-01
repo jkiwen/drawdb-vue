@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "編集するテーブル、リレーションシップ、またはエリアを選択してください。",
   "edit_panel_empty_note": "ノートはキャンバス上で編集します。",
   "edit_panel_fields_overview": "{count} フィールド：{paired} ペア、{diverged} 不一致 | {count} フィールド：{paired} ペア、{diverged} 不一致",
+  "edit_panel_fields_overview_hint": "このテーブルの診断を問題タブに表示",
   "edit_panel_foreign_local": "ローカル列",
   "edit_panel_foreign_referenced": "参照列",
   "edit_panel_foreign_target": "参照テーブル",

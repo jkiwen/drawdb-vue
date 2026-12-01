@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "選取要編輯的資料表、關聯或區域。",
   "edit_panel_empty_note": "註解在畫布上編輯。",
   "edit_panel_fields_overview": "{count} 個欄位：{paired} 個已配對，{diverged} 個已偏離 | {count} 個欄位：{paired} 個已配對，{diverged} 個已偏離",
+  "edit_panel_fields_overview_hint": "在問題分頁中顯示此表的診斷",
   "edit_panel_foreign_local": "本地欄位",
   "edit_panel_foreign_referenced": "參照欄位",
   "edit_panel_foreign_target": "參照資料表",

@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Pilih jadual, perhubungan atau kawasan untuk mengeditnya.",
   "edit_panel_empty_note": "Nota diedit pada kanvas.",
   "edit_panel_fields_overview": "{count} medan: {paired} berpasangan, {diverged} menyimpang | {count} medan: {paired} berpasangan, {diverged} menyimpang",
+  "edit_panel_fields_overview_hint": "Tunjukkan diagnostik jadual ini dalam tab isu",
   "edit_panel_foreign_local": "Lajur setempat",
   "edit_panel_foreign_referenced": "Lajur rujukan",
   "edit_panel_foreign_target": "Jadual rujukan",

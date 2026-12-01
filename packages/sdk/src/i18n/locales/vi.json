@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Chọn một bảng, quan hệ hoặc vùng để chỉnh sửa.",
   "edit_panel_empty_note": "Ghi chú được chỉnh sửa trên khung vẽ.",
   "edit_panel_fields_overview": "{count} trường: {paired} đã ghép, {diverged} lệch | {count} trường: {paired} đã ghép, {diverged} lệch",
+  "edit_panel_fields_overview_hint": "Hiển thị chẩn đoán của bảng này trong tab sự cố",
   "edit_panel_foreign_local": "Cột cục bộ",
   "edit_panel_foreign_referenced": "Cột được tham chiếu",
   "edit_panel_foreign_target": "Bảng được tham chiếu",

@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Selectați un tabel, o relație sau o zonă pentru a o edita.",
   "edit_panel_empty_note": "Notele se editează pe pânză.",
   "edit_panel_fields_overview": "{count} câmp: {paired} împerecheate, {diverged} divergente | {count} câmpuri: {paired} împerecheate, {diverged} divergente",
+  "edit_panel_fields_overview_hint": "Afișează diagnosticul acestui tabel în fila de probleme",
   "edit_panel_foreign_local": "Coloană locală",
   "edit_panel_foreign_referenced": "Coloană referită",
   "edit_panel_foreign_target": "Tabel referit",

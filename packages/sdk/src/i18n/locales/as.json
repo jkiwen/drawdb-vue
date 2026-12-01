@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "সম্পাদনা কৰিবলৈ টেবুল, সম্পৰ্ক বা ক্ষেত্ৰ বাছনি কৰক।",
   "edit_panel_empty_note": "টোকা ক্যানভাছতে সম্পাদনা কৰা হয়।",
   "edit_panel_fields_overview": "{count} ফিল্ড: {paired} যোৰ, {diverged} ভিন্ন | {count} ফিল্ড: {paired} যোৰ, {diverged} ভিন্ন",
+  "edit_panel_fields_overview_hint": "এই টেবলৰ ডায়াগনষ্টিকসমূহ ইছ্যু টেবত দেখুৱাওক",
   "edit_panel_foreign_local": "স্থানীয় কলাম",
   "edit_panel_foreign_referenced": "উল্লেখিত কলাম",
   "edit_panel_foreign_target": "উল্লেখিত টেবুল",

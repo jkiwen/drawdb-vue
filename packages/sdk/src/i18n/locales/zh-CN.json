@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "选择要编辑的表、关系或区域。",
   "edit_panel_empty_note": "注释在画布上编辑。",
   "edit_panel_fields_overview": "{count} 个字段：{paired} 个已配对，{diverged} 个已偏离 | {count} 个字段：{paired} 个已配对，{diverged} 个已偏离",
+  "edit_panel_fields_overview_hint": "在问题标签页中显示此表的诊断",
   "edit_panel_foreign_local": "本地列",
   "edit_panel_foreign_referenced": "引用列",
   "edit_panel_foreign_target": "引用表",

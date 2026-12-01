@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "تەھرىرلەش ئۈچۈن جەدۋەل، مۇناسىۋەت ياكى رايون تاللاڭ.",
   "edit_panel_empty_note": "بەلگىلەر كانۋاستا تەھرىرلىنىدۇ.",
   "edit_panel_fields_overview": "{count} ئىستون: {paired} جۈپ، {diverged} پەرقلىق | {count} ئىستون: {paired} جۈپ، {diverged} پەرقلىق",
+  "edit_panel_fields_overview_hint": "بۇ جەدۋەلنىڭ دىياگنوزىنى مەسىلە بەتكۈچتە كۆرسەت",
   "edit_panel_foreign_local": "يەرلىك ئىستون",
   "edit_panel_foreign_referenced": "ئىشارەت قىلىنغان ئىستون",
   "edit_panel_foreign_target": "ئىشارەت قىلىنغان جەدۋەل",

@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "برای ویرایش، یک جدول، رابطه یا ناحیه انتخاب کنید.",
   "edit_panel_empty_note": "یادداشت‌ها روی بوم ویرایش می‌شوند.",
   "edit_panel_fields_overview": "{count} ستون: {paired} جفت‌شده، {diverged} واگرا | {count} ستون: {paired} جفت‌شده، {diverged} واگرا",
+  "edit_panel_fields_overview_hint": "نمایش تشخیص‌های این جدول در زبانه مشکلات",
   "edit_panel_foreign_local": "ستون محلی",
   "edit_panel_foreign_referenced": "ستون ارجاع‌شده",
   "edit_panel_foreign_target": "جدول ارجاع‌شده",

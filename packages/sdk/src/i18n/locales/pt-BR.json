@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Selecione uma tabela, um relacionamento ou uma área para editá-lo.",
   "edit_panel_empty_note": "As notas são editadas no canvas.",
   "edit_panel_fields_overview": "{count} campo: {paired} emparelhados, {diverged} divergentes | {count} campos: {paired} emparelhados, {diverged} divergentes",
+  "edit_panel_fields_overview_hint": "Mostrar o diagnóstico desta tabela na aba de problemas",
   "edit_panel_foreign_local": "Coluna local",
   "edit_panel_foreign_referenced": "Coluna referenciada",
   "edit_panel_foreign_target": "Tabela referenciada",

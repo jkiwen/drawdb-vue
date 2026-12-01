@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Pilih tabel, hubungan, atau area untuk mengeditnya.",
   "edit_panel_empty_note": "Catatan diedit di kanvas.",
   "edit_panel_fields_overview": "{count} bidang: {paired} berpasangan, {diverged} menyimpang | {count} bidang: {paired} berpasangan, {diverged} menyimpang",
+  "edit_panel_fields_overview_hint": "Tampilkan diagnostik tabel ini di tab masalah",
   "edit_panel_foreign_local": "Kolom lokal",
   "edit_panel_foreign_referenced": "Kolom rujukan",
   "edit_panel_foreign_target": "Tabel rujukan",

@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "Sélectionnez une table, une relation ou une zone pour la modifier.",
   "edit_panel_empty_note": "Les notes se modifient sur le canevas.",
   "edit_panel_fields_overview": "{count} champ : {paired} appariés, {diverged} divergents | {count} champs : {paired} appariés, {diverged} divergents",
+  "edit_panel_fields_overview_hint": "Afficher le diagnostic de cette table dans l'onglet des problèmes",
   "edit_panel_foreign_local": "Colonne locale",
   "edit_panel_foreign_referenced": "Colonne référencée",
   "edit_panel_foreign_target": "Table référencée",

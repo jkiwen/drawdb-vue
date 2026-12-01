@@ -190,6 +190,7 @@
   "edit_panel_empty_none": "בחרו טבלה, קשר או אזור כדי לערוך.",
   "edit_panel_empty_note": "הערות נערכות על הקנבס.",
   "edit_panel_fields_overview": "{count} עמודה: {paired} מזווגות, {diverged} שונות | {count} עמודות: {paired} מזווגות, {diverged} שונות",
+  "edit_panel_fields_overview_hint": "הצג את האבחון של הטבלה הזו בכרטיסיית הבעיות",
   "edit_panel_foreign_local": "עמודה מקומית",
   "edit_panel_foreign_referenced": "עמודה מקושרת",
   "edit_panel_foreign_target": "טבלה מקושרת",
