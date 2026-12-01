@@ -797,3 +797,13 @@ P5 计划「第二轮补齐后的剩余缺口」里 Task 5 挂着的「总览条
 
 **教训（i18n 批量插入）**：locale 文件在 HEAD 中是纯 LF；按字节索引改 JSON 必须考虑换行符；每批改完立即 `JSON.parse` 校验；复杂正则修复写脚本文件，不要用 `node -e` 内联。本次插键曾引入游离逗号与 EOL churn，最终用「从 HEAD blob 字节重建 + 纯 LF 规范化」收口，diff 收敛为每文件恰 +3 行。
 
+## Postgres 自定义类型物化/内联之争落裁决（2026-11-08）
+
+progress.md 此前挂着的「自定义类型的物化与内联之争、以及携带来源的标记，留给下一阶段」本次落四条裁决：
+
+1. **Postgres 无条件物化确认为既成行为（grandfathered，v0.2）**：`diagram.types` 全部写成 `CREATE TYPE`（`export/postgres.ts`），列引用带引号、round-trip 可存活（`export/postgres-types.ts`）。理由：① 实现与测试已就位（6+4 例）；② 反转成 inline 需要内联展开机制（把 UDT 字段展开成物理标量），而该机制正是 spec §8 的交付物，没有它做不出 inline；③ 编辑器没有让用户表达「此类型内联」的 UI，现在改默认只会破坏既有行为而没有替代控制面。代价：若用户在 Postgres 里想要 inline（目标库不允许建类型），§8 落地前只能导出后手工删 `CREATE TYPE`——可接受。
+2. **物化/内联之争的正式答案 = spec §8，争议关闭**：不是「留给下一阶段再吵」，而是答案已定——逐域策略开关、`inline` 默认、`materialize` 选配、方言不支持时 lint `MATERIALIZATION_UNSUPPORTED` 自动回落 inline。落地排期 = type-system phase 2，与 §9 导出器重构同批（导出器重写时所有方言统一走策略通路）；届时 Postgres 的 grandfathered 行为切换到 §8 统一通路（默认变为 inline，是显式策略驱动的变化，不是行为回归）。
+3. **携带来源标记随 §8 同批定义，现在不加字段**：标记的消费方是 §8 的策略选择（来源决定默认策略）。今天的生产方只有手工创建、`import/apply.ts`（跨图 merge）与文档序列化——SQL/DBML/erwin 导入都不产出 `diagram.types`（erwin 域只进报告不挂图），提前加 `origin` 字段是死代码。`CustomType` 保持现状，§8 设计 provenance 输入时一并定义形状。
+4. **其余 6 方言静默丢弃 `diagram.types` = §8/§9 验收项**：spec §8 明文禁止静默丢弃（「要么物化、要么 inline 展开 + 留痕」），但这是新体系的要求，不追溯 v0.2；现在给 6 个导出器打注释补丁会在 §9 重构时变成迁移债务，记为 §8/§9 的验收标准。
+
+`postgres.ts` 的悬置注释（原「the choice of the next phase」）已改为指向本裁决。

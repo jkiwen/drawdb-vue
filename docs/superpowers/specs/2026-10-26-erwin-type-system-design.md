@@ -1419,12 +1419,17 @@ defaultKind` 判断。
 
 - 目标方言**不支持**类型定义时，`materialize` 不可用 → lint 报
   `MATERIALIZATION_UNSUPPORTED`，**自动回落 `inline`**（不阻断）。
-- 现状仅 Postgres 导出 `CREATE TYPE`（`export/postgres.ts:191-194`），其余六方言静默丢弃
+- 现状仅 Postgres 导出 `CREATE TYPE`（`export/postgres.ts` 的 `materialiseCustomType` 调用处），其余六方言静默丢弃
   `diagram.types` —— 新体系要求：**要么物化，要么 inline 展开 + 留痕**，禁止静默丢弃。
+
+> **v0.2 中期裁决（2026-11-08，progress.md「Postgres 自定义类型物化/内联之争落裁决」）**：
+> Postgres 无条件物化确认为 grandfathered 既成行为（`export/postgres-types.ts`），直至本节落地；
+> 来源标记与本节同批定义（当前无任何导入器产出 `diagram.types`，提前加字段是死代码）；
+> 其余六方言的静默丢弃记为本节与 §9 的验收项。
 
 > erwin 侧对应的官方概念是 **Domain 的 Physical Data Type + Schema**：
 > 逻辑域可声明物理形态与所在 schema，导入/导出时分别携带
-> （`references/erwin/html/Data_Types_and_Data_Type_Standards.html`，官方页级 URL：https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/User%20Guides/erwin%20Help/Data_Types_and_Data_Type_Standards.html；**行号待补**）。
+> （Implementation Guide 15.0「Add a Domain in the Physical Edit Mode」，官方 PDF：https://bookshelf.erwin.com/bookshelf/public_html/15.0/Content/PDFs/Implementation%20Guide.pdf；缓存抽取件 `references/erwin/extracts/impl-guide-domains.txt:76`、`:83`）。
 
 ---
 

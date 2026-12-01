@@ -202,9 +202,11 @@ function tablesToPostgres(diagram: Diagram): string {
   // The custom types of the diagram are materialised here, and only here:
   // Postgres is the one dialect that knows a composite type. A type that a
   // column names is written with the quoted name of the type, so a name that
-  // is not a bare lower case identifier survives the round trip. Whether a
-  // type is materialised or inlined is the choice of the next phase, and the
-  // markers that carry the origin of a type come with it.
+  // is not a bare lower case identifier survives the round trip.
+  // Ruling (2026-11-08, see progress.md): the materialisation stays
+  // unconditional until spec §8 lands — the inline-expansion machinery and
+  // the origin markers are §8 deliverables, and §9 rewires every dialect
+  // onto the strategy path, so nothing here anticipates it.
   const typeStatements = diagram.types
     .map((type) => materialiseCustomType(type, resolve))
     .join("\n\n");
