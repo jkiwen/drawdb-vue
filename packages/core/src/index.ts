@@ -66,6 +66,32 @@ export type { ErwinImportOptions, ErwinImportReport, ErwinImportResult } from ".
 export { familyOfType, importErwinXml } from "./erwin/erwin-import.ts";
 export type { XmlNode } from "./erwin/xml.ts";
 export { parseXml, scanElements } from "./erwin/xml.ts";
+// The schema snapshot and its drift report (2026-12-01): one shape for the
+// model and the database, so the MCP side stays plain data.
+export type {
+  SchemaColumn,
+  SchemaColumnRow,
+  SchemaSnapshot,
+  SchemaKey,
+  SchemaTable,
+  TypeSpec,
+} from "./erwin/schema.ts";
+export {
+  mergeSnapshots,
+  parseTypeSpec,
+  snapshotFromColumnRows,
+  snapshotFromDescribeText,
+  snapshotOfDiagram,
+  snapshotOfErwinDocument,
+} from "./erwin/schema.ts";
+export type {
+  SchemaComparison,
+  SchemaComparisonOptions,
+  SchemaDrift,
+  SchemaDriftKind,
+  SchemaDriftSeverity,
+} from "./erwin/compare.ts";
+export { canonicalType, compareSchemaSnapshots, formatSchemaComparison } from "./erwin/compare.ts";
 export type {
   BuildImportSourceOptions,
   ImportCounts,
