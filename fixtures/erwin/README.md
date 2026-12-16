@@ -4,9 +4,31 @@
 真实属性名和真实怪癖的容忍度。它们不进任何 npm 包：仓库根的 `fixtures/`
 不在 `packages/` 之下，`packages/core` 的构建不会包含它们。
 
-测试从这里读：`packages/core/src/erwin/samples.test.ts` 用
-`new URL("../../../../fixtures/erwin/", import.meta.url)` 定位，逐个文件跑
+测试从这里读：`packages/core/src/erwin/samples.test.ts` 定位本目录，逐个文件跑
 「不抛错 + 结构不变量」；带 `.expected.json` 的文件还会比对报告计数。
+
+## 现状（2026-12-01）
+
+目录里目前只有一个**真实导出**：`DEVSV_MessageCenter.xml`（ERwin 7.3.1822，
+1.47 MB，消息中心库的模型，中文逻辑名）。它是阅读器的回归基准，
+`samples.test.ts` 对它断言固定计数：
+
+| 项 | 值 |
+| --- | --- |
+| 实体 | 22 |
+| 属性 / 物理字段 | 139 / 139 |
+| 域 | 26 |
+| 键组 | 37 |
+| 关系 | 15 |
+| `skipped` | 3，全部 `asymmetric`：`消息日志`、`消息通道日志`、`操作日志` |
+
+那 3 个实体是**只有逻辑层**的日志实体：它们没有属性，`Physical_Name` 写的是
+未展开的宏 `%EntityName()`。读取器因此回退到逻辑名（不会输出 `%EntityName()`
+当表名），并在 `skipped` 里说明原因——这是模型的事实，不是解析缺陷。有物理字段
+的表共 19 张。
+
+`scripts/erwin-probe.mjs`（临时探针）与 `scripts/erwin-snapshot.mjs`（写
+`<scenario>.expected.json`）都在仓库根的 `scripts/` 下。
 
 ## 目录约定
 
@@ -20,6 +42,8 @@ fixtures/erwin/
 
 ## 命名
 
+真实导出保留它自己的文件名（例如 `DEVSV_MessageCenter.xml`），并在
+`<scenario>.notes.md` 里写清来源与脱敏情况。**手工构造**的场景文件用
 `<erwin 版本>-<场景>[-<数据库>].xml`，全小写、连字符分隔，例如：
 
 - `erwin7-baseline.xml` —— 最小可用：1–2 个实体、逻辑属性与物理字段成对、一个 PK、一条关系
@@ -53,10 +77,12 @@ fixtures/erwin/
    别名表能覆盖真实元素名，再写断言。
 2. 依据 probe 结果决定：补齐别名表（只加真实出现过的名字，不猜）、修读取器、
    或把该项记为「不支持 + 报告」。
-3. 跑 `scripts/erwin-snapshot.mjs` 生成 `<scenario>.expected.json`，人工复核后提交。
+3. 跑 `node --experimental-strip-types scripts/erwin-snapshot.mjs <文件>`
+   生成 `<scenario>.expected.json`（默认写在同目录，`--out` 可改路径），人工复核后提交。
 4. `samples.test.ts` 对每个文件断言：不抛错、实体/字段计数 > 0、每条 `skipped`
    都有 `path`/`sourceName`/`reason`、没有 `Entity`/`Attribute`/`Field` 被误报为
-   `unknown-element`（这一条就是「真实文件能被认出来」的判据）。
+   `unknown-element`（这一条就是「真实文件能被认出来」的判据）、导入后的每个物理
+   字段都有类型，并且导入出的 diagram 与文档投影的表名一致。
 
 ## 脱敏
 

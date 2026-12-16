@@ -8,7 +8,7 @@
  * could not read is recorded as a skip, not thrown away (Q18).
  */
 import type { XmlNode } from "./xml.ts";
-import { attributeNamed, childNamed, childrenNamed, descendantsNamed, parseXml, scanElements, textOf } from "./xml.ts";
+import { attributeNamed, childNamed, childrenNamed, descendantsNamed, markupSkip, parseXml, scanElements, textOf } from "./xml.ts";
 
 export type ErwinSkipReason = "unknown-element" | "unparsable" | "unsupported" | "asymmetric";
 
@@ -239,19 +239,29 @@ function readKeyGroup(node: XmlNode, index: number, skipped: ErwinSkip[]): Erwin
     .map((child) => child.text.trim())
     .filter((value) => value.length > 0);
   const memberById = new Map<string, ErwinKeyMember>();
+  const declared: ErwinKeyMember[] = [];
   for (const memberNode of descendantsNamed(node, ["Key_Group_Member"])) {
     const memberProps = propsOf(memberNode, "Key_Group_Member");
-    const id = attributeNamed(memberNode, ["id"]) ?? "";
     const attributeId = textOf(memberProps, ["Attribute_Ref"]);
-    if (id.length === 0 || attributeId === undefined) continue;
+    if (attributeId === undefined) continue;
     const order = textOf(memberProps, ["Key_Group_Sort_Order"])?.toLowerCase();
-    memberById.set(id, { attributeId, ...(order === "desc" ? { order: "desc" as const } : order === "asc" ? { order: "asc" as const } : {}) });
+    const member = { attributeId, ...(order === "desc" ? { order: "desc" as const } : order === "asc" ? { order: "asc" as const } : {}) };
+    declared.push(member);
+    const id = attributeNamed(memberNode, ["id"]) ?? "";
+    if (id.length > 0) memberById.set(id, member);
   }
   const members: ErwinKeyMember[] = [];
-  for (const ref of memberRefs) {
-    const member = memberById.get(ref);
-    if (member) members.push(member);
-    else skipped.push({ path: `Key_Group[${index}]`, sourceName: name, reason: "asymmetric", detail: `the key names a member the file does not have: ${ref}` });
+  if (memberRefs.length === 0) {
+    // A hand-written model may state the members only through their
+    // `Attribute_Ref`; the array is what orders them, so without it the
+    // declaration order is the key.
+    members.push(...declared);
+  } else {
+    for (const ref of memberRefs) {
+      const member = memberById.get(ref);
+      if (member) members.push(member);
+      else skipped.push({ path: `Key_Group[${index}]`, sourceName: name, reason: "asymmetric", detail: `the key names a member the file does not have: ${ref}` });
+    }
   }
   if (kind === "other") {
     skipped.push({ path: `Key_Group[${index}]`, sourceName: name, reason: "unsupported", detail: `the key type "${type}" is not imported` });
@@ -283,14 +293,34 @@ function readRelationship(node: XmlNode): ErwinRelationship {
 }
 
 /** The `FileVersion` of the root element, read without parsing the document. */
+/**
+ * The name a table or column has in the database: the physical name, unless it
+ * is an ERwin macro the file never expanded (`%EntityName()`), in which case
+ * the logical name is the only name the file actually states.
+ */
+export function resolvedName(physicalName: string | undefined, logicalName: string | undefined, fallback: string): string {
+  const physical = physicalName?.trim();
+  if (physical !== undefined && physical.length > 0 && !physical.startsWith("%")) return physical;
+  const logical = logicalName?.trim();
+  return logical !== undefined && logical.length > 0 ? logical : fallback;
+}
+
 export function readErwinVersion(source: string): string {
   // The file starts with a prolog (`<?xml …?>`); the root element comes after
   // it, so the first tag that is neither a prolog nor a declaration is used.
-  let at = source.indexOf("<");
-  while (at >= 0 && (source[at + 1] === "?" || source[at + 1] === "!")) {
-    at = source.indexOf("<", source.indexOf(">", at) + 1);
+  // Comments and CDATA blocks are stepped over whole: a hand-written comment
+  // that names an element (`<Entity>`) is not the root element.
+  let at = 0;
+  for (;;) {
+    at = source.indexOf("<", at);
+    if (at < 0) return "unknown";
+    const skip = markupSkip(source, at);
+    if (skip > at) {
+      at = skip;
+      continue;
+    }
+    break;
   }
-  if (at < 0) return "unknown";
   const end = source.indexOf(">", at);
   if (end < 0) return "unknown";
   const head = parseXml(source.slice(at, end + 1));

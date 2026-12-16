@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { attributeNamed, childNamed, childrenNamed, decodeEntities, normalizeXmlName, parseXml, textOf } from "./xml.ts";
+import { attributeNamed, childNamed, childrenNamed, decodeEntities, normalizeXmlName, parseXml, scanElements, textOf } from "./xml.ts";
 
 describe("the tolerant xml reader", () => {
   it("reads the elements, the attributes and the text of a document", () => {
@@ -54,6 +54,21 @@ describe("the tolerant xml reader", () => {
     assert.equal(normalizeXmlName("entry_name"), "entryname");
     assert.equal(textOf(root, ["EntryName"]), "users");
     assert.equal(textOf(root, ["missing"]), undefined);
+  });
+
+  it("does not hand over an element name spelled inside a comment", () => {
+    // erwin files carry hand-written comments; a comment that names `<Entity>`
+    // must not make the scanner slice the real entity that follows it.
+    const source =
+      '<?xml version="1.0"?><!-- <Entity id="fake"> 不是实体 -->' +
+      '<ERwin><Entity id="real" name="订单"><EntityProps><Name>订单</Name></EntityProps></Entity></ERwin>';
+    const seen: string[] = [];
+    const found = scanElements(source, ["Entity"], (name, slice) => {
+      seen.push(name);
+      assert.match(slice, /id="real"/);
+    });
+    assert.equal(found, 1);
+    assert.deepEqual(seen, ["Entity"]);
   });
 
   it("keeps the second element of a repeated name in order", () => {

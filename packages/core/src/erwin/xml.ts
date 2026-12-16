@@ -236,6 +236,27 @@ function elementEnd(source: string, name: string, from: number): number {
  * slice keeps memory proportional to one element instead of the file
  * (the review asked for an extraction that is not a full text scan).
  */
+/** The offset just past a comment/CDATA/prolog that starts at `open`, or `open`. */
+export function markupSkip(source: string, open: number): number {
+  if (source.startsWith("<!--", open)) {
+    const end = source.indexOf("-->", open + 4);
+    return end < 0 ? source.length : end + 3;
+  }
+  if (source.startsWith("<![CDATA[", open)) {
+    const end = source.indexOf("]]>", open + 9);
+    return end < 0 ? source.length : end + 3;
+  }
+  if (source.startsWith("<?", open)) {
+    const end = source.indexOf("?>", open + 2);
+    return end < 0 ? source.length : end + 2;
+  }
+  if (source.startsWith("<!", open)) {
+    const end = source.indexOf(">", open + 2);
+    return end < 0 ? source.length : end + 1;
+  }
+  return open;
+}
+
 export function scanElements(
   source: string,
   names: readonly string[],
@@ -247,6 +268,14 @@ export function scanElements(
   while (at < source.length) {
     const open = source.indexOf("<", at);
     if (open < 0) break;
+    // A comment, a CDATA block or a prolog can spell an element name without
+    // being one (erwin files carry hand-written comments); step over them
+    // instead of letting `elementEnd` swallow the real element behind them.
+    const skip = markupSkip(source, open);
+    if (skip > open) {
+      at = skip;
+      continue;
+    }
     let nameEnd = open + 1;
     while (nameEnd < source.length && !/[\s/>]/.test(source[nameEnd]!)) nameEnd += 1;
     const name = source.slice(open + 1, nameEnd).replace(/^[^:]+:/, "");

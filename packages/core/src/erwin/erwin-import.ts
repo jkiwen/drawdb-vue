@@ -40,7 +40,7 @@ import type {
   ErwinSkip,
   ErwinTypeRef,
 } from "./erwin-model.ts";
-import { readErwinDocument } from "./erwin-model.ts";
+import { readErwinDocument, resolvedName } from "./erwin-model.ts";
 
 /** What the import did, in the numbers a report shows. */
 export interface ErwinImportReport {
@@ -124,7 +124,7 @@ function physicalOf(attribute: ErwinAttribute): PhysicalField {
   const notNull = attribute.notNull === true;
   return {
     id: attribute.id,
-    name: attribute.physicalName || attribute.name,
+    name: resolvedName(attribute.physicalName, attribute.name, attribute.id),
     fieldType: {
       type: type?.name ?? "",
       ...(type?.length === undefined ? {} : { length: type.length }),
@@ -284,7 +284,7 @@ function tableOf(
     } as LogicalAttribute;
   });
 
-  const tableName = entity.physicalName || entity.name;
+  const tableName = resolvedName(entity.physicalName, entity.name, entity.id);
   const logicalName = entity.name || entity.physicalName;
   const logical: LogicalEntity = {
     id: `l_${entity.id}`,
