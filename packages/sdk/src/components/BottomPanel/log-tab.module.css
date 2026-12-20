@@ -1,8 +1,9 @@
 /**
  * The styles of the log tab of the bottom panel (design section 8.3).
  *
- * The log tab mirrors the command stack as plain read-only lines: the
- * toolbar above the list holds the clear action, the list itself scrolls.
+ * The log tab lists runtime events as plain read-only lines: the toolbar
+ * above the list holds the clear action, the list itself scrolls. Failed
+ * operations are tinted with the danger colour.
  */
 
 .tabBody {
@@ -70,4 +71,8 @@
 
 .entry:hover {
   background: var(--ddb-surface-hover, #f3f4f6);
+}
+
+.entryError {
+  color: var(--ddb-danger, #cf222e);
 }

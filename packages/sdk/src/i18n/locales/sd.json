@@ -646,5 +646,21 @@
   "zoom_out_title": "زوم آئوٽ (Ctrl+-)",
   "zoom_percent": "زوم جو سيڪڙو",
   "zoom_reset": "اصل سائز",
-  "zoom_selection": "چونڊ تي زوم ڪريو"
+  "zoom_selection": "چونڊ تي زوم ڪريو",
+  "bottom_log_failed": "ناڪام",
+  "bottom_trace_canvas_render": "ڪينواس جي رينڊرنگ",
+  "bottom_trace_command_execute": "حڪم جو عمل",
+  "bottom_trace_col_metric": "اشاريو",
+  "bottom_trace_col_count": "ڳڻپ",
+  "bottom_trace_col_last": "آخري",
+  "bottom_trace_col_avg": "سراسري",
+  "bottom_trace_col_max": "وڌ ۾ وڌ",
+  "edit_panel_show_physical_columns": "طبعي ڪالم ڏيکاريو",
+  "edit_panel_hide_physical_columns": "طبعي ڪالم لڪايو",
+  "edit_panel_key_role": "ڪنجي جو ڪردار",
+  "edit_panel_key_none": "ڪوئي ناهي",
+  "edit_panel_key_alternate": "متبادل ڪنجي",
+  "edit_panel_required": "لازمي",
+  "edit_panel_values_hint": "ڪاما سان الڳ ٿيل قدرون",
+  "edit_panel_source": "ذريعو"
 }

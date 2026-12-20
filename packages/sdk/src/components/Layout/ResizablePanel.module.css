@@ -30,6 +30,15 @@
   visibility: hidden;
 }
 
+/* While collapsed the panel keeps a narrow rail; its flyouts overlay the canvas. */
+.rail {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  min-height: 0;
+  overflow: visible;
+}
+
 /* The separator the user drags; it sits on the edge towards the canvas. */
 .resizer {
   position: absolute;

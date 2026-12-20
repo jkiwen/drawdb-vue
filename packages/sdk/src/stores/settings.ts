@@ -14,8 +14,27 @@ export const PANEL_RIGHT_DEFAULT_WIDTH = 464;
 
 /** The bounds and the default of the height of the bottom panel. */
 export const PANEL_BOTTOM_MIN_HEIGHT = 120;
-export const PANEL_BOTTOM_MAX_HEIGHT = 400;
 export const PANEL_BOTTOM_DEFAULT_HEIGHT = 168;
+/** The largest share of the viewport height the expanded bottom panel takes. */
+export const PANEL_BOTTOM_MAX_VIEWPORT_RATIO = 0.5;
+/** Used when no viewport is measurable (server rendering, hidden frames). */
+export const PANEL_BOTTOM_FALLBACK_VIEWPORT_HEIGHT = 800;
+
+/**
+ * The largest height the bottom panel may take: at most half of the current
+ * viewport, rounded down to whole pixels. A fixed pixel ceiling would let the panel cover
+ * most of a short window, so the bound follows the viewport and is honoured
+ * even when the viewport is shorter than twice the panel's minimum height.
+ */
+export function bottomPanelMaxHeight(
+  viewportHeight: number = typeof window !== "undefined" ? window.innerHeight : 0,
+): number {
+  const measured =
+    Number.isFinite(viewportHeight) && viewportHeight > 0
+      ? viewportHeight
+      : PANEL_BOTTOM_FALLBACK_VIEWPORT_HEIGHT;
+  return Math.floor(measured * PANEL_BOTTOM_MAX_VIEWPORT_RATIO);
+}
 
 export interface DrawDBSettings {
   theme: ThemeMode;

@@ -646,5 +646,21 @@
   "zoom_out_title": "Mag-zoom out (Ctrl+-)",
   "zoom_percent": "Porsiyento ng zoom",
   "zoom_reset": "Aktwal na sukat",
-  "zoom_selection": "I-zoom sa napili"
+  "zoom_selection": "I-zoom sa napili",
+  "bottom_log_failed": "Nabigo",
+  "bottom_trace_canvas_render": "Pag-render ng canvas",
+  "bottom_trace_command_execute": "Pagpapatupad ng command",
+  "bottom_trace_col_metric": "Sukat",
+  "bottom_trace_col_count": "Bilang",
+  "bottom_trace_col_last": "Huli",
+  "bottom_trace_col_avg": "Karaniwan",
+  "bottom_trace_col_max": "Pinakamataas",
+  "edit_panel_show_physical_columns": "Ipakita ang mga pisikal na kolum",
+  "edit_panel_hide_physical_columns": "Itago ang mga pisikal na kolum",
+  "edit_panel_key_role": "Papel ng key",
+  "edit_panel_key_none": "Wala",
+  "edit_panel_key_alternate": "Alternatibong key",
+  "edit_panel_required": "Kinakailangan",
+  "edit_panel_values_hint": "Mga value na pinaghihiwalay ng kuwit",
+  "edit_panel_source": "Pinagmulan"
 }

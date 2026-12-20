@@ -646,5 +646,21 @@
   "zoom_out_title": "Փոքրացնել (Ctrl+-)",
   "zoom_percent": "Խոշորացման տոկոսը",
   "zoom_reset": "Իրական չափ",
-  "zoom_selection": "Խոշորացնել ընտրվածը"
+  "zoom_selection": "Խոշորացնել ընտրվածը",
+  "bottom_log_failed": "Ձախողվեց",
+  "bottom_trace_canvas_render": "Կտավի պատկերում",
+  "bottom_trace_command_execute": "Հրամանի կատարում",
+  "bottom_trace_col_metric": "Չափիչ",
+  "bottom_trace_col_count": "Քանակ",
+  "bottom_trace_col_last": "Վերջին",
+  "bottom_trace_col_avg": "Միջին",
+  "bottom_trace_col_max": "Առավելագույնը",
+  "edit_panel_show_physical_columns": "Ցույց տալ ֆիզիկական սյունակները",
+  "edit_panel_hide_physical_columns": "Թաքցնել ֆիզիկական սյունակները",
+  "edit_panel_key_role": "Բանալու դերը",
+  "edit_panel_key_none": "Ոչ մեկը",
+  "edit_panel_key_alternate": "Այլընտրանքային բանալի",
+  "edit_panel_required": "Պարտադիր",
+  "edit_panel_values_hint": "Արժեքներ՝ բաժանված ստորակետերով",
+  "edit_panel_source": "Աղբյուր"
 }

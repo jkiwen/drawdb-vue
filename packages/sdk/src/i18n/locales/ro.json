@@ -646,5 +646,21 @@
   "zoom_out_title": "Micșorează (Ctrl+-)",
   "zoom_percent": "Procentaj de zoom",
   "zoom_reset": "Dimensiune reală",
-  "zoom_selection": "Zoom la selecție"
+  "zoom_selection": "Zoom la selecție",
+  "bottom_log_failed": "Eșuat",
+  "bottom_trace_canvas_render": "Randare pânză",
+  "bottom_trace_command_execute": "Execuție comandă",
+  "bottom_trace_col_metric": "Metrică",
+  "bottom_trace_col_count": "Număr",
+  "bottom_trace_col_last": "Ultimul",
+  "bottom_trace_col_avg": "Medie",
+  "bottom_trace_col_max": "Maxim",
+  "edit_panel_show_physical_columns": "Arată coloanele fizice",
+  "edit_panel_hide_physical_columns": "Ascunde coloanele fizice",
+  "edit_panel_key_role": "Rolul cheii",
+  "edit_panel_key_none": "Niciunul",
+  "edit_panel_key_alternate": "Cheie alternativă",
+  "edit_panel_required": "Obligatoriu",
+  "edit_panel_values_hint": "Valori separate prin virgule",
+  "edit_panel_source": "Sursă"
 }

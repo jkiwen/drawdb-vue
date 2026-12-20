@@ -10,6 +10,7 @@ import { resolvePanelTarget } from "./edit-panel-model.ts";
 import type { PanelTarget, SelectionSnapshot } from "./edit-panel-model.ts";
 import AreaEditor from "./AreaEditor.vue";
 import DiagramEditor from "./DiagramEditor.vue";
+import FieldDetailPanel from "./FieldDetailPanel.vue";
 import MultiTableEditor from "./MultiTableEditor.vue";
 import NoteEditor from "./NoteEditor.vue";
 import PanelGroup from "./PanelGroup.vue";
@@ -77,6 +78,18 @@ watch(
   },
 );
 
+// Selecting a field opens its detail panel and, as design section 4.3
+// requires, expands the fields group when the user had folded it.
+watch(
+  () => (target.value.kind === "table" ? target.value.focusFieldId : undefined),
+  (fieldId) => {
+    if (fieldId !== undefined && collapsed[`table:fields`] === true) {
+      collapsed[`table:fields`] = false;
+    }
+  },
+  { immediate: true },
+);
+
 function groupKey(group: string): string {
   return `${target.value.kind}:${group}`;
 }
@@ -126,6 +139,14 @@ const EMPTY_KEYS: Record<string, string> = {
     </div>
 
     <template v-else-if="target.kind === 'table'">
+      <FieldDetailPanel
+        v-if="target.focusFieldId !== undefined"
+        :key="`detail:${String(target.table.id)}:${String(target.focusFieldId)}`"
+        :table="target.table"
+        :field-id="target.focusFieldId"
+        :database="database"
+        :logical-view="logicalView"
+      />
       <PanelGroup
         :title="t('table')"
         :collapsed="isCollapsed('basics')"

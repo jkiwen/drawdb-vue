@@ -19,15 +19,10 @@
 }
 
 /*
- * Maximizing (design section 8.2): the panel takes the space the canvas
- * body released while its own title bar stays visible. The layout is the
- * flex column the panel is the last child of; the component sets the
- * panel's flex and height inline, only the sibling needs this rule.
+ * Maximizing (design section 8.2): the panel stops at half the viewport
+ * height (set inline on the panel) while its title bar stays visible. The
+ * canvas body keeps its own space above it, so no sibling rule collapses it.
  */
-:global(.ddb-editor__layout:has(> [data-maximized="true"]) > .ddb-editor__body) {
-  flex: 0 0 0;
-  overflow: hidden;
-}
 
 
 /* The separator the user drags; it sits on the edge towards the canvas. */

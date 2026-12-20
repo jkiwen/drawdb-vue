@@ -288,7 +288,14 @@ describe("DrawDBEditor", () => {
 
     const panel = wrapper.find('[data-side="left"]');
     assert.ok(panel.exists(), "the panel stays in the layout");
-    assert.equal(panel.attributes("aria-hidden"), "true");
+    assert.equal(
+      panel.find('[data-testid="panel-content"]').attributes("aria-hidden"),
+      "true",
+    );
+    assert.ok(
+      panel.find('[data-testid="outline-rail"]').exists(),
+      "the collapsed outline keeps its quick-view rail",
+    );
     assert.equal(useSettingsStore().settings.panelLeftCollapsed, true);
     assert.equal(
       wrapper.find('[data-testid="outline-tree"]').exists(),

@@ -646,5 +646,21 @@
   "zoom_out_title": "Loitonna (Ctrl+-)",
   "zoom_percent": "Zoomausprosentti",
   "zoom_reset": "Todellinen koko",
-  "zoom_selection": "Zoomaa valintaan"
+  "zoom_selection": "Zoomaa valintaan",
+  "bottom_log_failed": "Epäonnistui",
+  "bottom_trace_canvas_render": "Kankaan piirto",
+  "bottom_trace_command_execute": "Komennon suoritus",
+  "bottom_trace_col_metric": "Mittari",
+  "bottom_trace_col_count": "Määrä",
+  "bottom_trace_col_last": "Viimeisin",
+  "bottom_trace_col_avg": "Keskiarvo",
+  "bottom_trace_col_max": "Enintään",
+  "edit_panel_show_physical_columns": "Näytä fyysiset sarakkeet",
+  "edit_panel_hide_physical_columns": "Piilota fyysiset sarakkeet",
+  "edit_panel_key_role": "Avaimen rooli",
+  "edit_panel_key_none": "Ei mitään",
+  "edit_panel_key_alternate": "Vaihtoehtoinen avain",
+  "edit_panel_required": "Pakollinen",
+  "edit_panel_values_hint": "Pilkuilla erotellut arvot",
+  "edit_panel_source": "Lähde"
 }

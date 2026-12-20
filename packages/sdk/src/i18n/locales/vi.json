@@ -646,5 +646,21 @@
   "zoom_out_title": "Thu nhỏ (Ctrl+-)",
   "zoom_percent": "Phần trăm thu phóng",
   "zoom_reset": "Kích thước thực",
-  "zoom_selection": "Phóng to vùng chọn"
+  "zoom_selection": "Phóng to vùng chọn",
+  "bottom_log_failed": "Thất bại",
+  "bottom_trace_canvas_render": "Kết xuất canvas",
+  "bottom_trace_command_execute": "Thực thi lệnh",
+  "bottom_trace_col_metric": "Chỉ số",
+  "bottom_trace_col_count": "Số lần",
+  "bottom_trace_col_last": "Gần nhất",
+  "bottom_trace_col_avg": "Trung bình",
+  "bottom_trace_col_max": "Tối đa",
+  "edit_panel_show_physical_columns": "Hiện cột vật lý",
+  "edit_panel_hide_physical_columns": "Ẩn cột vật lý",
+  "edit_panel_key_role": "Vai trò khóa",
+  "edit_panel_key_none": "Không có",
+  "edit_panel_key_alternate": "Khóa thay thế",
+  "edit_panel_required": "Bắt buộc",
+  "edit_panel_values_hint": "Giá trị phân tách bằng dấu phẩy",
+  "edit_panel_source": "Nguồn"
 }

@@ -22,6 +22,9 @@ import type {
 } from "@drawdb/core";
 import { useDiagramStore } from "./diagram.ts";
 import { useHistoryStore } from "./history.ts";
+import { useLogStore } from "./log.ts";
+import { useTraceStore } from "./trace.ts";
+import { createEditorOperationRecorder } from "../composables/editor-operation-log.ts";
 import { blockedReasons, nextStep, previousStep } from "../components/Import/import-wizard-model.ts";
 import { t } from "../i18n/index.ts";
 import type { ImportStep } from "../components/Import/import-wizard-model.ts";
@@ -37,7 +40,7 @@ import type { ImportStep } from "../components/Import/import-wizard-model.ts";
 export const useImportWizardStore = defineStore("import-wizard", () => {
   const diagramStore = useDiagramStore();
   const history = useHistoryStore();
-
+  const operations = createEditorOperationRecorder(useLogStore(), useTraceStore());
   const open = ref(false);
   const step = ref<ImportStep>("source");
   const format = ref<ImportFormat>("sql");
@@ -211,42 +214,50 @@ export const useImportWizardStore = defineStore("import-wizard", () => {
 
   /** Applies the plan as one step of the history and records the session. */
   function apply(): boolean {
-    if (source.value === null) return false;
-    // A new diagram is the file itself: applyImport() merges into a document
-    // that already exists, so there is nothing to merge into here.
-    const result =
-      targetChoice.value === "new"
-        ? {
-            applied: source.value.diagram !== null,
-            diagram: cloneDiagram(source.value.diagram ?? createEmptyDiagram({ database: database.value })),
-            issues: plan.value?.issues ?? [],
-            plan: plan.value ?? planImport(source.value, null, decisions.value),
-          }
-        : applyImport(diagramStore.diagram, source.value, decisions.value);
-    if (!result.applied) {
-      error.value = result.issues.find((issue) => issue.level === "error")?.message ?? "The import cannot be applied.";
+    const activeSource = source.value;
+    if (activeSource === null) return false;
+    let failure = "";
+    try {
+      return operations.run("import", format.value, `import.${format.value}`, () => {
+        // A new diagram is the file itself: there is nothing to merge into here.
+        const result = targetChoice.value === "new"
+            ? {
+                applied: activeSource.diagram !== null,
+                diagram: cloneDiagram(activeSource.diagram ?? createEmptyDiagram({ database: database.value })),
+                issues: plan.value?.issues ?? [],
+                plan: plan.value ?? planImport(activeSource, null, decisions.value),
+              }
+            : applyImport(diagramStore.diagram, activeSource, decisions.value);
+        if (!result.applied) {
+          failure = result.issues.find((issue) => issue.level === "error")?.message ?? "The import cannot be applied.";
+          throw new Error(failure);
+        }
+        const session = createImportSession({
+          source: activeSource,
+          plan: result.plan,
+          targetKind: targetChoice.value,
+          targetTitle: result.diagram.title ?? "",
+          diagramId: result.diagram.id,
+          decisions: { conflicts: conflictDecisions.value, registerDomains: registerDomains.value, keepCoordinates: true },
+          startedAt: startedAt.value === "" ? new Date().toISOString() : startedAt.value,
+          finishedAt: new Date().toISOString(),
+          outcome: "applied",
+        });
+        const next: Diagram = {
+          ...result.diagram,
+          imports: appendImportSession(result.diagram.imports, session),
+        };
+        history.execute(new ImportCommand(diagramStore.diagram, next, `Import ${format.value}`));
+        diagramStore.refresh();
+        outcome.value = { tables: result.diagram.tables.length };
+        step.value = "apply";
+        return true;
+      });
+    } catch (cause) {
+      if (failure === "") throw cause;
+      error.value = failure;
       return false;
     }
-    const session = createImportSession({
-      source: source.value,
-      plan: result.plan,
-      targetKind: targetChoice.value,
-      targetTitle: result.diagram.title ?? "",
-      diagramId: result.diagram.id,
-      decisions: { conflicts: conflictDecisions.value, registerDomains: registerDomains.value, keepCoordinates: true },
-      startedAt: startedAt.value === "" ? new Date().toISOString() : startedAt.value,
-      finishedAt: new Date().toISOString(),
-      outcome: "applied",
-    });
-    const next: Diagram = {
-      ...result.diagram,
-      imports: appendImportSession(result.diagram.imports, session),
-    };
-    history.execute(new ImportCommand(diagramStore.diagram, next, `Import ${format.value}`));
-    diagramStore.refresh();
-    outcome.value = { tables: result.diagram.tables.length };
-    step.value = "apply";
-    return true;
   }
 
   return {

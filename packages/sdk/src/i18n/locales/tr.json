@@ -646,5 +646,21 @@
   "zoom_out_title": "Uzaklaştır (Ctrl+-)",
   "zoom_percent": "Yakınlaştırma yüzdesi",
   "zoom_reset": "Gerçek boyut",
-  "zoom_selection": "Seçime yakınlaştır"
+  "zoom_selection": "Seçime yakınlaştır",
+  "bottom_log_failed": "Başarısız",
+  "bottom_trace_canvas_render": "Tuval işleme",
+  "bottom_trace_command_execute": "Komut yürütme",
+  "bottom_trace_col_metric": "Ölçüt",
+  "bottom_trace_col_count": "Sayı",
+  "bottom_trace_col_last": "Son",
+  "bottom_trace_col_avg": "Ortalama",
+  "bottom_trace_col_max": "En fazla",
+  "edit_panel_show_physical_columns": "Fiziksel sütunları göster",
+  "edit_panel_hide_physical_columns": "Fiziksel sütunları gizle",
+  "edit_panel_key_role": "Anahtar rolü",
+  "edit_panel_key_none": "Yok",
+  "edit_panel_key_alternate": "Alternatif anahtar",
+  "edit_panel_required": "Gerekli",
+  "edit_panel_values_hint": "Virgülle ayrılmış değerler",
+  "edit_panel_source": "Kaynak"
 }

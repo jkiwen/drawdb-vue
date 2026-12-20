@@ -8,8 +8,8 @@ import { useDiagramStore } from "../../stores/diagram.ts";
 import { useHistoryStore } from "../../stores/history.ts";
 import { useSelectionStore } from "../../stores/selection.ts";
 import {
+  bottomPanelMaxHeight,
   PANEL_BOTTOM_DEFAULT_HEIGHT,
-  PANEL_BOTTOM_MAX_HEIGHT,
   PANEL_BOTTOM_MIN_HEIGHT,
   SETTINGS_STORAGE_KEY,
   useSettingsStore,
@@ -240,7 +240,7 @@ describe("BottomPanel", () => {
     const settings = useSettingsStore();
     const wrapper = mountPanel();
     dragResizer(wrapper, 300, -2000);
-    assert.equal(settings.settings.panelBottomHeight, PANEL_BOTTOM_MAX_HEIGHT);
+    assert.equal(settings.settings.panelBottomHeight, bottomPanelMaxHeight());
     dragResizer(wrapper, 300, 3000);
     assert.equal(settings.settings.panelBottomHeight, PANEL_BOTTOM_MIN_HEIGHT);
   });

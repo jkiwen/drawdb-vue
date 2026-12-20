@@ -646,5 +646,21 @@
   "zoom_out_title": "کوچک‌نمایی (Ctrl+-)",
   "zoom_percent": "درصد بزرگ‌نمایی",
   "zoom_reset": "اندازه واقعی",
-  "zoom_selection": "بزرگ‌نمایی انتخاب"
+  "zoom_selection": "بزرگ‌نمایی انتخاب",
+  "bottom_log_failed": "ناموفق",
+  "bottom_trace_canvas_render": "رندر بوم",
+  "bottom_trace_command_execute": "اجرای فرمان",
+  "bottom_trace_col_metric": "شاخص",
+  "bottom_trace_col_count": "تعداد",
+  "bottom_trace_col_last": "آخرین",
+  "bottom_trace_col_avg": "میانگین",
+  "bottom_trace_col_max": "بیشینه",
+  "edit_panel_show_physical_columns": "نمایش ستون‌های فیزیکی",
+  "edit_panel_hide_physical_columns": "پنهان کردن ستون‌های فیزیکی",
+  "edit_panel_key_role": "نقش کلید",
+  "edit_panel_key_none": "هیچ‌کدام",
+  "edit_panel_key_alternate": "کلید جایگزین",
+  "edit_panel_required": "الزامی",
+  "edit_panel_values_hint": "مقادیر جداشده با ویرگول",
+  "edit_panel_source": "منبع"
 }

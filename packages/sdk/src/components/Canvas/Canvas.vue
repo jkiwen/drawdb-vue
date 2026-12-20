@@ -6,6 +6,7 @@ import { useCanvasEvents } from "../../composables/use-canvas-events.ts";
 import { setViewportMeasurer } from "../../composables/canvas-viewport.ts";
 import { useZoomActions } from "../../composables/use-zoom-actions.ts";
 import { useCanvasItems } from "../../composables/use-canvas-items.ts";
+import { useRenderTrace } from "../../composables/use-render-trace.ts";
 import Area from "./Area.vue";
 import ContextMenu from "./ContextMenu.vue";
 import Note from "./Note.vue";
@@ -36,6 +37,7 @@ const props = withDefaults(
 );
 
 const diagram = useDiagramStore();
+useRenderTrace("canvas.render");
 const svgRef = ref<SVGSVGElement | null>(null);
 
 /**

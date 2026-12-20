@@ -646,5 +646,21 @@
   "zoom_out_title": "ಜೂಮ್ ಔಟ್ (Ctrl+-)",
   "zoom_percent": "ಜೂಮ್ ಶೇಕಡಾವಾರು",
   "zoom_reset": "ನಿಜವಾದ ಗಾತ್ರ",
-  "zoom_selection": "ಆಯ್ಕೆಗೆ ಜೂಮ್ ಮಾಡಿ"
+  "zoom_selection": "ಆಯ್ಕೆಗೆ ಜೂಮ್ ಮಾಡಿ",
+  "bottom_log_failed": "ವಿಫಲವಾಗಿದೆ",
+  "bottom_trace_canvas_render": "ಕ್ಯಾನ್ವಾಸ್ ರೆಂಡರಿಂಗ್",
+  "bottom_trace_command_execute": "ಕಮಾಂಡ್ ಕಾರ್ಯಗತಗೊಳಿಸುವಿಕೆ",
+  "bottom_trace_col_metric": "ಮಾಪಕ",
+  "bottom_trace_col_count": "ಎಣಿಕೆ",
+  "bottom_trace_col_last": "ಕೊನೆಯದು",
+  "bottom_trace_col_avg": "ಸರಾಸರಿ",
+  "bottom_trace_col_max": "ಗರಿಷ್ಠ",
+  "edit_panel_show_physical_columns": "ಭೌತಿಕ ಲಂಬಸಾಲುಗಳನ್ನು ತೋರಿಸಿ",
+  "edit_panel_hide_physical_columns": "ಭೌತಿಕ ಲಂಬಸಾಲುಗಳನ್ನು ಮರೆಮಾಡಿ",
+  "edit_panel_key_role": "ಕೀಲಿಯ ಪಾತ್ರ",
+  "edit_panel_key_none": "ಯಾವುದೂ ಇಲ್ಲ",
+  "edit_panel_key_alternate": "ಪರ್ಯಾಯ ಕೀಲಿ",
+  "edit_panel_required": "ಅಗತ್ಯವಿದೆ",
+  "edit_panel_values_hint": "ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿದ ಮೌಲ್ಯಗಳು",
+  "edit_panel_source": "ಮೂಲ"
 }

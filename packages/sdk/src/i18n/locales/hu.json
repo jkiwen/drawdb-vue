@@ -646,5 +646,21 @@
   "zoom_out_title": "Kicsinyítés (Ctrl+-)",
   "zoom_percent": "Nagyítási százalék",
   "zoom_reset": "Tényleges méret",
-  "zoom_selection": "Nagyítás a kijelölésre"
+  "zoom_selection": "Nagyítás a kijelölésre",
+  "bottom_log_failed": "Sikertelen",
+  "bottom_trace_canvas_render": "Vászon rajzolása",
+  "bottom_trace_command_execute": "Parancs végrehajtása",
+  "bottom_trace_col_metric": "Mutató",
+  "bottom_trace_col_count": "Darab",
+  "bottom_trace_col_last": "Utolsó",
+  "bottom_trace_col_avg": "Átlag",
+  "bottom_trace_col_max": "Legfeljebb",
+  "edit_panel_show_physical_columns": "Fizikai oszlopok megjelenítése",
+  "edit_panel_hide_physical_columns": "Fizikai oszlopok elrejtése",
+  "edit_panel_key_role": "Kulcs szerepe",
+  "edit_panel_key_none": "Nincs",
+  "edit_panel_key_alternate": "Alternatív kulcs",
+  "edit_panel_required": "Kötelező",
+  "edit_panel_values_hint": "Vesszővel elválasztott értékek",
+  "edit_panel_source": "Forrás"
 }

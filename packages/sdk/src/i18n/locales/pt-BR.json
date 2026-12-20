@@ -646,5 +646,21 @@
   "zoom_out_title": "Diminuir zoom (Ctrl+-)",
   "zoom_percent": "Porcentagem de zoom",
   "zoom_reset": "Tamanho real",
-  "zoom_selection": "Zoom na seleção"
+  "zoom_selection": "Zoom na seleção",
+  "bottom_log_failed": "Falhou",
+  "bottom_trace_canvas_render": "Renderização do canvas",
+  "bottom_trace_command_execute": "Execução de comandos",
+  "bottom_trace_col_metric": "Métrica",
+  "bottom_trace_col_count": "Contagem",
+  "bottom_trace_col_last": "Último",
+  "bottom_trace_col_avg": "Média",
+  "bottom_trace_col_max": "Máximo",
+  "edit_panel_show_physical_columns": "Mostrar colunas físicas",
+  "edit_panel_hide_physical_columns": "Ocultar colunas físicas",
+  "edit_panel_key_role": "Papel da chave",
+  "edit_panel_key_none": "Nenhum",
+  "edit_panel_key_alternate": "Chave alternativa",
+  "edit_panel_required": "Obrigatório",
+  "edit_panel_values_hint": "Valores separados por vírgulas",
+  "edit_panel_source": "Origem"
 }

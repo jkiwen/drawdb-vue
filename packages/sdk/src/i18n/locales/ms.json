@@ -646,5 +646,21 @@
   "zoom_out_title": "Zum keluar (Ctrl+-)",
   "zoom_percent": "Peratus zum",
   "zoom_reset": "Saiz sebenar",
-  "zoom_selection": "Zum pada pilihan"
+  "zoom_selection": "Zum pada pilihan",
+  "bottom_log_failed": "Gagal",
+  "bottom_trace_canvas_render": "Render kanvas",
+  "bottom_trace_command_execute": "Pelaksanaan arahan",
+  "bottom_trace_col_metric": "Metrik",
+  "bottom_trace_col_count": "Bilangan",
+  "bottom_trace_col_last": "Terakhir",
+  "bottom_trace_col_avg": "Purata",
+  "bottom_trace_col_max": "Maksimum",
+  "edit_panel_show_physical_columns": "Tunjukkan lajur fizikal",
+  "edit_panel_hide_physical_columns": "Sembunyikan lajur fizikal",
+  "edit_panel_key_role": "Peranan kunci",
+  "edit_panel_key_none": "Tiada",
+  "edit_panel_key_alternate": "Kunci alternatif",
+  "edit_panel_required": "Wajib",
+  "edit_panel_values_hint": "Nilai dipisahkan koma",
+  "edit_panel_source": "Sumber"
 }

@@ -21,6 +21,7 @@ import {
   type OutlineNode,
   type OutlineSortMode,
 } from "./outline-model.ts";
+import type { OutlineCategoryKey } from "./outline-nodes.ts";
 import { outlineSelectionId, selectOutlineNode } from "./outline-selection.ts";
 import classes from "./outline-tree.module.css";
 
@@ -32,6 +33,12 @@ import classes from "./outline-tree.module.css";
  */
 
 const ROW_HEIGHT = 26;
+
+/**
+ * The full tree, or one category on its own when the collapsed rail opens a
+ * quick-view flyout for that category (design ruling Q4).
+ */
+const props = defineProps<{ category?: OutlineCategoryKey | null }>();
 
 const emit = defineEmits<{
   focus: [payload: { kind: string; id: string | number; tableId?: string | number }];
@@ -46,13 +53,21 @@ const filterText = ref("");
 const sortMode = ref<OutlineSortMode>("created");
 const filterActive = computed(() => filterText.value.trim() !== "");
 
-const tree = computed(() =>
+const fullTree = computed(() =>
   buildOutlineTree(
     diagramStore.diagram,
     viewState.viewLayer,
     filterText.value,
     sortMode.value,
   ),
+);
+
+const tree = computed(() =>
+  props.category
+    ? fullTree.value.filter(
+        (node) => node.kind === "category" && node.category === props.category,
+      )
+    : fullTree.value,
 );
 
 // The expansion defaults: the categories, the areas and the groups of a table

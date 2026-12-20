@@ -646,5 +646,21 @@
   "zoom_out_title": "झूम आउट करा (Ctrl+-)",
   "zoom_percent": "झूम टक्केवारी",
   "zoom_reset": "प्रत्यक्ष आकार",
-  "zoom_selection": "निवडीवर झूम करा"
+  "zoom_selection": "निवडीवर झूम करा",
+  "bottom_log_failed": "अयशस्वी",
+  "bottom_trace_canvas_render": "कॅनव्हास रेंडर",
+  "bottom_trace_command_execute": "कमांड अंमलबजावणी",
+  "bottom_trace_col_metric": "मेट्रिक",
+  "bottom_trace_col_count": "संख्या",
+  "bottom_trace_col_last": "शेवटचे",
+  "bottom_trace_col_avg": "सरासरी",
+  "bottom_trace_col_max": "कमाल",
+  "edit_panel_show_physical_columns": "फिजिकल कॉलम दाखवा",
+  "edit_panel_hide_physical_columns": "फिजिकल कॉलम लपवा",
+  "edit_panel_key_role": "की भूमिका",
+  "edit_panel_key_none": "काहीही नाही",
+  "edit_panel_key_alternate": "पर्यायी की",
+  "edit_panel_required": "आवश्यक",
+  "edit_panel_values_hint": "स्वल्पविरामाने विभक्त मूल्ये",
+  "edit_panel_source": "स्रोत"
 }

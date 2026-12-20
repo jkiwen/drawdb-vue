@@ -25,6 +25,8 @@ const props = defineProps({
   defaultWidth: { type: Number, default: 280 },
   /** Whether the panel is collapsed to its handle. */
   collapsed: { type: Boolean, default: false },
+  /** The width of the narrow rail shown while the panel is collapsed. */
+  railWidth: { type: Number, default: 36 },
 });
 
 const emit = defineEmits<{
@@ -32,9 +34,9 @@ const emit = defineEmits<{
   (event: "update:collapsed", collapsed: boolean): void;
 }>();
 
-/** The inline width of the panel; a collapsed panel takes no space. */
+/** The inline width of the panel; a collapsed panel keeps its icon rail. */
 const panelStyle = computed(() => ({
-  width: `${props.collapsed ? 0 : props.width}px`,
+  width: `${props.collapsed ? props.railWidth : props.width}px`,
 }));
 
 /**
@@ -86,10 +88,20 @@ function toggleCollapsed(): void {
     :class="[classes.panel, side === 'left' ? classes.left : classes.right, collapsed && classes.collapsed]"
     :style="panelStyle"
     :data-side="side"
-    :aria-hidden="collapsed || undefined"
     data-testid="resizable-panel"
   >
-    <div :class="classes.content">
+    <div
+      v-if="collapsed && $slots.rail"
+      :class="classes.rail"
+      data-testid="panel-rail"
+    >
+      <slot name="rail" />
+    </div>
+    <div
+      :class="classes.content"
+      :aria-hidden="collapsed || undefined"
+      data-testid="panel-content"
+    >
       <slot />
     </div>
     <div

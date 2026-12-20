@@ -239,18 +239,35 @@ test.describe("the editor", () => {
     await openEditor(page, "editor-menu-sidebar");
 
     const panel = page.locator('[data-side="left"]');
+    const content = panel.getByTestId("panel-content");
     await expect(page.getByTestId("outline-tree")).toBeVisible();
-    await expect(panel).not.toHaveAttribute("aria-hidden", "true");
+    await expect(content).not.toHaveAttribute("aria-hidden", "true");
 
     await page.getByTestId("menu-view").click();
     await page.getByText("Toggle side panel").click();
 
     // Ruling Q21: one mechanism hides the left panel, the collapse, so the
     // tree keeps its state instead of unmounting.
-    await expect(panel).toHaveAttribute("aria-hidden", "true");
+    // Q4 refines the collapsed state to a 36px rail; only the wide content is
+    // hidden from assistive technology, while the rail stays reachable.
+    await expect(content).toHaveAttribute("aria-hidden", "true");
+    await expect(panel.getByTestId("outline-rail")).toBeVisible();
+    await expect
+      .poll(async () => (await panel.boundingBox())?.width ?? 0)
+      .toBe(36);
     await expect(
       panel.getByTestId("panel-collapse-toggle"),
     ).toHaveAttribute("aria-expanded", "false");
+
+    // Q4: the rail opens a category flyout over the canvas, and a press on
+    // the canvas dismisses it while the rail stays in place.
+    await panel.getByTestId("outline-rail-tables").click();
+    const flyout = panel.getByTestId("outline-rail-flyout");
+    await expect(flyout).toBeVisible();
+    await expect(flyout.getByTestId("outline-tree")).toBeVisible();
+    await page.getByTestId("canvas").click({ position: { x: 520, y: 160 } });
+    await expect(flyout).toBeHidden();
+    await expect(panel.getByTestId("outline-rail")).toBeVisible();
 
     await page.getByTestId("menu-view").click();
     await page.getByText("Toggle side panel").click();

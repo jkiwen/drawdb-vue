@@ -646,5 +646,21 @@
   "zoom_out_title": "הקטנה (Ctrl+-)",
   "zoom_percent": "אחוז תקריב",
   "zoom_reset": "גודל מקורי",
-  "zoom_selection": "התקריב לבחירה"
+  "zoom_selection": "התקריב לבחירה",
+  "bottom_log_failed": "נכשל",
+  "bottom_trace_canvas_render": "עיבוד הקנבס",
+  "bottom_trace_command_execute": "הפעלת פקודה",
+  "bottom_trace_col_metric": "מדד",
+  "bottom_trace_col_count": "כמות",
+  "bottom_trace_col_last": "אחרון",
+  "bottom_trace_col_avg": "ממוצע",
+  "bottom_trace_col_max": "מרבי",
+  "edit_panel_show_physical_columns": "הצג עמודות פיזיות",
+  "edit_panel_hide_physical_columns": "הסתר עמודות פיזיות",
+  "edit_panel_key_role": "תפקיד המפתח",
+  "edit_panel_key_none": "אין",
+  "edit_panel_key_alternate": "מפתח חלופי",
+  "edit_panel_required": "נדרש",
+  "edit_panel_values_hint": "ערכים מופרדים בפסיקים",
+  "edit_panel_source": "מקור"
 }

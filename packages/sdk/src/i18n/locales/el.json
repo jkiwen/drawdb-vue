@@ -646,5 +646,21 @@
   "zoom_out_title": "Σμίκρυνση (Ctrl+-)",
   "zoom_percent": "Ποσοστό ζουμ",
   "zoom_reset": "Πραγματικό μέγεθος",
-  "zoom_selection": "Ζουμ στην επιλογή"
+  "zoom_selection": "Ζουμ στην επιλογή",
+  "bottom_log_failed": "Απέτυχε",
+  "bottom_trace_canvas_render": "Απόδοση καμβά",
+  "bottom_trace_command_execute": "Εκτέλεση εντολής",
+  "bottom_trace_col_metric": "Μετρική",
+  "bottom_trace_col_count": "Πλήθος",
+  "bottom_trace_col_last": "Τελευταίο",
+  "bottom_trace_col_avg": "Μέσος όρος",
+  "bottom_trace_col_max": "Μέγιστο",
+  "edit_panel_show_physical_columns": "Εμφάνιση φυσικών στηλών",
+  "edit_panel_hide_physical_columns": "Απόκρυψη φυσικών στηλών",
+  "edit_panel_key_role": "Ρόλος κλειδιού",
+  "edit_panel_key_none": "Κανένα",
+  "edit_panel_key_alternate": "Εναλλακτικό κλειδί",
+  "edit_panel_required": "Απαιτείται",
+  "edit_panel_values_hint": "Τιμές διαχωρισμένες με κόμμα",
+  "edit_panel_source": "Πηγή"
 }

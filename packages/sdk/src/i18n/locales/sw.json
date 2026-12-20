@@ -646,5 +646,21 @@
   "zoom_out_title": "Kuza nje (Ctrl+-)",
   "zoom_percent": "Asilimia ya kuza",
   "zoom_reset": "Ukubwa halisi",
-  "zoom_selection": "Kuza hadi kilichochaguliwa"
+  "zoom_selection": "Kuza hadi kilichochaguliwa",
+  "bottom_log_failed": "Imeshindwa",
+  "bottom_trace_canvas_render": "Uchoraji wa turubai",
+  "bottom_trace_command_execute": "Utekelezaji wa amri",
+  "bottom_trace_col_metric": "Kipimo",
+  "bottom_trace_col_count": "Hesabu",
+  "bottom_trace_col_last": "Ya mwisho",
+  "bottom_trace_col_avg": "Wastani",
+  "bottom_trace_col_max": "Kiwango cha juu",
+  "edit_panel_show_physical_columns": "Onyesha safu wima za kimwili",
+  "edit_panel_hide_physical_columns": "Ficha safu wima za kimwili",
+  "edit_panel_key_role": "Jukumu la ufunguo",
+  "edit_panel_key_none": "Hakuna",
+  "edit_panel_key_alternate": "Ufunguo mbadala",
+  "edit_panel_required": "Inahitajika",
+  "edit_panel_values_hint": "Thamani zilizotenganishwa kwa koma",
+  "edit_panel_source": "Chanzo"
 }

@@ -646,5 +646,21 @@
   "zoom_out_title": "ਜ਼ੂਮ ਆਊਟ ਕਰੋ (Ctrl+-)",
   "zoom_percent": "ਜ਼ੂਮ ਪ੍ਰਤੀਸ਼ਤ",
   "zoom_reset": "ਅਸਲੀ ਆਕਾਰ",
-  "zoom_selection": "ਚੋਣ 'ਤੇ ਜ਼ੂਮ ਕਰੋ"
+  "zoom_selection": "ਚੋਣ 'ਤੇ ਜ਼ੂਮ ਕਰੋ",
+  "bottom_log_failed": "ਅਸਫਲ",
+  "bottom_trace_canvas_render": "ਕੈਨਵਸ ਰੈਂਡਰ",
+  "bottom_trace_command_execute": "ਕਮਾਂਡ ਚਲਾਉਣਾ",
+  "bottom_trace_col_metric": "ਮਾਪਦੰਡ",
+  "bottom_trace_col_count": "ਗਿਣਤੀ",
+  "bottom_trace_col_last": "ਆਖਰੀ",
+  "bottom_trace_col_avg": "ਔਸਤ",
+  "bottom_trace_col_max": "ਵੱਧ ਤੋਂ ਵੱਧ",
+  "edit_panel_show_physical_columns": "ਫਿਜ਼ੀਕਲ ਕਾਲਮ ਦਿਖਾਓ",
+  "edit_panel_hide_physical_columns": "ਫਿਜ਼ੀਕਲ ਕਾਲਮ ਲੁਕਾਓ",
+  "edit_panel_key_role": "ਕੁੰਜੀ ਦੀ ਭੂਮਿਕਾ",
+  "edit_panel_key_none": "ਕੋਈ ਨਹੀਂ",
+  "edit_panel_key_alternate": "ਵਿਕਲਪਿਕ ਕੁੰਜੀ",
+  "edit_panel_required": "ਲਾਜ਼ਮੀ",
+  "edit_panel_values_hint": "ਕੌਮੇ ਨਾਲ ਵੱਖ ਕੀਤੇ ਮੁੱਲ",
+  "edit_panel_source": "ਸਰੋਤ"
 }

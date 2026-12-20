@@ -646,5 +646,21 @@
   "zoom_out_title": "Зменшити (Ctrl+-)",
   "zoom_percent": "Відсоток масштабу",
   "zoom_reset": "Фактичний розмір",
-  "zoom_selection": "Наблизити до виділеного"
+  "zoom_selection": "Наблизити до виділеного",
+  "bottom_log_failed": "Помилка",
+  "bottom_trace_canvas_render": "Рендеринг полотна",
+  "bottom_trace_command_execute": "Виконання команди",
+  "bottom_trace_col_metric": "Метрика",
+  "bottom_trace_col_count": "Кількість",
+  "bottom_trace_col_last": "Останнє",
+  "bottom_trace_col_avg": "Середнє",
+  "bottom_trace_col_max": "Максимум",
+  "edit_panel_show_physical_columns": "Показати фізичні стовпці",
+  "edit_panel_hide_physical_columns": "Приховати фізичні стовпці",
+  "edit_panel_key_role": "Роль ключа",
+  "edit_panel_key_none": "Немає",
+  "edit_panel_key_alternate": "Альтернативний ключ",
+  "edit_panel_required": "Обов’язково",
+  "edit_panel_values_hint": "Значення через кому",
+  "edit_panel_source": "Джерело"
 }

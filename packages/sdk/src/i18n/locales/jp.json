@@ -646,5 +646,21 @@
   "zoom_out_title": "ズームアウト (Ctrl+-)",
   "zoom_percent": "ズーム率",
   "zoom_reset": "実際のサイズ",
-  "zoom_selection": "選択範囲をズーム"
+  "zoom_selection": "選択範囲をズーム",
+  "bottom_log_failed": "失敗",
+  "bottom_trace_canvas_render": "キャンバスの描画",
+  "bottom_trace_command_execute": "コマンドの実行",
+  "bottom_trace_col_metric": "指標",
+  "bottom_trace_col_count": "回数",
+  "bottom_trace_col_last": "最新",
+  "bottom_trace_col_avg": "平均",
+  "bottom_trace_col_max": "最大",
+  "edit_panel_show_physical_columns": "物理列を表示",
+  "edit_panel_hide_physical_columns": "物理列を非表示",
+  "edit_panel_key_role": "キーの役割",
+  "edit_panel_key_none": "なし",
+  "edit_panel_key_alternate": "代替キー",
+  "edit_panel_required": "必須",
+  "edit_panel_values_hint": "カンマ区切りの値",
+  "edit_panel_source": "ソース"
 }
