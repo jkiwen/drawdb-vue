@@ -2,7 +2,13 @@ import nodeSqlParser from "node-sql-parser";
 import oracleSqlParser from "oracle-sql-parser";
 import type { DatabaseType } from "../../models/diagram.ts";
 import { parseMSSQL } from "./mssql-parser.ts";
+import {
+  attachOracleStringDefaults,
+  prepareOracleParserSource,
+} from "./oracle-defaults.ts";
 import type { ASTNode } from "./shared.ts";
+import { attachRawIndexClauses, bridgeSqliteILike } from "./raw-index.ts";
+import { rewriteSqlSource } from "./sql-lexical.ts";
 
 const { Parser: SqlParser } = nodeSqlParser;
 const { Parser: OracleParser } = oracleSqlParser;
@@ -35,82 +41,38 @@ const SUPPORTED_DATABASES = Object.keys(PARSER_DIALECTS) as DatabaseType[];
  */
 function normalizeParserSource(sql: string, database: DatabaseType): string {
   if (database === "mariadb") {
-    return sql.replace(/\bCREATE\s+OR\s+REPLACE\s+TABLE\b/gi, "CREATE TABLE");
+    return rewriteSqlSource(sql, (code) =>
+      code.replace(/\bCREATE\s+OR\s+REPLACE\s+TABLE\b/gi, "CREATE TABLE"),
+    );
   }
   if (database === "generic") {
-    return rewriteDoubleQuotedIdentifiers(sql, "`").replace(
-      /\bGENERATED\s+(?:BY\s+DEFAULT|ALWAYS)\s+AS\s+IDENTITY\b/gi,
-      "AUTO_INCREMENT",
+    return rewriteSqlSource(
+      sql,
+      (code) =>
+        code.replace(
+          /\bGENERATED\s+(?:BY\s+DEFAULT|ALWAYS)\s+AS\s+IDENTITY\b/gi,
+          "AUTO_INCREMENT",
+        ),
+      { rewriteDoubleQuotedIdentifiers: "`" },
     );
   }
   if (database === "oraclesql") {
-    return rewriteDoubleQuotedIdentifiers(sql, "")
-      .replace(
-        /\bNOT\s+NULL\s+GENERATED\s+(?:BY\s+DEFAULT|ALWAYS)\s+AS\s+IDENTITY\b/gi,
-        "GENERATED AS IDENTITY NOT NULL",
-      )
-      .replace(
-        /\bGENERATED\s+(?:BY\s+DEFAULT|ALWAYS)\s+AS\s+IDENTITY\b/gi,
-        "GENERATED AS IDENTITY",
-      );
+    return rewriteSqlSource(
+      sql,
+      (code) =>
+        code
+          .replace(
+            /\bNOT\s+NULL\s+GENERATED\s+(?:BY\s+DEFAULT|ALWAYS)\s+AS\s+IDENTITY\b/gi,
+            "GENERATED AS IDENTITY NOT NULL",
+          )
+          .replace(
+            /\bGENERATED\s+(?:BY\s+DEFAULT|ALWAYS)\s+AS\s+IDENTITY\b/gi,
+            "GENERATED AS IDENTITY",
+          ),
+      { rewriteDoubleQuotedIdentifiers: "" },
+    );
   }
   return sql;
-}
-
-/** Rewrite double-quoted identifiers outside string literals and comments. */
-function rewriteDoubleQuotedIdentifiers(sql: string, open: string): string {
-  let out = "";
-  let index = 0;
-  while (index < sql.length) {
-    const char = sql[index];
-    if (sql.startsWith("--", index)) {
-      const end = sql.indexOf("\n", index + 2);
-      index = end === -1 ? sql.length : end + 1;
-    } else if (sql.startsWith("/*", index)) {
-      const end = sql.indexOf("*/", index + 2);
-      index = end === -1 ? sql.length : end + 2;
-    } else if (char === "'") {
-      let end = index + 1;
-      while (end < sql.length) {
-        if (sql[end] === "'" && sql[end + 1] === "'") end += 2;
-        else if (sql[end] === "'") { end += 1; break; }
-        else end += 1;
-      }
-      out += sql.slice(index, end);
-      index = end;
-    } else if (sql.startsWith("--", index)) {
-      const end = sql.indexOf("\n", index);
-      const stop = end === -1 ? sql.length : end;
-      out += sql.slice(index, stop);
-      index = stop;
-    } else if (sql.startsWith("/*", index)) {
-      const end = sql.indexOf("*/", index + 2);
-      const stop = end === -1 ? sql.length : end + 2;
-      out += sql.slice(index, stop);
-      index = stop;
-    } else if (char === '"') {
-      let end = index + 1;
-      let identifier = "";
-      while (end < sql.length) {
-        if (sql[end] === '"' && sql[end + 1] === '"') {
-          identifier += '"';
-          end += 2;
-        } else if (sql[end] === '"') {
-          end += 1;
-          break;
-        } else {
-          identifier += sql[end];
-          end += 1;
-        }
-      }
-      out += open ? `${open}${identifier}${open}` : identifier;
-      index = end;
-    } else {
-      out += char;
-      index += 1;
-    }
-  }
-  return out;
 }
 
 function splitStatements(sql: string): string[] {
@@ -308,7 +270,10 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
     if (database === "oraclesql") {
       const parser = new OracleParser();
       const ast: ASTNode[] = [];
-      for (const statement of splitStatements(normalizeParserSource(source, database))) {
+      const oracleSource = prepareOracleParserSource(
+        normalizeParserSource(source, database),
+      );
+      for (const statement of splitStatements(oracleSource.sql)) {
         // SQL line comments (including drawDB's index comments) may precede a
         // statement. The Oracle grammar rejects them, so skip comment-only
         // lines before dispatching to either parser.
@@ -323,7 +288,11 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
           if (index) ast.push(index);
         } else {
           const parsed = parser.parse(`${code};`);
-          ast.push(...((Array.isArray(parsed) ? parsed : [parsed]) as ASTNode[]));
+          const statements = (
+            Array.isArray(parsed) ? parsed : [parsed]
+          ) as ASTNode[];
+          attachOracleStringDefaults(statements, oracleSource.defaults);
+          ast.push(...statements);
         }
       }
       return ast;
@@ -343,11 +312,16 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
     // be imported again.
     const brinBridge =
       database === "postgres" ? bridgePostgresBrin(normalized) : undefined;
-    const ast = parser.astify(brinBridge?.sql ?? normalized, {
+    const parserInput =
+      database === "sqlite"
+        ? bridgeSqliteILike(brinBridge?.sql ?? normalized)
+        : (brinBridge?.sql ?? normalized);
+    const ast = parser.astify(parserInput, {
       database: PARSER_DIALECTS[database],
     });
     const statements: ASTNode[] = Array.isArray(ast) ? ast : [ast];
     if (brinBridge) restorePostgresBrin(statements, brinBridge.flags);
+    attachRawIndexClauses(statements, source, database);
     return statements;
   } catch (error) {
     const location = (error as { location?: { start?: { line?: number; column?: number } } })

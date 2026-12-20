@@ -26,9 +26,15 @@ export type SqlExportDiagnosticCode =
   | "INDEX_WHERE_UNSUPPORTED"
   | "INDEX_INCLUDE_UNSUPPORTED"
   | "INDEX_TYPE_UNSUPPORTED"
-  | "INDEX_EXPRESSION_UNSUPPORTED";
+  | "INDEX_EXPRESSION_UNSUPPORTED"
+  | "INDEX_UNIQUE_UNSUPPORTED";
 
-export type SqlIndexFeature = "where" | "include" | "type" | "expression";
+export type SqlIndexFeature =
+  | "where"
+  | "include"
+  | "type"
+  | "expression"
+  | "unique";
 
 export interface SqlExportDiagnostic {
   code: SqlExportDiagnosticCode;
@@ -50,6 +56,11 @@ export interface SqlIndexCapabilities {
   expression: boolean;
   /** Index access methods that have a faithful spelling in this dialect. */
   indexTypes: readonly IndexType[];
+  /**
+   * Methods that may carry UNIQUE. MySQL/MariaDB FULLTEXT and SPATIAL indexes
+   * cannot be unique; a requested UNIQUE is diagnosed and safely dropped.
+   */
+  uniqueIndexTypes: readonly IndexType[];
 }
 
 export interface SqlDialectCapabilities {
@@ -73,6 +84,7 @@ export const SQL_DIALECT_CAPABILITIES: Record<
       include: false,
       expression: true,
       indexTypes: ["btree", "hash", "fulltext", "spatial"],
+      uniqueIndexTypes: ["btree", "hash"],
     },
   },
   mariadb: {
@@ -81,6 +93,7 @@ export const SQL_DIALECT_CAPABILITIES: Record<
       include: false,
       expression: false,
       indexTypes: ["btree", "hash", "fulltext", "spatial"],
+      uniqueIndexTypes: ["btree", "hash"],
     },
   },
   postgres: {
@@ -89,6 +102,7 @@ export const SQL_DIALECT_CAPABILITIES: Record<
       include: true,
       expression: true,
       indexTypes: ["btree", "hash", "gist", "gin", "brin"],
+      uniqueIndexTypes: ["btree", "hash", "gist", "gin", "brin"],
     },
   },
   sqlite: {
@@ -97,6 +111,7 @@ export const SQL_DIALECT_CAPABILITIES: Record<
       include: false,
       expression: true,
       indexTypes: ["btree"],
+      uniqueIndexTypes: ["btree"],
     },
   },
   mssql: {
@@ -105,6 +120,7 @@ export const SQL_DIALECT_CAPABILITIES: Record<
       include: true,
       expression: false,
       indexTypes: ["btree"],
+      uniqueIndexTypes: ["btree"],
     },
   },
   oraclesql: {
@@ -113,6 +129,7 @@ export const SQL_DIALECT_CAPABILITIES: Record<
       include: false,
       expression: true,
       indexTypes: ["btree"],
+      uniqueIndexTypes: ["btree"],
     },
   },
   generic: {
@@ -121,6 +138,7 @@ export const SQL_DIALECT_CAPABILITIES: Record<
       include: false,
       expression: false,
       indexTypes: ["btree"],
+      uniqueIndexTypes: ["btree"],
     },
   },
 };
@@ -210,6 +228,7 @@ const DIAGNOSTIC_CODES: Record<SqlIndexFeature, SqlExportDiagnosticCode> = {
   include: "INDEX_INCLUDE_UNSUPPORTED",
   type: "INDEX_TYPE_UNSUPPORTED",
   expression: "INDEX_EXPRESSION_UNSUPPORTED",
+  unique: "INDEX_UNIQUE_UNSUPPORTED",
 };
 
 type ReportIndex = (
@@ -238,6 +257,9 @@ function indexReporter(
         break;
       case "expression":
         fallback = "exported with the stand-in column instead";
+        break;
+      case "unique":
+        fallback = "exported as a non-unique index with the requested method kept";
         break;
     }
     diagnostics.push({
@@ -318,7 +340,6 @@ function renderIndexSql(
   const quote = (value: string) => quoteIdentifier(dialect, value);
   const name = quote(index.name);
   const target = quote(table.name);
-  const unique = index.unique ? "UNIQUE " : "";
 
   const rawType = String(index.type ?? "").trim().toLowerCase();
   const supportedType =
@@ -326,6 +347,14 @@ function renderIndexSql(
     (capabilities.indexTypes as readonly string[]).includes(rawType);
   if (rawType && !supportedType) report(table, index, "type", rawType);
   const method = supportedType ? (rawType as IndexType) : undefined;
+  const unrepresentableUnique =
+    index.unique &&
+    method !== undefined &&
+    !capabilities.uniqueIndexTypes.includes(method);
+  if (unrepresentableUnique) {
+    report(table, index, "unique", `${method.toUpperCase()} UNIQUE`);
+  }
+  const unique = index.unique && !unrepresentableUnique ? "UNIQUE " : "";
 
   const columns = renderIndexKeyColumns(table, index, dialect, report);
 

@@ -218,6 +218,7 @@ describe("SQL dialect adapter capability matrix (P1b)", () => {
           include: false,
           expression: true,
           indexTypes: ["btree", "hash", "fulltext", "spatial"],
+          uniqueIndexTypes: ["btree", "hash"],
         },
       },
       mariadb: {
@@ -226,6 +227,7 @@ describe("SQL dialect adapter capability matrix (P1b)", () => {
           include: false,
           expression: false,
           indexTypes: ["btree", "hash", "fulltext", "spatial"],
+          uniqueIndexTypes: ["btree", "hash"],
         },
       },
       postgres: {
@@ -234,6 +236,7 @@ describe("SQL dialect adapter capability matrix (P1b)", () => {
           include: true,
           expression: true,
           indexTypes: ["btree", "hash", "gist", "gin", "brin"],
+          uniqueIndexTypes: ["btree", "hash", "gist", "gin", "brin"],
         },
       },
       sqlite: {
@@ -242,6 +245,7 @@ describe("SQL dialect adapter capability matrix (P1b)", () => {
           include: false,
           expression: true,
           indexTypes: ["btree"],
+          uniqueIndexTypes: ["btree"],
         },
       },
       mssql: {
@@ -250,6 +254,7 @@ describe("SQL dialect adapter capability matrix (P1b)", () => {
           include: true,
           expression: false,
           indexTypes: ["btree"],
+          uniqueIndexTypes: ["btree"],
         },
       },
       oraclesql: {
@@ -258,6 +263,7 @@ describe("SQL dialect adapter capability matrix (P1b)", () => {
           include: false,
           expression: true,
           indexTypes: ["btree"],
+          uniqueIndexTypes: ["btree"],
         },
       },
       generic: {
@@ -266,6 +272,7 @@ describe("SQL dialect adapter capability matrix (P1b)", () => {
           include: false,
           expression: false,
           indexTypes: ["btree"],
+          uniqueIndexTypes: ["btree"],
         },
       },
     });
@@ -620,6 +627,48 @@ describe("SQL dialect adapter capability matrix (P1b)", () => {
       assert.ok(table?.indices?.length, `${database} still imports the commented index`);
       assert.equal(table.indices[0].name, "idx_orders_rich");
       assert.equal(table.indices[0].unique, true);
+    }
+  });
+
+  it("diagnoses UNIQUE fulltext/spatial indexes in MySQL and MariaDB and drops only uniqueness", () => {
+    for (const database of ["mysql", "mariadb"] as const) {
+      for (const type of ["fulltext", "spatial"] as const) {
+        const diagram = makeDiagram(database, {
+          name: "idx_orders_search",
+          unique: true,
+          type,
+        });
+        const result = exportSQLWithDiagnostics(diagram);
+        assert.equal(result.diagnostics.length, 1, `${database}/${type}`);
+        const [diagnostic] = result.diagnostics;
+        assert.equal(diagnostic.code, "INDEX_UNIQUE_UNSUPPORTED");
+        assert.equal(diagnostic.feature, "unique");
+        assert.equal(diagnostic.value, `${type.toUpperCase()} UNIQUE`);
+        assert.match(diagnostic.message, /non-unique/);
+        assert.doesNotMatch(result.sql, /CREATE UNIQUE/i);
+        assert.ok(
+          result.sql.includes(`CREATE ${type.toUpperCase()} INDEX`),
+          `${database}/${type} keeps the method in a legal CREATE INDEX`,
+        );
+
+        const imported = importSQL(result.sql, database);
+        const index = imported.tables[0].indices?.[0];
+        assert.equal(index?.name, "idx_orders_search");
+        assert.equal(index?.unique, false);
+        assert.equal(index?.type, type);
+      }
+
+      for (const type of ["btree", "hash"] as const) {
+        const result = exportSQLWithDiagnostics(
+          makeDiagram(database, {
+            name: "idx_orders_lookup",
+            unique: true,
+            type,
+          }),
+        );
+        assert.deepEqual(result.diagnostics, []);
+        assert.match(result.sql, /CREATE UNIQUE INDEX/);
+      }
     }
   });
 });

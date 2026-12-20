@@ -168,17 +168,14 @@ describe("fromOracleSQL", () => {
     assert.equal(tables[0].fields[0].default, "0");
   });
 
-  it("reports the grammar limit of a string default", () => {
-    // `oracle-sql-parser` rejects `DEFAULT 'x'` and `DEFAULT SYSDATE`, so such
-    // a script fails as a parse error rather than losing the default silently.
-    assert.throws(
-      () => parse("CREATE TABLE flags (name VARCHAR2(20) DEFAULT 'x');"),
-      (error: unknown) => {
-        assert.ok(error instanceof Error);
-        assert.match(error.message, /Failed to parse SQL for database "oraclesql"/);
-        assert.match(error.message, /line 1/);
-        return true;
-      },
+  it("imports quoted string defaults through the parser bridge", () => {
+    // `oracle-sql-parser` itself rejects `DEFAULT 'x'`; parseSQL substitutes a
+    // placeholder and restores the original value after parsing.
+    const ast = parse(
+      "CREATE TABLE flags (name VARCHAR2(20) DEFAULT 'it''s pending');",
     );
+    const { tables } = fromOracleSQL(ast);
+
+    assert.equal(tables[0].fields[0].default, "it's pending");
   });
 });
