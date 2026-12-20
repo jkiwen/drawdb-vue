@@ -1030,7 +1030,7 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
 修复复审 P2B-R3-01 / 02 / 03；仅改动 core 注释桥接、导出转义、测试与文档，仍提交在既有分支，不合并 main、不推送。以下记录同时校正此前把七方言注释能力概括得过宽的文档措辞。
 
 1. **P2B-R3-01 Generic 列注释只解码一次**：`packages/core/src/sql/import/generic-comments.ts` 在从 `COMMENT ON ... IS '…'` 还原列注释时创建节点并登记到模块内 `WeakSet`，导出 `isRestoredGenericComment`；`packages/core/src/sql/import/mysql.ts` 的 `parseColumn` 对已登记的桥接节点直接读取已解码值，普通 MySQL/MariaDB 内联注释仍按原规则解码一次。结果：连续单引号不会每轮塌缩一层，`C:\data\keys`、`\\server\share`、字面量 `\n` / `\t` 及其与引号相邻组合均原样往返。新增回归用 Generic 自导出再导入直接断言表注释与多行列注释数组精确相等。
-2. **P2B-R3-02 SQLite 表/列注释可逆转义**：`packages/core/src/export/shared.ts` 新增 `escapeSqliteBlockComment` 与 `escapeSqliteCommentLine`，表注释先转义反斜线再把 `*/` 写成 `*\/`；列标记逐行转义反斜线并把真实回车写成 `\r`，保留真实 LF 作为行分隔。`packages/core/src/export/dialect-adapter.ts` 的 SQLite 表块注释使用转义函数；`packages/core/src/sql/import/sqlite-comments.ts` 对称解码表注释与列行，不再用会吞尾随空白的整行 `trim()`（只在识别标记时去掉缩进、按协议移除一个分隔空格），并将物理 CRLF 与注释内容中的 CR 区分。含 `*/`、`/*`、连续/尾部反斜线、字面量 `\r` 与真实 CRLF、尾随空格、空注释行及多行的表/列注释现在生成有效 SQLite DDL 并精确回读；普通 MySQL/MariaDB/其它方言及已支持的注释行为未改。新增两条 SQLite 回归覆盖表与列，另以 400 轮确定性随机串验证 SQLite 双字段与 Generic LF 列注释的可逆性（临时脚本已删除）。
+2. **P2B-R3-02 SQLite 表/列注释可逆转义**：`packages/core/src/export/shared.ts` 新增 `escapeSqliteBlockComment` 与 `escapeSqliteCommentLine`，表注释先转义反斜线再把 `*/` 写成 `*\/`；列标记逐行转义反斜线并把真实回车写成 `\r`，保留真实 LF 作为行分隔。`packages/core/src/export/dialect-adapter.ts` 的 SQLite 表块注释使用转义函数；`packages/core/src/sql/import/sqlite-comments.ts` 对称解码表注释与列行，不再用会吞尾随空白的整行 `trim()`（只在识别标记时去掉缩进、按协议移除一个分隔空格），并将物理 CRLF 与注释内容中的 CR 区分。含 `*/`、`/*`、连续/尾部反斜线、字面量 `\r` 与真实 CRLF、尾随空格、空注释行及多行的表/列注释现在生成有效 SQLite DDL 并精确回读（此处指原始 SQL 重导对象；SQLite 图快照对非空白注释空白的保留由后续 t55 修复，见下）；普通 MySQL/MariaDB/其它方言及已支持的注释行为未改。新增两条 SQLite 回归覆盖表与列，另以 400 轮确定性随机串验证 SQLite 双字段与 Generic LF 列注释的可逆性（临时脚本已删除）。
 3. **P2B-R3-03 文档对齐真实边界**：更新 `README.md` 的 P2b 交付项、`CHANGELOG.md` 与 `packages/core/README.md`：明确保留范围为单引号（含连续引号）、LF 换行、反斜线/Windows 路径与 Unicode；MSSQL、Oracle、Generic 将 CRLF 归一为 LF；SQLite 对非空白注释额外保留 CRLF、尾随空白和块注释分隔符文本；仅含空白的注释沿用既有省略或逻辑描述回退；Generic 的 `COMMENT ON` 列值只解码一次。不宣称其它方言也保留 CRLF 或任意空白注释。
 4. **实测门禁（最终代码与文档工作树）**：
    - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
@@ -1040,3 +1040,18 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
    - 构建后 `pnpm test` 退出码 0、计数一致（1786 tests / 263 suites / 1785 pass / 1 skipped，10664.4175 ms）。
    - `pnpm e2e` 退出码 0：Chromium 57 passed（1.3m），无 failed / flaky / skipped。
    - `git diff --check` 退出码 0（仅有 `mysql.ts` 既有 CRLF 工作副本提示，无空白错误）；临时探针已删除。等待独立复审，不合并 main、不推送。
+
+### P2b 复审四项修复（t55，2026-12-21，分支 `p2b/erwin-compare`）
+
+修复复审 P2B-R4-01 / 02；仅在既有分支提交，不合并 main、不推送。导出器与 SQL 导入器沿用 t53 的原始空白保留逻辑，本次不改生产导出/导入语法；补齐的是快照投影边界、回归测试与文档。
+
+1. **P2B-R4-01 SQLite 快照保留原始注释空白**：`packages/core/src/erwin/schema.ts` 新增 `projectedComment`，`snapshotOfDiagram` 仅在 `diagram.database === "sqlite"` 时对非空的表/列原始注释逐字节保留（含首尾空格与制表符、CRLF/LF 多行文本、尾随空白与 `*/`/`/*` 文本）。其它方言图快照、数据库目录行、`snapshotOfErwinDocument`（ERwin XML 读取时本就 trim）继续沿用原有空白归一化，不把单方言行为扩大为全局行为。仅含空白的注释仍视为缺失；SQLite 表注释为空/仅空白时继续按原规则回退到逻辑描述，且该回退经 `firstText` 归一化。`compareSchemaSnapshots` 的比较维度未变，不把注释空白当结构漂移。
+2. **P2B-R4-02 文档校准**：`README.md` P2b 交付项、`CHANGELOG.md`、`packages/core/README.md` 现在明确区分原始 SQL 重导对象与快照层边界：SQLite 的原始重导对象及其 `snapshotOfDiagram` 保留非空注释空白；其它方言快照与 ERwin 文档快照仍 trim；仅空白省略/描述回退语义不变。并校准上文 t53 第 2 条“精确回读”的指代仅为原始对象。
+3. **回归覆盖**：`packages/core/src/sql/import/comment-roundtrip.test.ts` 的两条 SQLite 原始回读回归扩展尾随制表符/多行带空白输入，并同时断言 `snapshotOfDiagram(reimported)` 的表/列注释与原始输入逐字节相等。`packages/core/src/erwin/schema.test.ts` 新增快照投影边界用例：SQLite 保留原始首尾空白；其余六方言归一化；空白-only 省略与逻辑描述回退归一化；ERwin 文档快照仍 trim。`packages/core/src/erwin/ddl-roundtrip.test.ts` 新增 SQLite DDL 自比较回归：对带首尾制表符、尾随空格、多行/CRLF 和块分隔符文本的表/列注释，`snapshotOfDiagram(original)`、`exportSQL → importSQL → snapshotOfDiagram(reimported)`、`compareSchemaSnapshots` 均验证原始快照逐字节相等且无漂移、`summary.clean === true`。真实 ERwin fixtures 的既有快照/回读循环不变。
+4. **实测门禁（最终代码与文档工作树）**：
+   - 定向六文件 `comment-roundtrip.test.ts`、`erwin/ddl-roundtrip.test.ts`、`types/domains.test.ts`、`erwin/schema.test.ts`、`erwin/compare.test.ts`、`erwin/erwin-fixtures.test.ts`：退出码 0，61 tests / 16 suites / 61 pass / 0 fail / 0 skipped（1242.5189 ms）。
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - 构建前 `pnpm test` 退出码 0：177 spec files，`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10920.8889 ms；唯一 skip 仍是既有真实样本缺 expected 项）。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build --force` 退出码 0：4 successful / 4 total，0 cached，73.89s。
+   - 构建后 `pnpm test` 退出码 0、计数一致（1788 tests / 264 suites / 1787 pass / 1 skipped，10720.2806 ms）。
+   - `pnpm e2e` 退出码 0：Chromium 57 passed（1.3m），无 failed / flaky / skipped。

@@ -119,6 +119,14 @@ edits the diagram. Authored fixtures for the importer and snapshots live under
 snapshots normalize the `INT` / `NUMERIC` / `DECIMAL` / `CHARACTER` aliases to the
 vocabulary returned by that importer.
 
+For a SQLite diagram, `snapshotOfDiagram` keeps non-blank table and column
+comments byte-for-byte, including leading/trailing spaces and tabs, CRLF or
+multi-line text, matching what the raw SQLite re-import carries. Other
+diagram-dialect snapshots and erwin document snapshots continue to trim outer
+comment whitespace. Blank-only comments remain absent, and a logical-description
+fallback is trimmed; comparison does not turn comment whitespace into structural
+drift.
+
 The SQL readers used for comparison preserve exported declarations they would not
 otherwise recognize: supported dialect types round-trip on the matching columns,
 Oracle quoted identifiers and foreign-key `ALTER` statements are restored,
@@ -134,9 +142,10 @@ their existing omission/fallback behavior.
 
 SQLite emits an explicit `-- drawdb:comment:` marker per column-comment line and
 a block comment before the table. Both forms use reversible backslash escaping:
-literal backslashes, carriage returns, trailing whitespace, empty comment lines
-and text such as `*/` or `/*` in non-blank comments survive export and re-import
-without terminating a block comment early or being trimmed. MySQL, MariaDB, PostgreSQL and SQLite
+literal backslashes, carriage returns, leading/trailing whitespace, empty comment lines
+and text such as `*/` or `/*` in non-blank comments survive export and raw re-import
+without terminating a block comment early or being trimmed. `snapshotOfDiagram`
+also keeps that non-blank SQLite comment text verbatim, as described above. MySQL, MariaDB, PostgreSQL and SQLite
 preserve CRLF where the dialect's literal/comment syntax carries it.
 
 Declared primary-key, unique-key and foreign-key names are carried through import,

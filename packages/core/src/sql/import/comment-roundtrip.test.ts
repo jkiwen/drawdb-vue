@@ -139,6 +139,8 @@ describe("portable comment round trips", () => {
       "trailing slash \\",
       "line with CRLF\r\nnext",
       "ends with trailing space ",
+      "\tleading tab and trailing tab\t",
+      "first line  \n\tsecond line with trailing tabs\t\t  ",
     ];
     const diagram = createEmptyDiagram({ database: "sqlite" });
     comments.forEach((comment, index) => {
@@ -167,6 +169,10 @@ describe("portable comment round trips", () => {
       reimported.tables.map((table) => [table.name, table.comment]),
       comments.map((comment, index) => [`notes_${index}`, comment]),
     );
+    assert.deepEqual(
+      snapshotOfDiagram(reimported).tables.map((table) => [table.name, table.comment]),
+      comments.map((comment, index) => [`notes_${index}`, comment]),
+    );
   });
 
   it("sqlite safely round-trips field comments with escapes, CRLF and whitespace", () => {
@@ -180,6 +186,8 @@ describe("portable comment round trips", () => {
       "a''b and a'''b",
       "paragraph one\n\nparagraph three",
       "\tleading tab preserved ",
+      "trailing tabs and spaces\t\t  ",
+      "\tfirst line\t  \nsecond line  ",
     ];
     const diagram = createEmptyDiagram({ database: "sqlite" });
     diagram.tables.push({
@@ -203,6 +211,10 @@ describe("portable comment round trips", () => {
 
     assert.deepEqual(
       reimported.tables[0]?.fields.map((field) => field.comment),
+      comments,
+    );
+    assert.deepEqual(
+      snapshotOfDiagram(reimported).tables[0]?.columns.map((column) => column.comment),
       comments,
     );
   });

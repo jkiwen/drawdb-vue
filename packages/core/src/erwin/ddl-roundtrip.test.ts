@@ -11,6 +11,7 @@ import {
   snapshotOfDiagram,
   type DatabaseType,
 } from "../index.ts";
+import { createEmptyDiagram } from "../models/diagram.ts";
 import type { SchemaColumn } from "./schema.ts";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../../../../fixtures/erwin");
@@ -93,4 +94,44 @@ describe("authored erwin scenarios exported as self-readable dialect DDL", () =>
       }
     });
   }
+});
+
+describe("SQLite comment whitespace survives a DDL self-compare", () => {
+  it("keeps trailing spaces, leading and trailing tabs, and multi-line comments in both snapshots", () => {
+    const diagram = createEmptyDiagram({ database: "sqlite" });
+    const tableComment = "\tTable heading  \r\nsecond line\t\t\n  final line with spaces  ";
+    const columnComments = [
+      "\tleading tab and trailing tab\t",
+      "first line with trailing spaces   \nsecond line\t ",
+      "  delimiters */ and /* stay literal\r\nlast line\t  ",
+    ];
+    diagram.tables.push({
+      id: "t_whitespace_comments",
+      name: "whitespace_comments",
+      x: 0,
+      y: 0,
+      comment: tableComment,
+      logical: { id: "l_whitespace_comments", name: "whitespace_comments", attributes: [] },
+      fields: columnComments.map((comment, index) => ({
+        id: `f_whitespace_${index}`,
+        name: `note_${index}`,
+        fieldType: { type: "TEXT" },
+        fieldTypeSource: "explicit",
+        comment,
+      })),
+    });
+
+    const before = snapshotOfDiagram(diagram);
+    const reimported = importSQL(exportSQL(diagram), "sqlite");
+    const after = snapshotOfDiagram(reimported);
+
+    assert.equal(before.tables[0]?.comment, tableComment);
+    assert.deepEqual(before.tables[0]?.columns.map((column) => column.comment), columnComments);
+    assert.equal(after.tables[0]?.comment, tableComment);
+    assert.deepEqual(after.tables[0]?.columns.map((column) => column.comment), columnComments);
+
+    const comparison = compareSchemaSnapshots(before, after);
+    assert.deepEqual(comparison.drifts, []);
+    assert.equal(comparison.summary.clean, true);
+  });
 });

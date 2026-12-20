@@ -253,6 +253,49 @@ describe("snapshotOfDiagram", () => {
       { name: "FK_ORDER", columns: ["LINE_ID"], referencedTable: "ORDERS", referencedColumns: ["ID"] },
     ]);
   });
+
+  it("retains non-blank SQLite comment whitespace and normalizes other sources", () => {
+    const rawTable = "  first table line  \r\n\tsecond table line\t ";
+    const rawField = "\tfirst field line  \n  second field line\t ";
+    const commentedTable = (database: Diagram["database"], tableComment: string, fieldComment: string) => {
+      const table = tableOf("1", "COMMENTED");
+      table.comment = tableComment;
+      table.fields[0] = { ...table.fields[0]!, comment: fieldComment };
+      const diagram = { database, tables: [table], relationships: [] } as unknown as Diagram;
+      return snapshotOfDiagram(diagram).tables[0]!;
+    };
+
+    const sqlite = commentedTable("sqlite", rawTable, rawField);
+    assert.equal(sqlite.comment, rawTable);
+    assert.equal(sqlite.columns[0]!.comment, rawField);
+
+    for (const database of ["postgres", "mysql", "mariadb", "mssql", "oraclesql", "generic"] as const) {
+      const normalized = commentedTable(database, rawTable, rawField);
+      assert.equal(normalized.comment, rawTable.trim(), `${database}: table comment`);
+      assert.equal(normalized.columns[0]!.comment, rawField.trim(), `${database}: field comment`);
+    }
+
+    const blank = commentedTable("sqlite", " \t\r\n ", "\t \n");
+    assert.equal(blank.comment, undefined);
+    assert.equal(blank.columns[0]!.comment, undefined);
+
+    const fallbackTable = tableOf("1", "FALLBACK");
+    fallbackTable.comment = " \t";
+    fallbackTable.logical!.description = "  logical summary  ";
+    const fallback = snapshotOfDiagram({
+      database: "sqlite",
+      tables: [fallbackTable],
+      relationships: [],
+    } as unknown as Diagram);
+    assert.equal(fallback.tables[0]!.comment, "logical summary");
+
+    const document = documentOf();
+    document.entities[0]!.comment = "  erwin table summary  \n";
+    document.entities[0]!.attributes[0]!.comment = "\t erwin column summary \t";
+    const erwin = snapshotOfErwinDocument(document).tables.find((table) => table.name === "ORDERS");
+    assert.equal(erwin?.comment, "erwin table summary");
+    assert.equal(erwin?.columns.find((column) => column.name === "ORDER_ID")?.comment, "erwin column summary");
+  });
 });
 
 describe("mergeSnapshots", () => {

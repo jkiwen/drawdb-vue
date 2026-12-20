@@ -126,6 +126,20 @@ function firstText(...values: readonly (string | undefined)[]): string | undefin
   return undefined;
 }
 
+/**
+ * SQLite's SQL projection preserves non-blank comment whitespace verbatim, so
+ * its diagram snapshot must keep the same bytes. Other diagram dialects, the
+ * ERwin document projection and database rows keep the normalized text policy.
+ * A blank-only value is still absence, never a meaningful comment.
+ */
+function projectedComment(preserveWhitespace: boolean, ...values: readonly (string | undefined)[]): string | undefined {
+  if (preserveWhitespace) {
+    const [comment] = values;
+    if (comment !== undefined && comment.trim().length > 0) return comment;
+  }
+  return firstText(...values);
+}
+
 /** A snapshot of the structure an erwin document declares. */
 export function snapshotOfErwinDocument(
   document: ErwinDocument,
@@ -252,6 +266,7 @@ export function snapshotOfDiagram(
   options: { source?: string } = {},
 ): SchemaSnapshot {
   const byId = new Map<TableId, Table>(diagram.tables.map((table) => [table.id, table]));
+  const preserveCommentWhitespace = diagram.database === "sqlite";
   // Oracle's importer resolves these documented type aliases to their native
   // spelling. A diagram snapshot must use the same vocabulary on both sides of
   // a round trip, otherwise a NUMERIC column looks changed to NUMBER.
@@ -267,7 +282,7 @@ export function snapshotOfDiagram(
       logicalName: firstText(table.logical?.name),
       // Imports without an explicit physical comment carry the entity definition
       // on the logical layer only; the file projection uses that same fallback.
-      comment: firstText(table.comment, table.logical?.description),
+      comment: projectedComment(preserveCommentWhitespace, table.comment, table.logical?.description),
       columns: table.fields.map((field, index) => {
         const spec = parseTypeSpec(field.fieldType?.type ?? "");
         if (diagram.database === "oraclesql" && oracleAliases[spec.type]) {
@@ -276,7 +291,7 @@ export function snapshotOfDiagram(
         const length = field.fieldType?.length ?? spec.length;
         const precision = field.fieldType?.precision ?? spec.precision;
         const scale = field.fieldType?.scale ?? spec.scale;
-        const comment = firstText(field.comment);
+        const comment = projectedComment(preserveCommentWhitespace, field.comment);
         const nullable = field.notNull === true ? false : field.nullable;
         return {
           name: field.name,
