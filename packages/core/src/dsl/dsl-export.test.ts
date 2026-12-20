@@ -1439,3 +1439,101 @@ describe("P1c repair: areas precedence and deep DSL validation", () => {
   });
 
 });
+
+describe("P1c compatibility: legacy SQL export and strict external DSL validation", () => {
+  const legacyExporters: Record<DatabaseType, (diagram: Diagram) => string> = {
+    mysql: toMySQL,
+    mariadb: toMariadb,
+    postgres: toPostgres,
+    sqlite: toSqlite,
+    mssql: toMssql,
+    oraclesql: toOracleSql,
+    generic: toGeneric,
+  };
+
+  function withCustomerIndexType(diagram: Diagram, type: string): Diagram {
+    const index = diagram.tables
+      .find((table) => table.name === "customers")
+      ?.indices?.find((entry) => entry.name === "idx_customers_name");
+    assert.ok(index, "the rich fixture must contain the customer lookup index");
+    (index as unknown as { type?: unknown }).type = type;
+    return diagram;
+  }
+
+  it("keeps legacy Diagram entry points tolerant of runtime index types", () => {
+    for (const dialect of DATABASES) {
+      for (const type of ["bitmap", "BTREE", " btree "]) {
+        const source = withCustomerIndexType(richDiagram(dialect), type);
+        const raw = renderSql(source, dialect);
+        const reported: SqlExportDiagnostic[] = [];
+        const complete = exportSQLWithDiagnostics(source, {
+          onDiagnostic: (diagnostic) => reported.push(diagnostic),
+        });
+        const header = source.sqlHeader?.trim();
+        assert.equal(
+          complete.sql,
+          header ? `${header}\n\n${raw.sql}` : raw.sql,
+          `${dialect}/${type}: header follows the legacy contract`,
+        );
+        assert.equal(exportSQL(source), complete.sql, `${dialect}/${type}: SQL text`);
+        assert.deepEqual(reported, complete.diagnostics, `${dialect}/${type}: callback`);
+        assert.deepEqual(raw.diagnostics, complete.diagnostics, `${dialect}/${type}: diagnostics`);
+        assert.equal(legacyExporters[dialect](source), raw.sql, `${dialect}/${type}: to* wrapper`);
+        assert.equal(source.sqlHeader, "-- Commerce schema", `${dialect}/${type}: input unchanged`);
+        assert.equal(raw.sql.includes("-- Commerce schema"), false);
+        assert.equal(raw.sql.includes("BITMAP"), false);
+
+        const statement = raw.sql
+          .split(";")
+          .find((part) => part.includes("idx_customers_name"));
+        assert.ok(statement, `${dialect}/${type}: the index is rendered`);
+        const typeDiagnostics = raw.diagnostics.filter(
+          (diagnostic) => diagnostic.index === "idx_customers_name" && diagnostic.feature === "type",
+        );
+        if (type === "bitmap") {
+          assert.deepEqual(typeDiagnostics, [
+            {
+              code: "INDEX_TYPE_UNSUPPORTED",
+              severity: "warning",
+              dialect,
+              table: "customers",
+              index: "idx_customers_name",
+              feature: "type",
+              value: "bitmap",
+              message:
+                `${dialect} cannot export type index semantics for "idx_customers_name" on "customers" ` +
+                "(bitmap); exported with the dialect's default index type.",
+            },
+          ], `${dialect}/${type}: unknown type falls back with a warning`);
+          assert.doesNotMatch(statement, /USING|BITMAP/i);
+        } else {
+          assert.deepEqual(typeDiagnostics, [], `${dialect}/${type}: normalized type is supported`);
+          if (["mysql", "mariadb", "postgres"].includes(dialect)) {
+            assert.match(statement, /USING BTREE\b/, `${dialect}/${type}: normalized USING method`);
+          } else {
+            assert.doesNotMatch(statement, /USING\s+BTREE/i, `${dialect}/${type}: no method syntax`);
+          }
+        }
+      }
+    }
+  });
+
+  it("still rejects raw or non-canonical index types on external DSL input", () => {
+    const path = "$.physical.tables[0].keys.indices[0].type";
+    for (const type of ["bitmap", "BTREE", " btree "]) {
+      const document = exportDsl(richDiagram());
+      const index = document.physical.tables[0]?.keys.indices?.[0];
+      assert.ok(index, "the rich fixture must contain a physical index");
+      (index as unknown as { type: unknown }).type = type;
+
+      const expected = (error: unknown): boolean =>
+        error instanceof ImportError &&
+        error.code === "dsl.invalid_shape" &&
+        error.message.startsWith(`Invalid DSL at ${path}:`);
+      assert.throws(() => importDsl(JSON.parse(JSON.stringify(document))), expected, `${type}: import object`);
+      assert.throws(() => importDslWithScope(JSON.stringify(document)), expected, `${type}: import text`);
+      assert.throws(() => generateSql(document), expected, `${type}: generateSql document`);
+      assert.throws(() => generateSql(JSON.parse(JSON.stringify(document))), expected, `${type}: generateSql wire`);
+    }
+  });
+});

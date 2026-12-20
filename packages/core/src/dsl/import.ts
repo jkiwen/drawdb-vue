@@ -56,6 +56,21 @@ export function importDslWithScope(
   source: string | DslDocument,
 ): DslImportResult {
   const document = readDocument(source);
+  return hydrateExportedDsl(document);
+}
+
+/**
+ * Internal hydration for a document freshly produced by `exportDsl`.
+ *
+ * Legacy SQL export accepts runtime Diagrams whose physical metadata may still
+ * contain unnormalized values (for example an index `type` such as `"BTREE"` or
+ * `"bitmap"`). The physical renderer owns the compatibility fallback and its
+ * diagnostic for those values, so the compatibility path must not re-validate
+ * its own export as though it were external input. Never use this helper for
+ * user-supplied text or objects: `importDslWithScope` and `generateSql` always
+ * validate through `readDocument` / `assertDslDocument` first.
+ */
+export function hydrateExportedDsl(document: DslDocument): DslImportResult {
   const scope: DslScope = cloneDslValue(document.scope);
   const layers: TypeScopeSnapshot = {
     ...emptyTypeScope(),

@@ -11,7 +11,8 @@ Diagram (+ 生效类型作用域)
   └─ exportDsl ─▶ DslDocument（纯 JSON 元数据，不含 SQL）
                      ├─ importDslWithScope / importDsl ─▶ Diagram (+ scope)
                      └─ generateSql(document, { dialect }) ─▶ { sql, diagnostics }
-Diagram ─▶ renderSql / exportSQL / to* ─▶ exportDsl ─▶ generateSql ─▶ 七个物理渲染器
+新 DSL：document ─▶ importDsl / generateSql ─▶ 共享物理渲染器
+旧入口：Diagram ─▶ renderSql / exportSQL / to* ─▶ exportDsl ─▶ 受信任的已导出文档水合 ─▶ 同一物理渲染器
 ```
 
 `packages/core/src/dsl/` 是唯一实现位置，全部经 `@drawdb/core` 顶层入口导出：
@@ -21,10 +22,10 @@ Diagram ─▶ renderSql / exportSQL / to* ─▶ exportDsl ─▶ generateSql �
 | `exportDsl(diagram, { scope? })` | 元数据导出器：把图与生效类型作用域复制为带版本号的文档；不生成 SQL，不修改输入或共享可变引用。省略 `scope` 时使用内置族、空的外层覆盖与图自有域。 |
 | `importDsl(source)` / `importDslWithScope(source)` | JSON 文本或直接文档对象 → `Diagram`；后者同时返回 `{ diagram, scope }`，使应用级/工作区级覆盖可无损再导出。 |
 | `generateSql(document, options?)` | 方言生成器：校验并消费文档，产出 `{ sql, diagnostics }`。`dialect` 缺省用 `document.scope.dialect`（也可用 `scope.dialect`），可覆盖目标；仅改变 SQL 语法，不改写 DSL 或逻辑映射。`includeHeader` 缺省 `true`，有非空 `document.sqlHeader` 时原样前置为 `header + "\n\n" + body`。`onDiagnostic` 接收每条回落警告。 |
-| `renderSql(diagram, dialect = diagram.database)` | 兼容旧入口：返回不含 `sqlHeader` 的正文与诊断，内部经 `exportDsl → generateSql`。 |
+| `renderSql(diagram, dialect = diagram.database)` | 兼容 `Diagram` 旧入口：返回不含 `sqlHeader` 的正文与诊断；对刚导出的文档做受信任水合，再使用与 `generateSql` 相同的物理渲染器，不经过公开的严格 DSL 输入校验。 |
 | `exportSQL` / `exportSQLWithDiagnostics` / 各 `to*` 导出器 | 原签名与原输出保持可用，全部改为经元数据 DSL 与生成器。`exportSQLWithDiagnostics(sqlHeader)` 与 `generateSql` 前缀规则一致。 |
 
-`generateSql` 不分析列的逻辑类型：物理规格已经在文档中，生成阶段只按目标语法渲染。实现上，它通过 `importDsl` 将已校验的文档水合为物理渲染器所需的只读输入，再调用 `export/dialect-adapter.ts` 的 `renderSqlBody`；生成器不截取或改写 exporter 已产出的 SQL 字符串。`renderSqlBody` 是内部物理边界，公开的 `renderSql` 始终经过 DSL。
+`generateSql` 不分析列的逻辑类型：物理规格已经在文档中，生成阶段只按目标语法渲染。实现上，它先通过公开的严格 `importDsl` 校验并水合文档，再把图、文档与选项交给私有共享渲染步骤，最终调用 `export/dialect-adapter.ts` 的 `renderSqlBody`；生成器不截取或改写 exporter 已产出的 SQL 字符串。`renderSql` 只对 `exportDsl(diagram)` 新鲜生成的文档使用非公开水合，不校验该可信内部信封，然后调用同一共享渲染步骤；它不调用公开 `generateSql`。这条内部通道不暴露为公共导入函数，不能用于外部文本或对象。
 
 ## 2. 文档格式（`format: "drawdb-dsl"`, `version: 1`）
 
@@ -48,6 +49,8 @@ Diagram ─▶ renderSql / exportSQL / to* ─▶ exportDsl ─▶ generateSql �
 
 校验通过后，`importDslWithScope` 重建 `Diagram`：逻辑实体与物理表按规范化字符串 id 一一配对，逻辑层写回 `table.logical`，键集合写回表对象，类型/关系/集合/文档信息各归原位。无配对、重复逻辑实体、缺少逻辑层的物理表均报错，不静默孤立数据。由于 `tableId` 是文档链接而非逻辑实体字段，导入后会移除该临时链接字段。
 
+严格校验是无隐式转换的公开契约：外部文档即使只是索引类型大小写或空白不规范（如 `"BTREE"`、`" btree "`）也会以 `dsl.invalid_shape` 拒绝；`generateSql` 自行校验其输入，不信任调用方宣称文档来自 `exportDsl`。只有 `renderSql` 的内部边界对旧 `Diagram` 运行时值做宽容处理，详见 §4。
+
 失败使用 core 既有的 `ImportError`（含 `code`、`message`，解析失败还带 `diagnostics`），不返回半成品：
 
 | `code` | 触发 |
@@ -63,16 +66,18 @@ Diagram ─▶ renderSql / exportSQL / to* ─▶ exportDsl ─▶ generateSql �
 
 - 支持 `mysql`、`mariadb`、`postgres`、`sqlite`、`mssql`、`oraclesql`、`generic` 七个目标。生成器用文档水合图后调用既有物理适配层，所以仍完整使用 P1a 的物化/内联/来源策略、P1b 的索引能力矩阵与结构化诊断（例如 `INDEX_WHERE_UNSUPPORTED`、`INDEX_INCLUDE_UNSUPPORTED`），不另维护一套 SQL 拼接规则。
 - 同一文档可指定任意方言目标；面向支持的类型与约束，生成结果与对等 `Diagram` 的旧入口逐字节一致（含正文/头部与诊断）。可移植的基础表生成的 SQL 可由既有 `importSQL` 重新读入六个已有导入器的方言（MySQL、MariaDB、PostgreSQL、SQLite、MSSQL、Oracle SQL）；`generic` 仍只有导出目标，其 `COMMENT ON COLUMN` 不在旧 generic 导入器语法内，这是既有边界。不同方言的索引能力回落按其目标矩阵发警告，不静默伪造语法。
-- 既有 `exportSQL` / `renderSql` / 各 `to*` 的调用方无需改签名；普通 SQL 文本不变。`renderSql` 现在也经过元数据导出与反向水合，对模型新增/可选字段的保真以本文件列出的元数据段为范围。
+- 既有 `exportSQL` / `renderSql` / 各 `to*` 的调用方无需改签名；普通 SQL 文本不变。`renderSql` 现在也经过元数据导出与受信任的已导出文档水合，对模型新增/可选字段的保真以本文件列出的元数据段为范围；`importDsl` 与 `importDslWithScope` 的严格校验并未因兼容旧入口而放宽。
+- **旧 `Diagram` 的运行时索引类型**：TypeScript 模型不允许，但旧 JavaScript 调用方或既有数据可能把原生字符串写入 `Index.type`。为兼容这类未被旧导出器校验过的运行时值，旧入口共享的适配层继续只在内部规范化：去掉首尾空白并转小写。已知 `BTREE`（含大小写/空白变体）在 MySQL、MariaDB、PostgreSQL 沿用既有 `USING BTREE` 行为，其余四种方言不输出该方法语法且不产生类型警告；未知值如 `"bitmap"` 不拼进原生语法，回落该方言默认索引方式，并对七个方言均保留一条 `INDEX_TYPE_UNSUPPORTED` 警告（`severity: "warning"`、`feature: "type"`、`value: "bitmap"`、目标表/索引及 `message`）。`renderSql` 正文携带该诊断，`exportSQLWithDiagnostics`、`exportSQL` 和各 `to*` 提供同一份诊断，且都支持经可选选项的 `onDiagnostic` 回调报告它。这是旧物理导出入口的边界宽容，不是公开 DSL 的隐式规范化：直接调用 `importDsl`、`importDslWithScope` 或 `generateSql` 传入上述非规范值仍严格失败；`exportDsl` 对运行时非法值只忠实保留原值，不负责把它洗白为可消费的外部格式。
 - 本阶段交付 core 的编程接口与文档，不新增 SDK/App 的 DSL 文件选择器、保存/下载 UI 或新的本地化字符串；那是后续 UI 接入工作。元数据 DSL 不等同于 erwin XML 或现有 JSON 存档格式。
 
 ## 5. 回归入口
 
-`packages/core/src/dsl/dsl-export.test.ts` 共 32 例 / 4 suites，覆盖：
+`packages/core/src/dsl/dsl-export.test.ts` 共 34 例 / 5 suites，覆盖：
 
 1. 导出结构、JSON 安全/不修改输入、逻辑物理分层、键/关系/类型/来源/策略/`parentId`、日期与存在性、三层映射与域优先级、11 内置族 × 7 方言矩阵、areas 优先级与旧别名兼容。
 2. 富文档 JSON 文本往返、逻辑对象回嵌、外层作用域不丢失、对象/文本输入一致、缺失 vs 空域、仅内置稳定、畸形/版本/错误引用结构化异常、数值 id 配对与链接字段清理。
 3. 七方言生成一致性、DSL JSON 线往返、兼容正文/头部/诊断、任意目标方言与共享 DSL、回调与空白头处理，以及可移植基础表在六个既有 SQL 导入器中的真实 `exportDsl → generateSql → importSQL` 回读。
 4. P1c 修复回归：live areas 优先、显式空 areas、`subjectAreas` 兼容回退与视图保真；对范围层、族映射、域/复合类型/枚举、逻辑属性、物理字段/键/索引、关系、注释、区域、视图及文档历史的深层无效结构逐类断言 `ImportError` 的 `dsl.invalid_shape` 与精确路径，并覆盖循环引用、`NaN`/无穷值和不可 JSON 序列化的 metadata。
+5. P1c 旧入口兼容回归：七方言分别传入运行时索引类型 `"bitmap"`、`"BTREE"`、`" btree "`，断言 `renderSql`、`exportSQL`、带回调的诊断入口与全部 `to*` 包装器正文和诊断一致、未知类型仅产生一条回落警告且不泄露原生 `USING/BITMAP` 语法、规范化已知类型只在支持方言输出 `USING BTREE`；同时断言 `importDsl`（对象/文本）、`generateSql`（对象/线格式）对这三类外部非规范值继续抛 `dsl.invalid_shape` 并给出精确路径。
 
 完整门禁结果与后续阶段状态记录在 [`progress.md`](../progress.md) 与工作区 [`README.md`](../README.md)。
