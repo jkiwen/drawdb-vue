@@ -1,6 +1,7 @@
 import type { Diagram } from "../models/diagram.ts";
 import type { Field } from "../models/field.ts";
 import type { TypeMetadata } from "./dialect-meta.ts";
+import { createDeclaredTypeRenderer } from "./declared-types.ts";
 import {
   escapeQuotes,
   exportFieldComment,
@@ -69,31 +70,33 @@ function parseDefault(field: Field): string | number | boolean | undefined {
 }
 
 function tablesToSqlite(diagram: Diagram): string {
-  return diagram.tables
+  const declared = createDeclaredTypeRenderer(diagram, "sqlite", quoteIdentifier);
+  const sql = diagram.tables
     .map((table) => {
       const inlineFK = getInlineFK(table, diagram, quoteIdentifier);
+      const fields = table.fields
+        .map((field) => {
+          const rendered = declared.renderField(table, field);
+          return `${rendered.trace}${exportLogicalNameComment(table, field)}${exportFieldComment(field.comment ?? "")}\t${quoteIdentifier(
+            field.name,
+          )} ${rendered.intercepts ? rendered.sql : field.fieldType.type}${rendered.checks.map((check) => ` CHECK(${check})`).join("")}${field.notNull ? " NOT NULL" : ""}${
+            field.unique ? " UNIQUE" : ""
+          }${
+            field.default !== undefined && field.default !== ""
+              ? ` DEFAULT ${parseDefault(field)}`
+              : ""
+          }${
+            field.check === "" ||
+            field.check == null ||
+            !getSqliteTypeMetadata(field.fieldType.type)?.hasCheck
+              ? ""
+              : ` CHECK(${field.check})`
+          }`;
+        })
+        .join(",\n");
       return `${
         table.comment?.trim() ? `/* ${table.comment} */\n` : ""
-      }CREATE TABLE IF NOT EXISTS ${quoteIdentifier(table.name)} (\n${table.fields
-        .map(
-          (field) =>
-            `${exportLogicalNameComment(table, field)}${exportFieldComment(field.comment ?? "")}\t${quoteIdentifier(
-              field.name,
-            )} ${field.fieldType.type}${field.notNull ? " NOT NULL" : ""}${
-              field.unique ? " UNIQUE" : ""
-            }${
-              field.default !== undefined && field.default !== ""
-                ? ` DEFAULT ${parseDefault(field)}`
-                : ""
-            }${
-              field.check === "" ||
-              field.check == null ||
-              !getSqliteTypeMetadata(field.fieldType.type)?.hasCheck
-                ? ""
-                : ` CHECK(${field.check})`
-            }`,
-        )
-        .join(",\n")}${primaryKeyFragment(table, quoteIdentifier)}${inlineFK !== "" ? ",\n" : ""}${inlineFK}${uniqueConstraintClause(
+      }CREATE TABLE IF NOT EXISTS ${quoteIdentifier(table.name)} (\n${fields}${primaryKeyFragment(table, quoteIdentifier)}${inlineFK !== "" ? ",\n" : ""}${inlineFK}${uniqueConstraintClause(
         table,
         quoteIdentifier,
       )}\n);\n${(table.indices ?? [])
@@ -106,6 +109,8 @@ function tablesToSqlite(diagram: Diagram): string {
         .join("\n")}`;
     })
     .join("\n");
+  const declarations = declared.definitions();
+  return declarations ? `${declarations}\n\n${sql}` : sql;
 }
 
 export function toSqlite(diagram: Diagram): string {

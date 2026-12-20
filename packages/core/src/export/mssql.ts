@@ -1,6 +1,7 @@
 import type { Diagram } from "../models/diagram.ts";
 import type { Field } from "../models/field.ts";
 import { appendViews } from "./views.ts";
+import { createDeclaredTypeRenderer } from "./declared-types.ts";
 import {
   escapeQuotes,
   exportLogicalNameComment,
@@ -137,12 +138,14 @@ GO
 }
 
 function tablesToMssql(diagram: Diagram): string {
+  const declared = createDeclaredTypeRenderer(diagram, "mssql", quoteIdentifier);
   const tablesSql = diagram.tables
     .map((table) => {
       const fieldsSql = table.fields
         .map((field) => {
           const meta = getTypeMetadata(field.fieldType.type);
-          return `${exportLogicalNameComment(table, field)}\t${quoteIdentifier(field.name)} ${parseType(field)}${
+          const rendered = declared.renderField(table, field);
+          return `${rendered.trace}${exportLogicalNameComment(table, field)}\t${quoteIdentifier(field.name)} ${rendered.intercepts ? rendered.sql : parseType(field)}${rendered.checks.map((check) => ` CHECK(${check})`).join("")}${
             field.notNull ? " NOT NULL" : ""
           }${field.increment ? " IDENTITY" : ""}${
             field.unique ? " UNIQUE" : ""
@@ -213,7 +216,10 @@ function tablesToMssql(diagram: Diagram): string {
     .filter(Boolean)
     .join("");
 
-  return `${tablesSql}\n${relationshipsSql}`;
+  const declarations = declared.definitions();
+  return declarations
+    ? `${declarations}\n\n${tablesSql}\n${relationshipsSql}`
+    : `${tablesSql}\n${relationshipsSql}`;
 }
 
 export function toMssql(diagram: Diagram): string {

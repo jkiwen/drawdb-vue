@@ -1,4 +1,6 @@
 import type { DatabaseType, Diagram } from "../../models/diagram.ts";
+import type { Enum } from "../../models/enum.ts";
+import type { CustomType } from "../../models/type.ts";
 import { createEmptyDiagram } from "../../models/diagram.ts";
 import { arrangeTables } from "../../utils/arrange-tables.ts";
 import { createId } from "../../utils/id.ts";
@@ -30,7 +32,12 @@ export interface ImportSQLOptions {
 type FragmentImporter = (
   ast: ASTNode | ASTNode[],
   diagramDb: DatabaseType,
-) => { tables: Diagram["tables"]; relationships: Diagram["relationships"] };
+) => {
+  tables: Diagram["tables"];
+  relationships: Diagram["relationships"];
+  enums?: Enum[];
+  types?: CustomType[];
+};
 
 /**
  * Import a SQL script into a diagram.
@@ -58,6 +65,8 @@ export function importSQL(
 
   diagram.tables = fragment.tables;
   diagram.relationships = fragment.relationships;
+  if (fragment.enums) diagram.enums = fragment.enums;
+  if (fragment.types) diagram.types = fragment.types;
 
   arrangeTables(diagram.tables);
 

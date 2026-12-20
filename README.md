@@ -115,7 +115,7 @@ import { exportPng } from "@drawdb/vue-sdk";  // an element as a PNG data url
 
 ### P1 — 类型系统与导出器收口（erwin 类型系统 spec §8 / §9）
 
-- [ ] **§8 物化/内联策略落地**：`inline` 为默认、`materialize` 为选配，来源标记同批定义；目标方言不支持时 lint 报 `MATERIALIZATION_UNSUPPORTED` 并自动回落。现状：`packages/core/src/validation/dialect-lint.ts:225` 已有该诊断码，但 `packages/core/src/export/postgres.ts` 仍无条件把 `diagram.types` 写成 `CREATE TYPE`（v0.2 grandfathered 行为），其余 6 个导出器不读 `diagram.types`（枚举也只有 Postgres 与 DBML 读写）——仍是静默丢弃。
+- [x] **§8 物化/内联策略落地（已交付，2026-12-20，分支 `p1a/type-materialization`）**：`inline` 为默认、`materialize` 为选配，`Enum` / `CustomType` / `LogicalDomain` 携带策略与来源标记；PostgreSQL 导入的枚举和复合类型带 `{ origin: "imported", dialect: "postgres" }` 并默认保留原生存储，显式 `materialization: "inline"` 可覆盖。能力矩阵仅 PostgreSQL 支持物化，其余目标方言对 `materialize` 自动回落 `inline`，同时在 lint 产出 `MATERIALIZATION_UNSUPPORTED`（枚举、复合类型、域各一条）并在列注释标明 fallback。七个 SQL 导出器统一走 `export/declared-types.ts`：域按 `logical.attributes[].fieldId → domainId` 解析并内联为标量，枚举内联为方言标量/约束（MySQL、MariaDB 用列内 `ENUM`），复合类型内联为结构标量（JSONB / JSON / TEXT / NVARCHAR(MAX) / CLOB）并在痕迹中保留原字段布局；未引用的定义也输出目录注释，不再静默丢弃。PostgreSQL 显式物化输出原生 `CREATE DOMAIN` / `CREATE TYPE` 与引用（含数组与嵌套字段处理），既有 grandfathered 行为按 spec §8 的裁决切换为策略驱动。§9 的其余渲染收拢仍未完成。
 - [ ] **§9 第二步：方言 SQL 适配层**：把约束 / 自增 / 注释 / 引号 / 索引渲染从 7 个导出器的重复实现收拢。`Index` 模型已有 `type` / `where` / `include` 与按字段 id 的 `columns[].order`（`packages/core/src/models/keys.ts:16-49`），但导出器目前只用 `order`（`packages/core/src/export/shared.ts:138`），未渲染索引类型、部分索引、包含列，也没有「不支持则降级并提示」。
 - [ ] **§9 第三步 / P8 DSL**：元数据导出器 → DSL → 方言生成器。
 - [ ] **类型作用域的图级层**：`packages/sdk/src/stores/type-scope.ts` 里 `diagram` 恒为 `{}`，DSM 只编辑 application / workspace 两层；图级覆盖的数据与界面待补。

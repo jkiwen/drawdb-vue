@@ -24,6 +24,7 @@ export {
 } from "./types/registry.ts";
 export type { TypeFamily } from "./types/registry.ts";
 export * from "./types/family.ts";
+export * from "./types/materialization.ts";
 export { BUILTIN_FAMILIES, BUILTIN_FAMILY_IDS } from "./types/builtin-families.ts";
 export {
   emptyTypeScope,

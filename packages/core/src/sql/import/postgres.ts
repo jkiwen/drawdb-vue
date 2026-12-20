@@ -152,7 +152,12 @@ export function fromPostgres(
           const values = (statement.create_definitions?.value ?? []).map(
             (value: ASTNode) => value.value,
           );
-          enums.push({ name: statement.name?.name, values, id: createId() });
+          enums.push({
+            name: statement.name?.name,
+            values,
+            id: createId(),
+            provenance: { origin: "imported", dialect: "postgres" },
+          });
         } else if (Array.isArray(statement.create_definitions)) {
           const fields: PostgresTypeField[] = [];
           statement.create_definitions.forEach((definition: ASTNode) => {
@@ -176,7 +181,12 @@ export function fromPostgres(
             fields.push(field);
           });
 
-          types.push({ name: statement.name?.name, fields, id: createId() });
+          types.push({
+            name: statement.name?.name,
+            fields,
+            id: createId(),
+            provenance: { origin: "imported", dialect: "postgres" },
+          });
         }
       }
     } else if (statement.type === "alter") {

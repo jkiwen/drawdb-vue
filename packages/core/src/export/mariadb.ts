@@ -1,6 +1,7 @@
 import type { Diagram } from "../models/diagram.ts";
 import type { Field } from "../models/field.ts";
 import type { TypeMetadata } from "./dialect-meta.ts";
+import { createDeclaredTypeRenderer } from "./declared-types.ts";
 import {
   escapeQuotes,
   exportLogicalNameComment,
@@ -67,13 +68,15 @@ function parseType(field: Field): string {
 }
 
 function tablesToMariaDB(diagram: Diagram): string {
-  return `${diagram.tables
+  const declared = createDeclaredTypeRenderer(diagram, "mariadb", quoteIdentifier);
+  const sql = `${diagram.tables
     .map(
-      (table) =>
-        `CREATE OR REPLACE TABLE ${quoteIdentifier(table.name)} (\n${table.fields
+      (table) => {
+        const fields = table.fields
           .map(
-            (field) =>
-              `${exportLogicalNameComment(table, field)}\t${quoteIdentifier(field.name)} ${parseType(field)}${
+            (field) => {
+              const rendered = declared.renderField(table, field);
+              return `${rendered.trace}${exportLogicalNameComment(table, field)}\t${quoteIdentifier(field.name)} ${rendered.intercepts ? rendered.sql : parseType(field)}${rendered.checks.map((check) => ` CHECK(${check})`).join("")}${
                 field.unsigned ? " UNSIGNED" : ""
               }${field.notNull ? " NOT NULL" : ""}${
                 field.increment ? " AUTO_INCREMENT" : ""
@@ -87,16 +90,19 @@ function tablesToMariaDB(diagram: Diagram): string {
                 !getMariadbTypeMetadata(field.fieldType.type)?.hasCheck
                   ? ""
                   : ` CHECK(${field.check})`
-              }${field.comment ? ` COMMENT '${escapeQuotes(field.comment)}'` : ""}`,
+              }${field.comment ? ` COMMENT '${escapeQuotes(field.comment)}'` : ""}`;
+            },
           )
-          .join(",\n")}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n)${table.comment ? ` COMMENT='${escapeQuotes(table.comment)}'` : ""};\n${table.indices?.length ? `\n${table.indices
+          .join(",\n");
+        return `CREATE OR REPLACE TABLE ${quoteIdentifier(table.name)} (\n${fields}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n)${table.comment ? ` COMMENT='${escapeQuotes(table.comment)}'` : ""};\n${table.indices?.length ? `\n${table.indices
           .map(
             (i) =>
               `\nCREATE ${i.unique ? "UNIQUE " : ""}INDEX ${quoteIdentifier(
                 i.name,
               )}\nON ${quoteIdentifier(table.name)} (${indexColumnList(table, i, quoteIdentifier)});`,
           )
-          .join("")}` : ""}`,
+          .join("")}` : ""}`;
+      },
     )
     .join("\n")}\n${diagram.relationships
     .map((r) => {
@@ -116,6 +122,8 @@ function tablesToMariaDB(diagram: Diagram): string {
     })
     .filter(Boolean)
     .join("\n")}`;
+  const declarations = declared.definitions();
+  return declarations ? `${declarations}\n\n${sql}` : sql;
 }
 
 export function toMariadb(diagram: Diagram): string {
