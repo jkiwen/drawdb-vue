@@ -663,5 +663,11 @@
   "edit_panel_required": "Obbligatorio",
   "edit_panel_values_hint": "Valori separati da virgole",
   "edit_panel_source": "Origine",
-  "edit_panel_param_invalid": "Immettere un numero intero non negativo entro i limiti consentiti."
+  "edit_panel_param_invalid": "Immettere un numero intero non negativo entro i limiti consentiti.",
+  "type_system_origin_builtin": "Predefinito",
+  "type_system_scope": "Ambito",
+  "type_system_scope_application": "Applicazione",
+  "type_system_scope_diagram": "Diagramma",
+  "type_system_scope_hint": "Gli ambiti interni ereditano dagli ambiti esterni.",
+  "type_system_scope_workspace": "Area di lavoro"
 }

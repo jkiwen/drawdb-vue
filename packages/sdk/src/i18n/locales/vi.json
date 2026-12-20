@@ -663,5 +663,11 @@
   "edit_panel_required": "Bắt buộc",
   "edit_panel_values_hint": "Giá trị phân tách bằng dấu phẩy",
   "edit_panel_source": "Nguồn",
-  "edit_panel_param_invalid": "Nhập số nguyên không âm trong giới hạn cho phép."
+  "edit_panel_param_invalid": "Nhập số nguyên không âm trong giới hạn cho phép.",
+  "type_system_origin_builtin": "Tích hợp sẵn",
+  "type_system_scope": "Phạm vi",
+  "type_system_scope_application": "Ứng dụng",
+  "type_system_scope_diagram": "Sơ đồ",
+  "type_system_scope_hint": "Phạm vi bên trong kế thừa từ phạm vi bên ngoài.",
+  "type_system_scope_workspace": "Không gian làm việc"
 }

@@ -663,5 +663,11 @@
   "edit_panel_required": "Wajib",
   "edit_panel_values_hint": "Nilai dipisahkan koma",
   "edit_panel_source": "Sumber",
-  "edit_panel_param_invalid": "Masukkan nombor bulat bukan negatif dalam had yang dibenarkan."
+  "edit_panel_param_invalid": "Masukkan nombor bulat bukan negatif dalam had yang dibenarkan.",
+  "type_system_origin_builtin": "Terbina dalam",
+  "type_system_scope": "Skop",
+  "type_system_scope_application": "Aplikasi",
+  "type_system_scope_diagram": "Rajah",
+  "type_system_scope_hint": "Skop dalam mewarisi daripada skop luar.",
+  "type_system_scope_workspace": "Ruang kerja"
 }

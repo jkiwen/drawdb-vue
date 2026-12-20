@@ -663,5 +663,11 @@
   "edit_panel_required": "จำเป็น",
   "edit_panel_values_hint": "ค่าคั่นด้วยจุลภาค",
   "edit_panel_source": "แหล่งที่มา",
-  "edit_panel_param_invalid": "ป้อนจำนวนเต็มที่ไม่เป็นลบภายในขีดจำกัดที่อนุญาต"
+  "edit_panel_param_invalid": "ป้อนจำนวนเต็มที่ไม่เป็นลบภายในขีดจำกัดที่อนุญาต",
+  "type_system_origin_builtin": "ในตัว",
+  "type_system_scope": "ขอบเขต",
+  "type_system_scope_application": "แอปพลิเคชัน",
+  "type_system_scope_diagram": "ไดอะแกรม",
+  "type_system_scope_hint": "ขอบเขตภายในสืบทอดจากขอบเขตภายนอก",
+  "type_system_scope_workspace": "พื้นที่ทำงาน"
 }

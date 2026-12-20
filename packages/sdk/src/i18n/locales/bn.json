@@ -663,5 +663,11 @@
   "edit_panel_required": "আবশ্যক",
   "edit_panel_values_hint": "কমা-বিচ্ছিন্ন মান",
   "edit_panel_source": "উৎস",
-  "edit_panel_param_invalid": "অনুমোদিত সীমার মধ্যে একটি অ-ঋণাত্মক পূর্ণসংখ্যা লিখুন।"
+  "edit_panel_param_invalid": "অনুমোদিত সীমার মধ্যে একটি অ-ঋণাত্মক পূর্ণসংখ্যা লিখুন।",
+  "type_system_origin_builtin": "বিল্ট-ইন",
+  "type_system_scope": "পরিসর",
+  "type_system_scope_application": "অ্যাপ্লিকেশন",
+  "type_system_scope_diagram": "ডায়াগ্রাম",
+  "type_system_scope_hint": "ভিতরের পরিসরগুলো বাইরের পরিসর থেকে উত্তরাধিকার পায়।",
+  "type_system_scope_workspace": "কর্মক্ষেত্র"
 }

@@ -663,5 +663,11 @@
   "edit_panel_required": "Wymagane",
   "edit_panel_values_hint": "Wartości oddzielone przecinkami",
   "edit_panel_source": "Źródło",
-  "edit_panel_param_invalid": "Wprowadź nieujemną liczbę całkowitą w dozwolonym zakresie."
+  "edit_panel_param_invalid": "Wprowadź nieujemną liczbę całkowitą w dozwolonym zakresie.",
+  "type_system_origin_builtin": "Wbudowane",
+  "type_system_scope": "Zakres",
+  "type_system_scope_application": "Aplikacja",
+  "type_system_scope_diagram": "Diagram",
+  "type_system_scope_hint": "Wewnętrzne zakresy dziedziczą po zewnętrznych.",
+  "type_system_scope_workspace": "Obszar roboczy"
 }

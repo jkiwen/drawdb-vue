@@ -76,6 +76,14 @@ function captureLayers(
     }
     layers.diagram.domains = domains;
   }
+  // Document-owned overrides are part of the diagram layer, just like domains.
+  // They win over a same-family entry a caller passed in `options.scope`.
+  if (diagram.typeOverrides?.families !== undefined) {
+    layers.diagram.families = {
+      ...(layers.diagram.families ?? {}),
+      ...cloneDslValue(diagram.typeOverrides.families),
+    };
+  }
   return layers;
 }
 

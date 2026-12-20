@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import type { LogicalDomain } from "@drawdb/core";
-import { ref } from "vue";
+import type { LogicalDomain, TypeScopeLevel } from "@drawdb/core";
+import { computed, ref } from "vue";
 
 import styles from "./type-system.module.css";
 import { t } from "../../i18n/index.ts";
 import { useTypeScopeStore } from "../../stores/type-scope.ts";
+import { scopeLabelKey } from "../../stores/type-scope-model.ts";
 import { familyKey } from "./type-system-model.ts";
 
+const props = defineProps<{ level: TypeScopeLevel }>();
 const scope = useTypeScopeStore();
 const creating = ref(false);
 const draftName = ref("");
 const draftFamily = ref("string");
 const diagnostic = ref("");
+const domains = computed(() => scope.domainsAt(props.level));
+const families = computed(() => scope.familiesAt(props.level));
 
 function startCreate(): void {
   creating.value = true;
@@ -35,7 +39,7 @@ function confirmCreate(): void {
     name,
     family: draftFamily.value as LogicalDomain["family"],
   };
-  const outcome = scope.registerDomain(domain);
+  const outcome = scope.registerDomain(domain, props.level);
   if (!outcome.ok) {
     diagnostic.value = outcome.diagnostic.message;
     return;
@@ -46,8 +50,17 @@ function confirmCreate(): void {
 }
 
 function removeDomain(domain: LogicalDomain): void {
-  const outcome = scope.removeDomain(domain.name);
+  const outcome = scope.removeDomain(domain.name, props.level);
   diagnostic.value = outcome.ok ? "" : outcome.diagnostic.message;
+}
+
+function originOf(domain: LogicalDomain): TypeScopeLevel | undefined {
+  return scope.domainOrigin(domain.name, props.level);
+}
+
+function originLabel(domain: LogicalDomain): string {
+  const origin = originOf(domain);
+  return origin ? t(scopeLabelKey(origin)) : t("type_system_origin_builtin");
 }
 </script>
 
@@ -68,7 +81,7 @@ function removeDomain(domain: LogicalDomain): void {
       <label :class="styles.field">
         <span>{{ t("type_system_domain_family") }}</span>
         <select v-model="draftFamily" :class="styles.input" data-testid="type-system-domain-family">
-          <option v-for="family in scope.families" :key="family.id" :value="family.id">
+          <option v-for="family in families" :key="family.id" :value="family.id">
             {{ t(familyKey(family)) }}
           </option>
         </select>
@@ -88,14 +101,21 @@ function removeDomain(domain: LogicalDomain): void {
 
     <p v-if="diagnostic" :class="styles.diagnostic" data-testid="type-system-diagnostic">{{ diagnostic }}</p>
 
-    <p v-if="!scope.domains.length" :class="styles.empty" data-testid="type-system-domain-empty">
+    <p v-if="!domains.length" :class="styles.empty" data-testid="type-system-domain-empty">
       {{ t("type_system_domain_empty") }}
     </p>
     <ul v-else :class="styles.domains">
-      <li v-for="domain in scope.domains" :key="domain.name" :class="styles.domainRow">
+      <li v-for="domain in domains" :key="domain.name" :class="styles.domainRow">
         <span :class="styles.domainName">{{ domain.name }}</span>
         <span :class="styles.domainFamily">{{ t(`type_family.${domain.family}`) }}</span>
+        <span
+          :class="[styles.originBadge, originOf(domain) === level && styles.originOverride]"
+          :data-testid="`type-system-domain-origin-${domain.name}`"
+        >
+          {{ originLabel(domain) }}
+        </span>
         <button
+          v-if="originOf(domain) === level"
           type="button"
           :class="styles.linkButton"
           :data-testid="`type-system-domain-remove-${domain.name}`"

@@ -663,5 +663,11 @@
   "edit_panel_required": "مەجبۇرىي",
   "edit_panel_values_hint": "پەسكۇل بىلەن ئايرىلغان قىممەتلەر",
   "edit_panel_source": "مەنبە",
-  "edit_panel_param_invalid": "ئىجازەتلىك دائىرىدە مەنپىي بولمىغان پۈتۈن سان كىرگۈزۈڭ."
+  "edit_panel_param_invalid": "ئىجازەتلىك دائىرىدە مەنپىي بولمىغان پۈتۈن سان كىرگۈزۈڭ.",
+  "type_system_origin_builtin": "سۈكۈتتىكى",
+  "type_system_scope": "دائىرە",
+  "type_system_scope_application": "ئەپلىكېيشىن",
+  "type_system_scope_diagram": "رەسم",
+  "type_system_scope_hint": "ئىچكى دائىرىلەر تاشقى دائىرىلەردىن مىراس ئالىدۇ.",
+  "type_system_scope_workspace": "خىزمەت بوشلۇقى"
 }

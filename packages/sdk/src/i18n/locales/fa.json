@@ -663,5 +663,11 @@
   "edit_panel_required": "الزامی",
   "edit_panel_values_hint": "مقادیر جداشده با ویرگول",
   "edit_panel_source": "منبع",
-  "edit_panel_param_invalid": "یک عدد صحیح نامنفی در محدودهٔ مجاز وارد کنید."
+  "edit_panel_param_invalid": "یک عدد صحیح نامنفی در محدودهٔ مجاز وارد کنید.",
+  "type_system_origin_builtin": "داخلی",
+  "type_system_scope": "محدوده",
+  "type_system_scope_application": "برنامه",
+  "type_system_scope_diagram": "نمودار",
+  "type_system_scope_hint": "محدوده‌های درونی از محدوده‌های بیرونی به ارث می‌برند.",
+  "type_system_scope_workspace": "فضای کاری"
 }

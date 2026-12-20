@@ -663,5 +663,11 @@
   "edit_panel_required": "Obrigatório",
   "edit_panel_values_hint": "Valores separados por vírgulas",
   "edit_panel_source": "Origem",
-  "edit_panel_param_invalid": "Digite um número inteiro não negativo dentro dos limites permitidos."
+  "edit_panel_param_invalid": "Digite um número inteiro não negativo dentro dos limites permitidos.",
+  "type_system_origin_builtin": "Integrado",
+  "type_system_scope": "Escopo",
+  "type_system_scope_application": "Aplicação",
+  "type_system_scope_diagram": "Diagrama",
+  "type_system_scope_hint": "Escopos internos herdam dos externos.",
+  "type_system_scope_workspace": "Espaço de trabalho"
 }

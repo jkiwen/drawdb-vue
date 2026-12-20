@@ -663,5 +663,11 @@
   "edit_panel_required": "প্ৰয়োজনীয়",
   "edit_panel_values_hint": "কমা-বিভাজিত মানসমূহ",
   "edit_panel_source": "উৎস",
-  "edit_panel_param_invalid": "অনুমোদিত সীমাৰ ভিতৰত এটা অ-ঋণাত্মক পূৰ্ণ সংখ্যা দিয়ক।"
+  "edit_panel_param_invalid": "অনুমোদিত সীমাৰ ভিতৰত এটা অ-ঋণাত্মক পূৰ্ণ সংখ্যা দিয়ক।",
+  "type_system_origin_builtin": "অন্তৰ্নিৰ্মিত",
+  "type_system_scope": "পৰিসৰ",
+  "type_system_scope_application": "এপ্লিকেচন",
+  "type_system_scope_diagram": "ডায়াগ্ৰাম",
+  "type_system_scope_hint": "অভ্যন্তৰীণ পৰিসৰে বাহ্যিক পৰিসৰৰ পৰা উত্তৰাধিকাৰী লাভ কৰে।",
+  "type_system_scope_workspace": "কৰ্মক্ষেত্ৰ"
 }

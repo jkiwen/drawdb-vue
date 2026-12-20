@@ -1,8 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { diagramScopeOf, scopeWithDiagram } from "./diagram-scope.ts";
-import { emptyTypeScope, findDomainInScope, resolveType } from "./resolve.ts";
+import { emptyTypeScope, findDomainInScope, resolveType, updateFamilyMapping } from "./resolve.ts";
 import type { LogicalDomain } from "../models/domain.ts";
+import { createEmptyDiagram } from "../models/diagram.ts";
+import { UpdateDiagramCommand } from "../commands/update-diagram.ts";
 
 function domain(name: string, id = `domain_${name}`): LogicalDomain {
   return { id, name, family: "string", params: { length: 32 }, physical: { oraclesql: { type: "VARCHAR2", params: { length: 32 } } } };
@@ -78,5 +80,57 @@ describe("scopeWithDiagram", () => {
     const scope = emptyTypeScope();
     assert.equal(scopeWithDiagram(scope, undefined), scope);
     assert.equal(scopeWithDiagram(scope, { domains: [] }), scope);
+    assert.equal(scopeWithDiagram(scope, { typeOverrides: { families: {} } }), scope);
+  });
+});
+
+describe("diagram type overrides", () => {
+  it("reads family overrides of the document as the diagram layer", () => {
+    const layer = diagramScopeOf({
+      typeOverrides: { families: { string: { mappings: { mysql: { type: "LONGTEXT" } } } } },
+    });
+    assert.deepEqual(layer.families?.string?.mappings?.mysql, { type: "LONGTEXT" });
+    assert.equal(layer.domains, undefined);
+  });
+
+  it("lets a document override win without mutating an outer diagram snapshot", () => {
+    const applicationResult = updateFamilyMapping(emptyTypeScope(), "application", "string", "mysql", {
+      type: "TINYTEXT",
+    });
+    assert.equal(applicationResult.ok, true);
+    if (!applicationResult.ok) return;
+    const application = applicationResult.scope;
+    const diagramResult = updateFamilyMapping(application, "diagram", "string", "mysql", {
+      type: "MEDIUMTEXT",
+    });
+    assert.equal(diagramResult.ok, true);
+    if (!diagramResult.ok) return;
+    const diagramLayer = diagramResult.scope;
+    const scope = scopeWithDiagram(diagramLayer, {
+      typeOverrides: { families: { string: { mappings: { mysql: { type: "LONGTEXT" } } } } },
+    });
+    const attribute = { id: "a1", name: "body", logicalType: { family: "string" as const } };
+    assert.equal(resolveType(attribute, "mysql", scope).suggested?.type, "LONGTEXT");
+    assert.equal(
+      diagramLayer.diagram.families?.string?.mappings?.mysql?.type,
+      "MEDIUMTEXT",
+      "the caller's snapshot is not mutated",
+    );
+    assert.deepEqual(scope.application, application.application);
+  });
+
+  it("persists and undoes document-owned overrides through UpdateDiagramCommand", () => {
+    const diagram = createEmptyDiagram();
+    const command = new UpdateDiagramCommand(diagram, {
+      typeOverrides: { families: { string: { mappings: { mysql: { type: "LONGTEXT" } } } } },
+    });
+    command.execute();
+    assert.equal(
+      diagramScopeOf(diagram).families?.string?.mappings?.mysql?.type,
+      "LONGTEXT",
+    );
+    command.undo();
+    assert.equal(diagram.typeOverrides, undefined);
+    assert.deepEqual(diagramScopeOf(diagram), {});
   });
 });

@@ -158,6 +158,12 @@ export function hydrateExportedDsl(document: DslDocument): DslImportResult {
       cloneDslValue(domain as LogicalDomain),
     );
   }
+  // Only diagram-owned family overrides enter the Diagram; application and
+  // workspace layers stay in the returned scope snapshot.
+  if (Object.prototype.hasOwnProperty.call(scope.layers.diagram, "families")) {
+    const families = scope.layers.diagram.families ?? {};
+    diagram.typeOverrides = { families: cloneDslValue(families) };
+  }
   return { diagram, scope: layers };
 }
 

@@ -663,5 +663,11 @@
   "edit_panel_required": "Inahitajika",
   "edit_panel_values_hint": "Thamani zilizotenganishwa kwa koma",
   "edit_panel_source": "Chanzo",
-  "edit_panel_param_invalid": "Weka namba kamili isiyo hasi ndani ya mipaka inayoruhusiwa."
+  "edit_panel_param_invalid": "Weka namba kamili isiyo hasi ndani ya mipaka inayoruhusiwa.",
+  "type_system_origin_builtin": "Iliyojengwa ndani",
+  "type_system_scope": "Wigo",
+  "type_system_scope_application": "Programu",
+  "type_system_scope_diagram": "Mchoro",
+  "type_system_scope_hint": "Wigo wa ndani hurithi kutoka kwa wigo wa nje.",
+  "type_system_scope_workspace": "Nafasi ya kazi"
 }

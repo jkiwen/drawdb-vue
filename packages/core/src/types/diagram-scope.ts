@@ -3,13 +3,17 @@ import type { LogicalDomain } from "../models/domain.ts";
 import type { TypeScopeLayer, TypeScopeSnapshot } from "./resolve.ts";
 
 /**
- * The domains a diagram defines itself (`diagram.domains`). erwin keeps its
- * custom logical types in the model, so an imported diagram carries them; the
- * resolver reads them as the diagram layer of the scope, the closest layer to
- * the attribute that names one (spec section 5).
+ * The type scope layer a diagram defines itself: its domains (`diagram.domains`)
+ * and its mapping overrides (`diagram.typeOverrides`). The resolver reads them
+ * as the diagram layer, the closest layer to the attribute (spec section 5).
+ * Empty lists and empty override maps mean "no diagram layer"; `{}` is returned
+ * so callers can keep the snapshot they already had.
  */
-export function diagramScopeOf(diagram: Pick<Diagram, "domains"> | undefined): TypeScopeLayer {
+export function diagramScopeOf(
+  diagram: Pick<Diagram, "domains" | "typeOverrides"> | undefined,
+): TypeScopeLayer {
   const domains: Record<string, LogicalDomain> = {};
+  const families = diagram?.typeOverrides?.families ?? {};
   for (const domain of diagram?.domains ?? []) {
     if (domain.name === "") {
       continue;
@@ -18,7 +22,14 @@ export function diagramScopeOf(diagram: Pick<Diagram, "domains"> | undefined): T
     // they were typed by, and that name has to survive a rename of the type.
     domains[domain.id] = domain;
   }
-  return Object.keys(domains).length === 0 ? {} : { domains };
+  const layer: TypeScopeLayer = {};
+  if (Object.keys(domains).length > 0) {
+    layer.domains = domains;
+  }
+  if (Object.keys(families).length > 0) {
+    layer.families = families;
+  }
+  return layer;
 }
 
 /**
@@ -28,17 +39,22 @@ export function diagramScopeOf(diagram: Pick<Diagram, "domains"> | undefined): T
  */
 export function scopeWithDiagram(
   snapshot: TypeScopeSnapshot,
-  diagram: Pick<Diagram, "domains"> | undefined,
+  diagram: Pick<Diagram, "domains" | "typeOverrides"> | undefined,
 ): TypeScopeSnapshot {
   const layer = diagramScopeOf(diagram);
-  if (layer.domains === undefined) {
+  if (layer.domains === undefined && layer.families === undefined) {
     return snapshot;
   }
   return {
     ...snapshot,
     diagram: {
       ...snapshot.diagram,
-      domains: { ...(snapshot.diagram.domains ?? {}), ...layer.domains },
+      ...(layer.domains === undefined
+        ? {}
+        : { domains: { ...(snapshot.diagram.domains ?? {}), ...layer.domains } }),
+      ...(layer.families === undefined
+        ? {}
+        : { families: { ...(snapshot.diagram.families ?? {}), ...layer.families } }),
     },
   };
 }

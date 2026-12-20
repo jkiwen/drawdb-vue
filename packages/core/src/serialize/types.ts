@@ -1,5 +1,5 @@
 import type { Area } from "../models/area.ts";
-import type { DatabaseType } from "../models/diagram.ts";
+import type { DatabaseType, DiagramTypeOverrides } from "../models/diagram.ts";
 import type { Enum } from "../models/enum.ts";
 import type { LogicalRelationship } from "../models/logical-relationship.ts";
 import type { InvalidMarker } from "../models/invalid-marker.ts";
@@ -34,6 +34,8 @@ export interface DiagramJson {
   metadata?: Metadata;
   invalidMarkers?: InvalidMarker[];
   domains?: LogicalDomain[];
+  /** Document-owned family mapping overrides (diagram scope layer). */
+  typeOverrides?: DiagramTypeOverrides;
   imports?: ImportSession[];
   viewState?: ViewState;
 }

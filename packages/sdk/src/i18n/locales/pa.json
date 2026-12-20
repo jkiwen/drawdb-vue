@@ -663,5 +663,11 @@
   "edit_panel_required": "ਲਾਜ਼ਮੀ",
   "edit_panel_values_hint": "ਕੌਮੇ ਨਾਲ ਵੱਖ ਕੀਤੇ ਮੁੱਲ",
   "edit_panel_source": "ਸਰੋਤ",
-  "edit_panel_param_invalid": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸੀਮਾਵਾਂ ਦੇ ਅੰਦਰ ਇੱਕ ਗੈਰ-ਨੈਗੇਟਿਵ ਪੂਰਨ ਸੰਖਿਆ ਦਰਜ ਕਰੋ।"
+  "edit_panel_param_invalid": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸੀਮਾਵਾਂ ਦੇ ਅੰਦਰ ਇੱਕ ਗੈਰ-ਨੈਗੇਟਿਵ ਪੂਰਨ ਸੰਖਿਆ ਦਰਜ ਕਰੋ।",
+  "type_system_origin_builtin": "ਬਿਲਟ-ਇਨ",
+  "type_system_scope": "ਦਾਇਰਾ",
+  "type_system_scope_application": "ਐਪਲੀਕੇਸ਼ਨ",
+  "type_system_scope_diagram": "ਡਾਇਗ੍ਰਾਮ",
+  "type_system_scope_hint": "ਅੰਦਰਲੇ ਦਾਇਰੇ ਬਾਹਰਲੇ ਦਾਇਰਿਆਂ ਤੋਂ ਵਿਰਾਸਤ ਪ੍ਰਾਪਤ ਕਰਦੇ ਹਨ।",
+  "type_system_scope_workspace": "ਵਰਕਸਪੇਸ"
 }

@@ -1,20 +1,44 @@
 <script setup lang="ts">
-import type { DatabaseType, LogicalTypeFamily } from "@drawdb/core";
+import type { DatabaseType, LogicalTypeFamily, TypeScopeLevel, TypeScopeSnapshot } from "@drawdb/core";
+import { computed } from "vue";
 
 import styles from "./type-system.module.css";
 import { t } from "../../i18n/index.ts";
-import { DIALECTS, DIALECT_LABELS, familyKey, isMapped, mappingParamsOf } from "./type-system-model.ts";
+import { scopeLabelKey } from "../../stores/type-scope-model.ts";
+import {
+  DIALECTS,
+  DIALECT_LABELS,
+  familyKey,
+  isMapped,
+  mappingOrigin,
+  mappingParamsOf,
+  type ScopeOrigin,
+} from "./type-system-model.ts";
 
-const props = defineProps<{ family: LogicalTypeFamily }>();
+const props = defineProps<{ family: LogicalTypeFamily; level: TypeScopeLevel; snapshot: TypeScopeSnapshot }>();
 
 const emit = defineEmits<{
   change: [database: DatabaseType, type: string, params: Record<string, number>];
+  clear: [database: DatabaseType];
 }>();
 
-const params = mappingParamsOf(props.family);
+const params = computed(() => mappingParamsOf(props.family));
 
 function mappingOf(database: DatabaseType) {
   return props.family.mappings[database];
+}
+
+function originOf(database: DatabaseType): ScopeOrigin {
+  return mappingOrigin(props.snapshot, props.level, props.family.id, database);
+}
+
+function isOverride(database: DatabaseType): boolean {
+  return originOf(database) === props.level;
+}
+
+function originLabel(database: DatabaseType): string {
+  const origin = originOf(database);
+  return origin === "builtin" ? t("type_system_origin_builtin") : t(scopeLabelKey(origin));
 }
 
 function valueOf(database: DatabaseType, key: "length" | "precision" | "scale"): string {
@@ -62,6 +86,7 @@ function commitParam(
           <th v-if="params.length">{{ t("type_param.length") }}</th>
           <th v-if="params.precision">{{ t("type_param.precision") }}</th>
           <th v-if="params.scale">{{ t("type_param.scale") }}</th>
+          <th>{{ t("edit_panel_source") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -105,6 +130,23 @@ function commitParam(
               :value="valueOf(database, 'scale')"
               @change="commitParam(database, 'scale', $event)"
             />
+          </td>
+          <td :class="styles.sourceCell">
+            <span
+              :class="[styles.originBadge, isOverride(database) && styles.originOverride]"
+              :data-testid="`type-system-origin-${family.id}-${database}`"
+            >
+              {{ originLabel(database) }}
+            </span>
+            <button
+              v-if="isOverride(database)"
+              type="button"
+              :class="styles.linkButton"
+              :data-testid="`type-system-clear-${family.id}-${database}`"
+              @click="emit('clear', database)"
+            >
+              {{ t("clear") }}
+            </button>
           </td>
         </tr>
       </tbody>

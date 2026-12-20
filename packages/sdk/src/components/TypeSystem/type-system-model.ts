@@ -1,4 +1,10 @@
-import type { DatabaseType, LogicalTypeFamily } from "@drawdb/core";
+import type {
+  DatabaseType,
+  LogicalFamilyId,
+  LogicalTypeFamily,
+  TypeScopeLevel,
+  TypeScopeSnapshot,
+} from "@drawdb/core";
 
 /** The order the DSM shows the dialects in: the ones people pick first. */
 export const DIALECTS: readonly DatabaseType[] = [
@@ -50,4 +56,31 @@ export function familyKey(family: LogicalTypeFamily): string {
 /** True when a dialect's mapping of the family exists (a known gap otherwise). */
 export function isMapped(family: LogicalTypeFamily, database: DatabaseType): boolean {
   return Boolean(family.mappings[database]);
+}
+
+/** Where the effective physical type of one dialect comes from. */
+export type ScopeOrigin = TypeScopeLevel | "builtin";
+
+/**
+ * The nearest layer at or outside `level` that explicitly maps this dialect,
+ * or `builtin` when no editable layer overrides it.
+ */
+export function mappingOrigin(
+  snapshot: TypeScopeSnapshot,
+  level: TypeScopeLevel,
+  familyId: string,
+  database: DatabaseType,
+): ScopeOrigin {
+  const chain: TypeScopeLevel[] =
+    level === "diagram"
+      ? ["diagram", "workspace", "application"]
+      : level === "workspace"
+        ? ["workspace", "application"]
+        : ["application"];
+  for (const candidate of chain) {
+    if (snapshot[candidate].families?.[familyId as LogicalFamilyId]?.mappings?.[database] !== undefined) {
+      return candidate;
+    }
+  }
+  return "builtin";
 }

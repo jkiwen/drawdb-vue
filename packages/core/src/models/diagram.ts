@@ -12,6 +12,17 @@ import type { Table } from "./table.ts";
 import { createDefaultViewState } from "./view-state.ts";
 import type { ViewState } from "./view-state.ts";
 import type { View } from "./view.ts";
+import type { LogicalFamilyId } from "../types/family.ts";
+import type { FamilyOverride } from "../types/resolve.ts";
+
+/**
+ * Type-system overrides owned by the document itself (diagram scope layer).
+ * They are persisted with the diagram, participate in undo/redo, and take
+ * precedence over the workspace and application layers when resolving types.
+ */
+export interface DiagramTypeOverrides {
+  families?: Partial<Record<LogicalFamilyId, FamilyOverride>>;
+}
 
 export type DatabaseType =
   | "mysql"
@@ -54,6 +65,8 @@ export interface Diagram {
   invalidMarkers?: InvalidMarker[];
   /** The logical domains this diagram defines itself (erwin custom types). */
   domains?: LogicalDomain[];
+  /** Mapping overrides that belong to this diagram only (diagram scope layer). */
+  typeOverrides?: DiagramTypeOverrides;
   /**
    * The imports that built this document (design section 6.2): the history of
    * where these tables came from travels with the diagram it explains.

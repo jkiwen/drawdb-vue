@@ -663,5 +663,11 @@
   "edit_panel_required": "ଆବଶ୍ୟକ",
   "edit_panel_values_hint": "କମା ଦ୍ୱାରା ପୃଥକ ମୂଲ୍ୟ",
   "edit_panel_source": "ଉତ୍ସ",
-  "edit_panel_param_invalid": "ଅନୁମତିପ୍ରାପ୍ତ ସୀମା ମଧ୍ୟରେ ଏକ ଅଣ-ଋଣାତ୍ମକ ପୂର୍ଣ୍ଣ ସଂଖ୍ୟା ପ୍ରବେଶ କରନ୍ତୁ।"
+  "edit_panel_param_invalid": "ଅନୁମତିପ୍ରାପ୍ତ ସୀମା ମଧ୍ୟରେ ଏକ ଅଣ-ଋଣାତ୍ମକ ପୂର୍ଣ୍ଣ ସଂଖ୍ୟା ପ୍ରବେଶ କରନ୍ତୁ।",
+  "type_system_origin_builtin": "ବିଲ୍ଟ-ଇନ୍",
+  "type_system_scope": "ପରିସର",
+  "type_system_scope_application": "ଆପ୍ଲିକେସନ",
+  "type_system_scope_diagram": "ଡାୟାଗ୍ରାମ୍",
+  "type_system_scope_hint": "ଭିତରର ପରିସରଗୁଡ଼ିକ ବାହ୍ୟ ପରିସରରୁ ଉତ୍ତରାଧିକାରୀ ପାଇଥାଏ।",
+  "type_system_scope_workspace": "କାର୍ଯ୍ୟକ୍ଷେତ୍ର"
 }

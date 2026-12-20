@@ -663,5 +663,11 @@
   "edit_panel_required": "ಅಗತ್ಯವಿದೆ",
   "edit_panel_values_hint": "ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿದ ಮೌಲ್ಯಗಳು",
   "edit_panel_source": "ಮೂಲ",
-  "edit_panel_param_invalid": "შეიყვანეთ არაუარყოფითი მთელი რიცხვი დაშვებულ ფარგლებში."
+  "edit_panel_param_invalid": "შეიყვანეთ არაუარყოფითი მთელი რიცხვი დაშვებულ ფარგლებში.",
+  "type_system_origin_builtin": "ಅಂತರ್ನಿರ್ಮಿತ",
+  "type_system_scope": "ವ್ಯಾಪ್ತಿ",
+  "type_system_scope_application": "ಅಪ್ಲಿಕೇಶನ್",
+  "type_system_scope_diagram": "ಚಿತ್ರ",
+  "type_system_scope_hint": "ಒಳಗಿನ ವ್ಯಾಪ್ತಿಗಳು ಹೊರಗಿನ ವ್ಯಾಪ್ತಿಗಳಿಂದ ಆನುವಂಶಿಕವಾಗಿ ಪಡೆಯುತ್ತವೆ.",
+  "type_system_scope_workspace": "ಕಾರ್ಯಕ್ಷೇತ್ರ"
 }

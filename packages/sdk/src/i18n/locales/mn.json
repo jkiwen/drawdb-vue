@@ -663,5 +663,11 @@
   "edit_panel_required": "Шаардлагатай",
   "edit_panel_values_hint": "Таслалаар тусгаарласан утгууд",
   "edit_panel_source": "Эх сурвалж",
-  "edit_panel_param_invalid": "Зөвшөөрөгдсөн хязгаарт сөрөг бус бүхэл тоо оруулна уу."
+  "edit_panel_param_invalid": "Зөвшөөрөгдсөн хязгаарт сөрөг бус бүхэл тоо оруулна уу.",
+  "type_system_origin_builtin": "Суурилуулсан",
+  "type_system_scope": "Хамрах хүрээ",
+  "type_system_scope_application": "Аппликаци",
+  "type_system_scope_diagram": "Диаграмм",
+  "type_system_scope_hint": "Дотоод хүрээнүүд гадаад хүрээнүүдээс удамшдаг.",
+  "type_system_scope_workspace": "Ажлын талбар"
 }

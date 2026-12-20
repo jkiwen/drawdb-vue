@@ -663,5 +663,11 @@
   "edit_panel_required": "Pakollinen",
   "edit_panel_values_hint": "Pilkuilla erotellut arvot",
   "edit_panel_source": "Lähde",
-  "edit_panel_param_invalid": "Anna ei-negatiivinen kokonaisluku sallituissa rajoissa."
+  "edit_panel_param_invalid": "Anna ei-negatiivinen kokonaisluku sallituissa rajoissa.",
+  "type_system_origin_builtin": "Sisäänrakennettu",
+  "type_system_scope": "Laajuus",
+  "type_system_scope_application": "Sovellus",
+  "type_system_scope_diagram": "Kaavio",
+  "type_system_scope_hint": "Sisemmät laajuudet perivät ulommilta laajuuksilta.",
+  "type_system_scope_workspace": "Työtila"
 }

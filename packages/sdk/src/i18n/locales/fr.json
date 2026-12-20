@@ -663,5 +663,11 @@
   "edit_panel_required": "Requis",
   "edit_panel_values_hint": "Valeurs séparées par des virgules",
   "edit_panel_source": "Source",
-  "edit_panel_param_invalid": "Saisissez un entier non négatif dans les limites autorisées."
+  "edit_panel_param_invalid": "Saisissez un entier non négatif dans les limites autorisées.",
+  "type_system_origin_builtin": "Intégré",
+  "type_system_scope": "Portée",
+  "type_system_scope_application": "Application",
+  "type_system_scope_diagram": "Diagramme",
+  "type_system_scope_hint": "Les portées internes héritent des portées externes.",
+  "type_system_scope_workspace": "Espace de travail"
 }
