@@ -646,5 +646,22 @@
   "zoom_out_title": "تصغير (Ctrl+-)",
   "zoom_percent": "نسبة التكبير",
   "zoom_reset": "الحجم الفعلي",
-  "zoom_selection": "تكبير التحديد"
+  "zoom_selection": "تكبير التحديد",
+  "bottom_log_failed": "فشل",
+  "bottom_trace_canvas_render": "تصيير اللوحة",
+  "bottom_trace_command_execute": "تنفيذ الأمر",
+  "bottom_trace_col_metric": "مقياس",
+  "bottom_trace_col_count": "العدد",
+  "bottom_trace_col_last": "الأخير",
+  "bottom_trace_col_avg": "المتوسط",
+  "bottom_trace_col_max": "الأقصى",
+  "edit_panel_show_physical_columns": "إظهار الأعمدة الفيزيائية",
+  "edit_panel_hide_physical_columns": "إخفاء الأعمدة الفيزيائية",
+  "edit_panel_key_role": "دور المفتاح",
+  "edit_panel_key_none": "لا شيء",
+  "edit_panel_key_alternate": "مفتاح بديل",
+  "edit_panel_required": "مطلوب",
+  "edit_panel_values_hint": "قيم مفصولة بفواصل",
+  "edit_panel_source": "المصدر",
+  "edit_panel_param_invalid": "أدخل عددًا صحيحًا غير سالب ضمن الحدود المسموح بها."
 }

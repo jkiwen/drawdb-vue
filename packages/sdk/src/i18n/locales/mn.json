@@ -646,5 +646,22 @@
   "zoom_out_title": "Жижигрүүлэх (Ctrl+-)",
   "zoom_percent": "Томруулалтын хувь",
   "zoom_reset": "Бодит хэмжээ",
-  "zoom_selection": "Сонголт руу томруулах"
+  "zoom_selection": "Сонголт руу томруулах",
+  "bottom_log_failed": "Амжилтгүй",
+  "bottom_trace_canvas_render": "Канвас дүрслэл",
+  "bottom_trace_command_execute": "Командын гүйцэтгэл",
+  "bottom_trace_col_metric": "Хэмжигдэхүүн",
+  "bottom_trace_col_count": "Тоо",
+  "bottom_trace_col_last": "Сүүлийн",
+  "bottom_trace_col_avg": "Дундаж",
+  "bottom_trace_col_max": "Хамгийн их",
+  "edit_panel_show_physical_columns": "Физик багана харуулах",
+  "edit_panel_hide_physical_columns": "Физик багана нуух",
+  "edit_panel_key_role": "Түлхүүрийн үүрэг",
+  "edit_panel_key_none": "Байхгүй",
+  "edit_panel_key_alternate": "Өөр түлхүүр",
+  "edit_panel_required": "Шаардлагатай",
+  "edit_panel_values_hint": "Таслалаар тусгаарласан утгууд",
+  "edit_panel_source": "Эх сурвалж",
+  "edit_panel_param_invalid": "Зөвшөөрөгдсөн хязгаарт сөрөг бус бүхэл тоо оруулна уу."
 }

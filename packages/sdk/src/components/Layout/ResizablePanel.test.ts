@@ -91,11 +91,31 @@ describe("ResizablePanel", () => {
     assert.deepEqual(wrapper.emitted("update:collapsed"), [[false]]);
   });
 
-  it("collapses to a zero width and hides the resizer", () => {
+  it("collapses to a narrow rail and hides the resizer", () => {
     const wrapper = mountPanel({ collapsed: true });
     const panel = wrapper.find('[data-testid="resizable-panel"]');
-    assert.ok(panel.attributes("style")?.includes("width: 0px"));
+    assert.ok(panel.attributes("style")?.includes("width: 36px"));
     assert.ok(!wrapper.find('[data-testid="panel-resizer"]').exists());
+    assert.equal(
+      wrapper.find('[data-testid="panel-content"]').attributes("aria-hidden"),
+      "true",
+    );
+  });
+
+  it("renders the rail slot only while collapsed and respects its width", () => {
+    const rail = { rail: "<button data-testid='rail-button'>tables</button>" };
+    const expanded = mount(ResizablePanel, {
+      props: { side: "left", width: 280, collapsed: false },
+      slots: rail,
+    });
+    assert.ok(!expanded.find('[data-testid="panel-rail"]').exists());
+    const collapsed = mount(ResizablePanel, {
+      props: { side: "left", width: 280, collapsed: true, railWidth: 40 },
+      slots: rail,
+    });
+    const panel = collapsed.find('[data-testid="resizable-panel"]');
+    assert.ok(panel.attributes("style")?.includes("width: 40px"));
+    assert.equal(panel.find('[data-testid="rail-button"]').text(), "tables");
   });
 
   it("stops resizing when the mouse button is released", async () => {

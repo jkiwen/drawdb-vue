@@ -646,5 +646,22 @@
   "zoom_out_title": "জুম আউট করুন (Ctrl+-)",
   "zoom_percent": "জুমের শতাংশ",
   "zoom_reset": "প্রকৃত আকার",
-  "zoom_selection": "নির্বাচনে জুম করুন"
+  "zoom_selection": "নির্বাচনে জুম করুন",
+  "bottom_log_failed": "ব্যর্থ",
+  "bottom_trace_canvas_render": "ক্যানভাস রেন্ডার",
+  "bottom_trace_command_execute": "কমান্ড সম্পাদন",
+  "bottom_trace_col_metric": "মেট্রিক",
+  "bottom_trace_col_count": "সংখ্যা",
+  "bottom_trace_col_last": "সর্বশেষ",
+  "bottom_trace_col_avg": "গড়",
+  "bottom_trace_col_max": "সর্বাধিক",
+  "edit_panel_show_physical_columns": "ফিজিক্যাল কলাম দেখান",
+  "edit_panel_hide_physical_columns": "ফিজিক্যাল কলাম লুকান",
+  "edit_panel_key_role": "কীর ভূমিকা",
+  "edit_panel_key_none": "কোনোটিই নয়",
+  "edit_panel_key_alternate": "বিকল্প কী",
+  "edit_panel_required": "আবশ্যক",
+  "edit_panel_values_hint": "কমা-বিচ্ছিন্ন মান",
+  "edit_panel_source": "উৎস",
+  "edit_panel_param_invalid": "অনুমোদিত সীমার মধ্যে একটি অ-ঋণাত্মক পূর্ণসংখ্যা লিখুন।"
 }

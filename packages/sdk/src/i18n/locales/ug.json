@@ -646,5 +646,22 @@
   "zoom_out_title": "كىچىكلەشتۈرۈش (Ctrl+-)",
   "zoom_percent": "چوڭايتىش نىسبىتى",
   "zoom_reset": "ئەسلى چوڭلۇق",
-  "zoom_selection": "تاللانمىغا چوڭايتىش"
+  "zoom_selection": "تاللانمىغا چوڭايتىش",
+  "bottom_log_failed": "مەغلۇپ بولدى",
+  "bottom_trace_canvas_render": "كانۋاس رەندەرلەش",
+  "bottom_trace_command_execute": "بۇيرۇق ئىجراسى",
+  "bottom_trace_col_metric": "كۆرسەتكۈچ",
+  "bottom_trace_col_count": "سانى",
+  "bottom_trace_col_last": "ئەڭ يېقىنقى",
+  "bottom_trace_col_avg": "ئوتتۇرىچە",
+  "bottom_trace_col_max": "ئەڭ چوڭ",
+  "edit_panel_show_physical_columns": "فىزىكىلىق ئىستونلارنى كۆرسىتىش",
+  "edit_panel_hide_physical_columns": "فىزىكىلىق ئىستونلارنى يوشۇرۇش",
+  "edit_panel_key_role": "ئاچقۇچ رولى",
+  "edit_panel_key_none": "يوق",
+  "edit_panel_key_alternate": "ئالماشتۇرما ئاچقۇچ",
+  "edit_panel_required": "مەجبۇرىي",
+  "edit_panel_values_hint": "پەسكۇل بىلەن ئايرىلغان قىممەتلەر",
+  "edit_panel_source": "مەنبە",
+  "edit_panel_param_invalid": "ئىجازەتلىك دائىرىدە مەنپىي بولمىغان پۈتۈن سان كىرگۈزۈڭ."
 }

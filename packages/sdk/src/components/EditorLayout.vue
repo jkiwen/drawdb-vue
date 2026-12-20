@@ -9,6 +9,7 @@ import EditPanel from "./EditPanel/EditPanel.vue";
 import EditorDialogs from "./EditorDialogs.vue";
 import Header from "./Header/Header.vue";
 import OutlineTree from "./Outline/OutlineTree.vue";
+import OutlineRail from "./Outline/OutlineRail.vue";
 import ResizablePanel from "./Layout/ResizablePanel.vue";
 import BottomPanel from "./BottomPanel/BottomPanel.vue";
 import Toolbar from "./Toolbar/Toolbar.vue";
@@ -51,6 +52,7 @@ const showOutline = computed(
 );
 const showEditPanel = computed(() => props.chrome.editPanel !== false);
 const showBottomPanel = computed(() => props.chrome.bottomPanel !== false);
+const devMode = computed(() => props.chrome.devMode === true);
 const toolbarGroups = computed<ToolbarGroupId[] | undefined | null>(() => {
   if (props.chrome.toolbar === false) {
     return null;
@@ -156,6 +158,12 @@ defineExpose({ openDialog, closeDialog });
         :max-width="PANEL_LEFT_MAX_WIDTH"
         :default-width="PANEL_LEFT_DEFAULT_WIDTH"
       >
+        <template #rail>
+          <OutlineRail
+            @focus="focusOutlineNode"
+            @assign-to-area="assignTableToArea"
+          />
+        </template>
         <OutlineTree
           @focus="focusOutlineNode"
           @assign-to-area="assignTableToArea"
@@ -192,7 +200,7 @@ defineExpose({ openDialog, closeDialog });
         </div>
       </ResizablePanel>
     </div>
-    <BottomPanel v-if="showBottomPanel" />
+    <BottomPanel v-if="showBottomPanel" :dev-mode="devMode" />
     <EditorDialogs
       v-model:sql-preview-open="dialogs.sqlPreviewOpen"
       v-model:sql-preview-format="dialogs.sqlPreviewFormat"

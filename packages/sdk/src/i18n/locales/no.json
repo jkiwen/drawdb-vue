@@ -646,5 +646,22 @@
   "zoom_out_title": "Zoom ut (Ctrl+-)",
   "zoom_percent": "Zoomprosent",
   "zoom_reset": "Faktisk størrelse",
-  "zoom_selection": "Zoom til markeringen"
+  "zoom_selection": "Zoom til markeringen",
+  "bottom_log_failed": "Mislyktes",
+  "bottom_trace_canvas_render": "Lerretsrendring",
+  "bottom_trace_command_execute": "Kommandoeksekvering",
+  "bottom_trace_col_metric": "Måling",
+  "bottom_trace_col_count": "Antall",
+  "bottom_trace_col_last": "Siste",
+  "bottom_trace_col_avg": "Gjennomsnitt",
+  "bottom_trace_col_max": "Maks",
+  "edit_panel_show_physical_columns": "Vis fysiske kolonner",
+  "edit_panel_hide_physical_columns": "Skjul fysiske kolonner",
+  "edit_panel_key_role": "Nøkkelrolle",
+  "edit_panel_key_none": "Ingen",
+  "edit_panel_key_alternate": "Alternativ nøkkel",
+  "edit_panel_required": "Påkrevet",
+  "edit_panel_values_hint": "Kommaseparerte verdier",
+  "edit_panel_source": "Kilde",
+  "edit_panel_param_invalid": "Skriv inn et ikke-negativt heltall innenfor de tillatte grensene."
 }

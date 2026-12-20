@@ -107,6 +107,11 @@ export interface EditorChromeOptions {
    * entry of the toolbar, which lands with P6.
    */
   onOpenDsm?: () => void;
+  /**
+   * Enables the developer-mode surface, currently the Trace tab of the
+   * bottom panel (ruling Q14). Defaults to false.
+   */
+  devMode?: boolean;
 }
 
 /** The options of the `DrawDBEditor` component. */

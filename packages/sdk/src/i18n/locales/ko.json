@@ -646,5 +646,22 @@
   "zoom_out_title": "축소 (Ctrl+-)",
   "zoom_percent": "확대/축소 비율",
   "zoom_reset": "실제 크기",
-  "zoom_selection": "선택 영역 확대"
+  "zoom_selection": "선택 영역 확대",
+  "bottom_log_failed": "실패",
+  "bottom_trace_canvas_render": "캔버스 렌더링",
+  "bottom_trace_command_execute": "명령 실행",
+  "bottom_trace_col_metric": "지표",
+  "bottom_trace_col_count": "횟수",
+  "bottom_trace_col_last": "최근",
+  "bottom_trace_col_avg": "평균",
+  "bottom_trace_col_max": "최대",
+  "edit_panel_show_physical_columns": "물리 열 표시",
+  "edit_panel_hide_physical_columns": "물리 열 숨기기",
+  "edit_panel_key_role": "키 역할",
+  "edit_panel_key_none": "없음",
+  "edit_panel_key_alternate": "대체 키",
+  "edit_panel_required": "필수",
+  "edit_panel_values_hint": "쉼표로 구분된 값",
+  "edit_panel_source": "출처",
+  "edit_panel_param_invalid": "허용 범위 내의 음이 아닌 정수를 입력하세요."
 }

@@ -1,60 +1,54 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import type { Command } from "@drawdb/core";
+import { computed } from "vue";
 import { t } from "../../i18n/index.ts";
-import { useHistoryStore } from "../../stores/history.ts";
+import type { LogEntry } from "../../stores/log.ts";
+import { useLogStore } from "../../stores/log.ts";
 import classes from "./log-tab.module.css";
 
 /**
  * The log tab of the bottom panel (design section 8.1).
  *
- * The tab mirrors the command stack of the history store as read-only text
- * lines, newest first, and keeps the undone commands in the list like the
- * history tab does. The list is capped at 1000 entries; "Clear" only hides
- * the entries the panel already shows and never touches the undo stack,
- * so later commands appear again.
+ * The tab lists runtime events recorded by the editor itself, newest first:
+ * applied commands, saves, imports and exports with their outcome and
+ * duration. It is not a mirror of the undo stack, so undoing a command does
+ * not erase its line. The log is capped at 1000 entries; "Clear" empties the
+ * log only and never touches the diagram or the undo history.
  */
 defineOptions({ name: "DrawDBBottomPanelLogTab" });
 
-/** The number of entries the log keeps (design section 8.3). */
-const MAX_LOG_ENTRIES = 1000;
+const log = useLogStore();
 
-const history = useHistoryStore();
+/** The entries, newest first. The store already caps the retained list. */
+const entries = computed<LogEntry[]>(() => log.entries.slice().reverse());
 
-/** The commands the user cleared from the panel; the stack keeps them. */
-const cleared = ref<Set<Command>>(new Set());
-
-interface LogEntry {
-  key: number;
-  text: string;
+/** Millisecond durations with a readable, compact precision. */
+function formatMs(value: number): string {
+  if (value >= 100) return `${Math.round(value)} ms`;
+  if (value >= 10) return `${(Math.round(value * 10) / 10).toFixed(1)} ms`;
+  return `${(Math.round(value * 100) / 100).toFixed(2)} ms`;
 }
 
-/** The description of a command; a command may not carry one. */
-function describe(command: Command): string {
-  return command.description ?? t("history_command_fallback");
+/** The localized name of an event: command description or format action. */
+function eventLabel(entry: LogEntry): string {
+  if (entry.kind === "command") {
+    return entry.name || t("history_command_fallback");
+  }
+  if (entry.kind === "save") return t("save");
+  const format = entry.name.toUpperCase();
+  return `${t(entry.kind)} ${format}`.trim();
 }
 
-const entries = computed<LogEntry[]>(() => {
-  // The reactive mirrors of the store change with every mutation, so the
-  // snapshot they guard is fresh whenever a command arrives.
-  void history.depth;
-  void history.canUndo;
-  void history.canRedo;
-  const snapshot = history.snapshot();
-  const commands = [
-    ...snapshot.undoStack.slice().reverse(),
-    ...snapshot.redoStack.slice().reverse(),
-  ].filter((command) => !cleared.value.has(command));
-  return commands.slice(0, MAX_LOG_ENTRIES).map((command, index) => ({
-    key: index,
-    text: describe(command),
-  }));
-});
-
-/** Hides the entries the panel shows now; the undo stack is untouched. */
-function clear(): void {
-  const snapshot = history.snapshot();
-  cleared.value = new Set([...snapshot.undoStack, ...snapshot.redoStack]);
+/** One readable line: what happened, its outcome, detail and duration. */
+function describe(entry: LogEntry): string {
+  const parts = [eventLabel(entry)];
+  if (entry.status === "error") {
+    parts.push(`— ${t("bottom_log_failed")}`);
+    if (entry.detail) parts.push(entry.detail);
+  }
+  if (entry.durationMs !== undefined) {
+    parts.push(`· ${formatMs(entry.durationMs)}`);
+  }
+  return parts.join(" ");
 }
 </script>
 
@@ -66,7 +60,7 @@ function clear(): void {
         :class="classes.action"
         :disabled="entries.length === 0"
         data-testid="log-clear"
-        @click="clear"
+        @click="log.clear()"
       >
         {{ t("clear") }}
       </button>
@@ -74,11 +68,13 @@ function clear(): void {
     <ul v-if="entries.length > 0" :class="classes.list" data-testid="log-list">
       <li
         v-for="entry in entries"
-        :key="entry.key"
-        :class="classes.entry"
+        :key="entry.id"
+        :class="[classes.entry, entry.status === 'error' && classes.entryError]"
+        :data-kind="entry.kind"
+        :data-status="entry.status"
         data-testid="log-entry"
       >
-        {{ entry.text }}
+        {{ describe(entry) }}
       </li>
     </ul>
     <p v-else :class="classes.empty" data-testid="log-empty">

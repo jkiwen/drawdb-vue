@@ -2,6 +2,8 @@ import { CommandManager } from "@drawdb/core";
 import type { Command } from "@drawdb/core";
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { useLogStore } from "./log.ts";
+import { useTraceStore } from "./trace.ts";
 
 /**
  * Undo/redo history for the diagram editor.
@@ -11,6 +13,8 @@ import { ref } from "vue";
  */
 export const useHistoryStore = defineStore("history", () => {
   const manager = new CommandManager();
+  const log = useLogStore();
+  const trace = useTraceStore();
 
   const canUndo = ref(false);
   const canRedo = ref(false);
@@ -27,18 +31,20 @@ export const useHistoryStore = defineStore("history", () => {
   }
 
   function execute(command: Command): void {
-    manager.execute(command);
+    // A command that throws leaves the history untouched and is not logged.
+    trace.measure("command.execute", () => manager.execute(command));
     sync();
+    log.recordCommand(command.description);
   }
 
   function undo(): boolean {
-    const undone = manager.undo();
+    const undone = trace.measure("command.undo", () => manager.undo());
     sync();
     return undone;
   }
 
   function redo(): boolean {
-    const redone = manager.redo();
+    const redone = trace.measure("command.redo", () => manager.redo());
     sync();
     return redone;
   }

@@ -1,4 +1,5 @@
 import type { OutlineNode } from "./outline-model.ts";
+import type { OutlineCategoryKey } from "./outline-nodes.ts";
 
 /**
  * The vector icon of an outline row (review of 2026-10-29, item 3): every
@@ -39,11 +40,16 @@ const CATEGORY_ICONS: Record<string, OutlineIconName> = {
   types: "type",
 };
 
+/** The glyph of an outline category, shared by the tree and the collapsed rail. */
+export function categoryIconOf(category: OutlineCategoryKey): OutlineIconName {
+  return CATEGORY_ICONS[category] ?? "table";
+}
+
 /** The glyph of one row, chosen by its kind and, for the keys, by its group. */
 export function iconOf(node: OutlineNode): OutlineIconName {
   switch (node.kind) {
     case "category":
-      return CATEGORY_ICONS[node.category ?? "tables"] ?? "table";
+      return categoryIconOf(node.category ?? "tables");
     case "table":
       return "table";
     case "group":

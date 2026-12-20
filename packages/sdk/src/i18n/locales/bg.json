@@ -646,5 +646,22 @@
   "zoom_out_title": "Намали (Ctrl+-)",
   "zoom_percent": "Процент на мащаба",
   "zoom_reset": "Реален размер",
-  "zoom_selection": "Приближи към избора"
+  "zoom_selection": "Приближи към избора",
+  "bottom_log_failed": "Неуспешно",
+  "bottom_trace_canvas_render": "Рендиране на платното",
+  "bottom_trace_command_execute": "Изпълнение на команда",
+  "bottom_trace_col_metric": "Показател",
+  "bottom_trace_col_count": "Брой",
+  "bottom_trace_col_last": "Последно",
+  "bottom_trace_col_avg": "Средно",
+  "bottom_trace_col_max": "Максимум",
+  "edit_panel_show_physical_columns": "Показване на физическите колони",
+  "edit_panel_hide_physical_columns": "Скриване на физическите колони",
+  "edit_panel_key_role": "Роля на ключа",
+  "edit_panel_key_none": "Няма",
+  "edit_panel_key_alternate": "Алтернативен ключ",
+  "edit_panel_required": "Задължително",
+  "edit_panel_values_hint": "Стойности, разделени със запетая",
+  "edit_panel_source": "Източник",
+  "edit_panel_param_invalid": "Въведете неотрицателно цяло число в допустимите граници."
 }

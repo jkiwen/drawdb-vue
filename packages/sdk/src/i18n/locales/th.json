@@ -646,5 +646,22 @@
   "zoom_out_title": "ซูมออก (Ctrl+-)",
   "zoom_percent": "เปอร์เซ็นต์การซูม",
   "zoom_reset": "ขนาดจริง",
-  "zoom_selection": "ซูมไปที่ส่วนที่เลือก"
+  "zoom_selection": "ซูมไปที่ส่วนที่เลือก",
+  "bottom_log_failed": "ล้มเหลว",
+  "bottom_trace_canvas_render": "การเรนเดอร์ผืนผ้าใบ",
+  "bottom_trace_command_execute": "การเรียกใช้คำสั่ง",
+  "bottom_trace_col_metric": "ตัวชี้วัด",
+  "bottom_trace_col_count": "จำนวนครั้ง",
+  "bottom_trace_col_last": "ล่าสุด",
+  "bottom_trace_col_avg": "เฉลี่ย",
+  "bottom_trace_col_max": "สูงสุด",
+  "edit_panel_show_physical_columns": "แสดงคอลัมน์เชิงกายภาพ",
+  "edit_panel_hide_physical_columns": "ซ่อนคอลัมน์เชิงกายภาพ",
+  "edit_panel_key_role": "บทบาทคีย์",
+  "edit_panel_key_none": "ไม่มี",
+  "edit_panel_key_alternate": "คีย์ทางเลือก",
+  "edit_panel_required": "จำเป็น",
+  "edit_panel_values_hint": "ค่าคั่นด้วยจุลภาค",
+  "edit_panel_source": "แหล่งที่มา",
+  "edit_panel_param_invalid": "ป้อนจำนวนเต็มที่ไม่เป็นลบภายในขีดจำกัดที่อนุญาต"
 }

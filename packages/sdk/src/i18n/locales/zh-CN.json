@@ -646,5 +646,22 @@
   "zoom_out_title": "缩小 (Ctrl+-)",
   "zoom_percent": "缩放百分比",
   "zoom_reset": "实际大小",
-  "zoom_selection": "缩放到所选内容"
+  "zoom_selection": "缩放到所选内容",
+  "bottom_log_failed": "失败",
+  "bottom_trace_canvas_render": "画布渲染",
+  "bottom_trace_command_execute": "命令执行",
+  "bottom_trace_col_metric": "指标",
+  "bottom_trace_col_count": "次数",
+  "bottom_trace_col_last": "最近",
+  "bottom_trace_col_avg": "平均",
+  "bottom_trace_col_max": "最大",
+  "edit_panel_show_physical_columns": "显示物理列",
+  "edit_panel_hide_physical_columns": "隐藏物理列",
+  "edit_panel_key_role": "键角色",
+  "edit_panel_key_none": "无",
+  "edit_panel_key_alternate": "备用键",
+  "edit_panel_required": "必填",
+  "edit_panel_values_hint": "以逗号分隔的值",
+  "edit_panel_source": "来源",
+  "edit_panel_param_invalid": "请输入允许范围内的非负整数。"
 }

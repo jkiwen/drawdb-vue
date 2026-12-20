@@ -6,7 +6,7 @@ import AlertsTab from "./AlertsTab.vue";
 import classes from "./BottomPanel.module.css";
 import HistoryTab from "./HistoryTab.vue";
 import LogTab from "./LogTab.vue";
-import PlaceholderTab from "./PlaceholderTab.vue";
+import TraceTab from "./TraceTab.vue";
 import { useAlerts } from "./use-alerts.ts";
 import type { BottomPanelTab } from "./use-bottom-panel.ts";
 import { useBottomPanel } from "./use-bottom-panel.ts";
@@ -14,17 +14,19 @@ import { useBottomPanel } from "./use-bottom-panel.ts";
 /**
  * The resizable bottom panel of the editor (design section 8): the alerts
  * tab merges the diagram and the dialect diagnostic channels, the log tab
- * mirrors the command stack as read-only text and the history tab mirrors
- * the undo stack; the trace tab is a placeholder.
+ * lists runtime events (commands, saves, imports and exports) newest first,
+ * the history tab mirrors the undo stack and the trace tab shows live
+ * performance counters of the editor.
  *
  * The panel has three states. Collapsed, it is a 28px title bar; a drag of
- * its top edge adjusts the height (120–400px, persisted) and a double click
- * restores the default; maximized, it fills the canvas area while its title
- * bar stays visible (design section 8.2). Maximizing is session-only state
- * and never changes the persisted height. New errors never auto expand the
- * panel (ruling Q9): the title bar shows the error badge and a one-time
- * toast is raised instead. The trace tab is only visible in the developer
- * mode (ruling Q14).
+ * its top edge adjusts the height (persisted, bounded below by 120px and
+ * above by half of the viewport height) and a double click restores the
+ * default; maximized, it opens to that same half-viewport bound while its
+ * title bar stays visible and the canvas stays usable (design section 8.2).
+ * Maximizing is session-only state and never changes the persisted height.
+ * New errors never auto expand the panel (ruling Q9): the title bar shows
+ * the error badge and a one-time toast is raised instead. The trace tab is
+ * only visible in the developer mode (ruling Q14).
  */
 defineOptions({ name: "DrawDBBottomPanel" });
 
@@ -51,13 +53,18 @@ const tabs = computed<{ id: BottomPanelTab; label: string }[]>(() => {
 });
 
 /**
- * The inline style of the panel. The maximized panel grows to fill the
- * space the canvas body releases; otherwise the persisted height applies
+ * The inline style of the panel. Maximized, it opens to half the viewport
+ * height at most and stops there, so the canvas remains visible above it.
+ * Otherwise the persisted height applies, already bounded by the viewport
  * (and the collapsed panel is its title bar).
  */
 const panelStyle = computed(() =>
   panel.maximized.value
-    ? { height: "auto", flex: "1 1 auto" }
+    ? {
+        height: `${panel.maxHeight.value}px`,
+        maxHeight: `${panel.maxHeight.value}px`,
+        flex: "0 0 auto",
+      }
     : { height: `${panel.collapsed.value ? 28 : panel.height.value}px` },
 );
 
@@ -69,6 +76,17 @@ watch(errorCount, (next, previous) => {
     ui.notify(t("bottom_error_count", { count: next }));
   }
 });
+
+// Ruling Q14: the developer-only trace tab is gated at both ends. When the
+// host leaves developer mode while trace is active, fall back to the default
+// issues tab; re-entering developer mode never restores the hidden trace tab.
+watch(
+  () => props.devMode,
+  (enabled) => {
+    if (!enabled && panel.activeTab.value === "trace") panel.setTab("issues");
+  },
+  { immediate: true, flush: "sync" },
+);
 
 // An explicit validation (the host calls openIssuesTab, which sets the ui
 // activeTab to "issues") is user intent, not an error arriving: the panel
@@ -187,11 +205,7 @@ watch(
       <AlertsTab v-if="panel.activeTab.value === 'issues'" />
       <LogTab v-else-if="panel.activeTab.value === 'log'" />
       <HistoryTab v-else-if="panel.activeTab.value === 'history'" />
-      <PlaceholderTab
-        v-else
-        testid="trace"
-        :message="t('bottom_trace_empty')"
-      />
+      <TraceTab v-else-if="props.devMode && panel.activeTab.value === 'trace'" />
     </div>
     <div
       v-if="ui.lastNotification"

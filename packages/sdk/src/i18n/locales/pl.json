@@ -646,5 +646,22 @@
   "zoom_out_title": "Pomniejsz (Ctrl+-)",
   "zoom_percent": "Procent powiększenia",
   "zoom_reset": "Rzeczywisty rozmiar",
-  "zoom_selection": "Powiększ do zaznaczenia"
+  "zoom_selection": "Powiększ do zaznaczenia",
+  "bottom_log_failed": "Niepowodzenie",
+  "bottom_trace_canvas_render": "Renderowanie płótna",
+  "bottom_trace_command_execute": "Wykonywanie polecenia",
+  "bottom_trace_col_metric": "Metryka",
+  "bottom_trace_col_count": "Liczba",
+  "bottom_trace_col_last": "Ostatni",
+  "bottom_trace_col_avg": "Średnia",
+  "bottom_trace_col_max": "Maksimum",
+  "edit_panel_show_physical_columns": "Pokaż kolumny fizyczne",
+  "edit_panel_hide_physical_columns": "Ukryj kolumny fizyczne",
+  "edit_panel_key_role": "Rola klucza",
+  "edit_panel_key_none": "Brak",
+  "edit_panel_key_alternate": "Klucz alternatywny",
+  "edit_panel_required": "Wymagane",
+  "edit_panel_values_hint": "Wartości oddzielone przecinkami",
+  "edit_panel_source": "Źródło",
+  "edit_panel_param_invalid": "Wprowadź nieujemną liczbę całkowitą w dozwolonym zakresie."
 }

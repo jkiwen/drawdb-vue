@@ -646,5 +646,22 @@
   "zoom_out_title": "జూమ్ అవుట్ (Ctrl+-)",
   "zoom_percent": "జూమ్ శాతం",
   "zoom_reset": "అసలు పరిమాణం",
-  "zoom_selection": "ఎంపికపై జూమ్ చేయండి"
+  "zoom_selection": "ఎంపికపై జూమ్ చేయండి",
+  "bottom_log_failed": "విఫలమైంది",
+  "bottom_trace_canvas_render": "కాన్వాస్ రెండరింగ్",
+  "bottom_trace_command_execute": "కమాండ్ అమలు",
+  "bottom_trace_col_metric": "మెట్రిక్",
+  "bottom_trace_col_count": "సంఖ్య",
+  "bottom_trace_col_last": "చివరిది",
+  "bottom_trace_col_avg": "సగటు",
+  "bottom_trace_col_max": "గరిష్ఠం",
+  "edit_panel_show_physical_columns": "ఫిజికల్ కాలమ్‌లను చూపించు",
+  "edit_panel_hide_physical_columns": "ఫిజికల్ కాలమ్‌లను దాచు",
+  "edit_panel_key_role": "కీ పాత్ర",
+  "edit_panel_key_none": "ఏదీ లేదు",
+  "edit_panel_key_alternate": "ప్రత్యామ్నాయ కీ",
+  "edit_panel_required": "అవసరం",
+  "edit_panel_values_hint": "కామాలతో వేరు చేసిన విలువలు",
+  "edit_panel_source": "మూలం",
+  "edit_panel_param_invalid": "అనుమతించబడిన పరిమితుల్లో ప్రతికూలం కాని పూర్ణాంకాన్ని నమోదు చేయండి."
 }

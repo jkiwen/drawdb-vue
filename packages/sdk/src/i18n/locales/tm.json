@@ -646,5 +646,22 @@
   "zoom_out_title": "சிறிதாக்கு (Ctrl+-)",
   "zoom_percent": "பெரிதாக்கல் சதவீதம்",
   "zoom_reset": "உண்மையான அளவு",
-  "zoom_selection": "தேர்வுக்குப் பெரிதாக்கு"
+  "zoom_selection": "தேர்வுக்குப் பெரிதாக்கு",
+  "bottom_log_failed": "தோல்வி",
+  "bottom_trace_canvas_render": "கேன்வாஸ் வரைதல்",
+  "bottom_trace_command_execute": "கட்டளை செயலாக்கம்",
+  "bottom_trace_col_metric": "அளவீடு",
+  "bottom_trace_col_count": "எண்ணிக்கை",
+  "bottom_trace_col_last": "கடைசி",
+  "bottom_trace_col_avg": "சராசரி",
+  "bottom_trace_col_max": "அதிகபட்சம்",
+  "edit_panel_show_physical_columns": "இயல் நெடுவரிசைகளைக் காட்டு",
+  "edit_panel_hide_physical_columns": "இயல் நெடுவரிசைகளை மறை",
+  "edit_panel_key_role": "விசையின் பங்கு",
+  "edit_panel_key_none": "எதுவுமில்லை",
+  "edit_panel_key_alternate": "மாற்று விசை",
+  "edit_panel_required": "தேவையானது",
+  "edit_panel_values_hint": "காற்புள்ளியால் பிரிக்கப்பட்ட மதிப்புகள்",
+  "edit_panel_source": "மூலம்",
+  "edit_panel_param_invalid": "அனுமதிக்கப்பட்ட வரம்புகளுக்குள் எதிர்மறை அல்லாத முழு எண்ணை உள்ளிடவும்."
 }

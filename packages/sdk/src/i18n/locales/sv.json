@@ -646,5 +646,22 @@
   "zoom_out_title": "Zooma ut (Ctrl+-)",
   "zoom_percent": "Zoomprocent",
   "zoom_reset": "Faktisk storlek",
-  "zoom_selection": "Zooma till markeringen"
+  "zoom_selection": "Zooma till markeringen",
+  "bottom_log_failed": "Misslyckades",
+  "bottom_trace_canvas_render": "Canvas-rendering",
+  "bottom_trace_command_execute": "Kommandokörning",
+  "bottom_trace_col_metric": "Mått",
+  "bottom_trace_col_count": "Antal",
+  "bottom_trace_col_last": "Senaste",
+  "bottom_trace_col_avg": "Genomsnitt",
+  "bottom_trace_col_max": "Max",
+  "edit_panel_show_physical_columns": "Visa fysiska kolumner",
+  "edit_panel_hide_physical_columns": "Dölj fysiska kolumner",
+  "edit_panel_key_role": "Nyckelroll",
+  "edit_panel_key_none": "Ingen",
+  "edit_panel_key_alternate": "Alternativ nyckel",
+  "edit_panel_required": "Obligatorisk",
+  "edit_panel_values_hint": "Kommaseparerade värden",
+  "edit_panel_source": "Källa",
+  "edit_panel_param_invalid": "Ange ett icke-negativt heltal inom de tillåtna gränserna."
 }

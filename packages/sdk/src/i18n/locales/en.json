@@ -646,5 +646,22 @@
   "zoom_out_title": "Zoom out (Ctrl+-)",
   "zoom_percent": "Zoom percentage",
   "zoom_reset": "Actual size",
-  "zoom_selection": "Zoom to the selection"
+  "zoom_selection": "Zoom to the selection",
+  "bottom_log_failed": "Failed",
+  "bottom_trace_canvas_render": "Canvas render",
+  "bottom_trace_command_execute": "Command execution",
+  "bottom_trace_col_metric": "Metric",
+  "bottom_trace_col_count": "Count",
+  "bottom_trace_col_last": "Last",
+  "bottom_trace_col_avg": "Average",
+  "bottom_trace_col_max": "Max",
+  "edit_panel_show_physical_columns": "Show physical columns",
+  "edit_panel_hide_physical_columns": "Hide physical columns",
+  "edit_panel_key_role": "Key role",
+  "edit_panel_key_none": "None",
+  "edit_panel_key_alternate": "Alternate key",
+  "edit_panel_required": "Required",
+  "edit_panel_values_hint": "Comma-separated values",
+  "edit_panel_source": "Source",
+  "edit_panel_param_invalid": "Enter a non-negative whole number within the allowed limits."
 }

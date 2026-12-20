@@ -1,7 +1,7 @@
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import {
+  bottomPanelMaxHeight,
   PANEL_BOTTOM_DEFAULT_HEIGHT,
-  PANEL_BOTTOM_MAX_HEIGHT,
   PANEL_BOTTOM_MIN_HEIGHT,
   useSettingsStore,
 } from "../../stores/settings.ts";
@@ -18,16 +18,19 @@ export type BottomPanelTab = "issues" | "log" | "history" | "trace";
  * height and the collapsed state live in the settings store so they survive
  * a reload (ruling Q5); the active tab is ephemeral view state.
  *
- * The third state, maximized, fills the canvas area while the title bar
- * stays visible (design section 8.2). It is session-only UI state: it is
- * never persisted and does not change the stored height, so restoring the
- * panel returns to the height the user had before.
+ * The third state, maximized, opens to the largest height the panel may take
+ * while the title bar stays visible (design section 8.2). It is session-only
+ * UI state: it is never persisted and does not change the stored height, so
+ * restoring the panel returns to the height the user had before. Both the
+ * dragged and the maximized height are bounded by half of the viewport
+ * height, which tracks resizes instead of a fixed pixel ceiling.
  */
 export function useBottomPanel(): {
   activeTab: import("vue").Ref<BottomPanelTab>;
   collapsed: import("vue").ComputedRef<boolean>;
   maximized: import("vue").Ref<boolean>;
   height: import("vue").ComputedRef<number>;
+  maxHeight: import("vue").ComputedRef<number>;
   setTab: (tab: BottomPanelTab) => void;
   setCollapsed: (value: boolean) => void;
   toggleCollapsed: () => void;
@@ -44,9 +47,23 @@ export function useBottomPanel(): {
   const collapsed = computed(
     () => settings.settings.panelBottomCollapsed ?? false,
   );
-  const height = computed(
-    () => settings.settings.panelBottomHeight ?? PANEL_BOTTOM_DEFAULT_HEIGHT,
+  const viewport = ref(
+    typeof window !== "undefined" ? window.innerHeight : 0,
   );
+  // Reading the viewport ref makes a window resize re-evaluate the bound.
+  const maxHeight = computed(() => bottomPanelMaxHeight(viewport.value));
+  const height = computed(() => {
+    const stored =
+      settings.settings.panelBottomHeight ?? PANEL_BOTTOM_DEFAULT_HEIGHT;
+    return Math.min(maxHeight.value, Math.max(PANEL_BOTTOM_MIN_HEIGHT, stored));
+  });
+
+  function onViewportResize(): void {
+    viewport.value = window.innerHeight;
+  }
+
+  onMounted(() => window.addEventListener("resize", onViewportResize));
+  onBeforeUnmount(() => window.removeEventListener("resize", onViewportResize));
 
   function setTab(tab: BottomPanelTab): void {
     activeTab.value = tab;
@@ -77,7 +94,7 @@ export function useBottomPanel(): {
   /** Clamps a height to the bounds of the panel. */
   function clampHeight(value: number): number {
     return Math.min(
-      PANEL_BOTTOM_MAX_HEIGHT,
+      maxHeight.value,
       Math.max(PANEL_BOTTOM_MIN_HEIGHT, Math.round(value)),
     );
   }
@@ -115,6 +132,7 @@ export function useBottomPanel(): {
     collapsed,
     maximized,
     height,
+    maxHeight,
     setTab,
     setCollapsed,
     toggleCollapsed,

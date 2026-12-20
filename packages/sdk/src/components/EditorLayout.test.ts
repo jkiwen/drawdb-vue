@@ -3,9 +3,12 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import { createPinia, setActivePinia } from "pinia";
 import type { Pinia } from "pinia";
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
+import { createEmptyDiagram, createTable } from "@drawdb/core";
 import EditorLayout from "./EditorLayout.vue";
 import Header from "./Header/Header.vue";
 import ResizablePanel from "./Layout/ResizablePanel.vue";
+import { useDiagramStore } from "../stores/diagram.ts";
 import {
   SETTINGS_STORAGE_KEY,
   useSettingsStore,
@@ -55,9 +58,13 @@ describe("EditorLayout", () => {
     localStorage.clear();
   });
 
-  function mountLayout(props: Record<string, unknown> = {}) {
+  function mountLayout(
+    props: Record<string, unknown> = {},
+    attachTo?: Element,
+  ) {
     return mount(EditorLayout, {
       props,
+      attachTo,
       global: { plugins: [pinia, naive] },
     });
   }
@@ -98,6 +105,32 @@ describe("EditorLayout", () => {
     assert.equal(useSettingsStore().settings.panelLeftCollapsed, true);
     const stored = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!);
     assert.equal(stored.panelLeftCollapsed, true);
+  });
+
+  it("shows the outline quick-view rail when collapsed and closes its flyout on a canvas press", async () => {
+    useDiagramStore().setDiagram(
+      createEmptyDiagram(),
+    );
+    useDiagramStore().diagram.tables = [
+      createTable({ id: "t1", name: "users", x: 0, y: 0 }),
+    ];
+    const wrapper = mountLayout({}, document.body);
+    const left = panel(wrapper, "left");
+    assert.ok(!left.find('[data-testid="outline-rail"]').exists());
+    await left.find('[data-testid="panel-collapse-toggle"]').trigger("click");
+    const rail = left.find('[data-testid="outline-rail"]');
+    assert.ok(rail.exists());
+    await rail.find('[data-testid="outline-rail-tables"]').trigger("click");
+    const flyout = rail.find('[data-testid="outline-rail-flyout"]');
+    assert.ok(flyout.exists());
+    assert.ok(flyout.find('[data-testid="outline-row-table:t1"]').exists());
+    wrapper
+      .find('[data-testid="canvas"]')
+      .element.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    await nextTick();
+    assert.ok(!left.find('[data-testid="outline-rail-flyout"]').exists());
+    assert.ok(left.find('[data-testid="panel-rail"]').exists());
+    wrapper.unmount();
   });
 
   it("persists the width of a panel", () => {

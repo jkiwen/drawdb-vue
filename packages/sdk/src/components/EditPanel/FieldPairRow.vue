@@ -24,6 +24,8 @@ const props = defineProps<{
   database: DatabaseType;
   logicalView: boolean;
   focused?: boolean;
+  /** R15: the whole table folded its physical columns. */
+  physicalCollapsed?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -33,9 +35,16 @@ const emit = defineEmits<{
   commitPhysicalType: [fieldId: string, spec: import("@drawdb/core").PhysicalSpec];
   commitPrimary: [fieldId: string, on: boolean];
   remove: [];
+  select: [];
 }>();
 
 const open = ref(true);
+
+/** Folds this card and asks the panel to open the field detail. */
+function onHeaderClick(): void {
+  open.value = !open.value;
+  emit("select");
+}
 
 const logicalNameDraft = ref(props.row.attribute?.name ?? "");
 watch(
@@ -142,16 +151,16 @@ function commitPrimary(event: Event): void {
     :data-row-key="props.row.key"
     :data-open="open ? 'true' : 'false'"
   >
-    <header :class="styles['field-card-head']" @click="open = !open">
+    <header :class="styles['field-card-head']" @click="onHeaderClick">
       <span :class="styles['field-card-caret']" aria-hidden="true">{{ open ? "▾" : "▸" }}</span>
       <span :class="styles['field-card-title']" data-testid="field-summary">{{ summary }}</span>
-      <span :class="styles['field-card-type']">{{ typeSummary }}</span>
+      <span v-if="!props.physicalCollapsed" :class="styles['field-card-type']">{{ typeSummary }}</span>
       <span :class="styles['status-cell']" data-testid="row-status">
         <span v-if="badge" :class="[styles.badge, badge.class]" :title="divergedTitle">
           {{ badge.text }}
         </span>
         <span
-          v-if="props.row.field"
+          v-if="props.row.field && !props.physicalCollapsed"
           :class="styles['badge-source']"
           :title="t(sourceKey(props.row.field.fieldTypeSource))"
           data-testid="source-badge"
@@ -169,7 +178,10 @@ function commitPrimary(event: Event): void {
         ✕
       </button>
     </header>
-    <div v-if="open" :class="styles['field-card-body']">
+    <div
+      v-if="open"
+      :class="[styles['field-card-body'], props.physicalCollapsed ? styles['field-card-body--logical-only'] : '']"
+    >
       <label :class="styles['field']">
         <span :class="styles.label">{{ t("edit_panel_logical_attribute") }}</span>
         <input
@@ -198,7 +210,7 @@ function commitPrimary(event: Event): void {
           </option>
         </select>
       </label>
-      <label :class="styles['field']">
+      <label v-if="!props.physicalCollapsed" :class="styles['field']">
         <span :class="styles.label">{{ t("edit_panel_physical_column") }}</span>
         <input
           v-if="!props.logicalView"
@@ -213,7 +225,7 @@ function commitPrimary(event: Event): void {
           {{ props.row.field?.name ?? "—" }}
         </span>
       </label>
-      <label :class="styles['field']">
+      <label v-if="!props.physicalCollapsed" :class="styles['field']">
         <span :class="styles.label">{{ t("edit_panel_physical_type") }}</span>
         <template v-if="!props.logicalView">
           <TypeCombobox
@@ -229,7 +241,7 @@ function commitPrimary(event: Event): void {
           {{ props.row.field?.fieldType.type ?? "—" }}
         </span>
       </label>
-      <label :class="[styles.field, styles['field-wide']]">
+      <label v-if="!props.physicalCollapsed" :class="[styles.field, styles['field-wide']]">
         <span :class="styles.label">{{ t("primary_key") }}</span>
         <input
           v-if="!props.logicalView"

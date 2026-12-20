@@ -8,8 +8,8 @@ import { useDiagramStore } from "../../stores/diagram.ts";
 import { useHistoryStore } from "../../stores/history.ts";
 import { useSelectionStore } from "../../stores/selection.ts";
 import {
+  bottomPanelMaxHeight,
   PANEL_BOTTOM_DEFAULT_HEIGHT,
-  PANEL_BOTTOM_MAX_HEIGHT,
   PANEL_BOTTOM_MIN_HEIGHT,
   SETTINGS_STORAGE_KEY,
   useSettingsStore,
@@ -240,7 +240,7 @@ describe("BottomPanel", () => {
     const settings = useSettingsStore();
     const wrapper = mountPanel();
     dragResizer(wrapper, 300, -2000);
-    assert.equal(settings.settings.panelBottomHeight, PANEL_BOTTOM_MAX_HEIGHT);
+    assert.equal(settings.settings.panelBottomHeight, bottomPanelMaxHeight());
     dragResizer(wrapper, 300, 3000);
     assert.equal(settings.settings.panelBottomHeight, PANEL_BOTTOM_MIN_HEIGHT);
   });
@@ -364,5 +364,43 @@ describe("BottomPanel", () => {
     await wrapper.find('[data-testid="log-clear"]').trigger("click");
     assert.ok(wrapper.find('[data-testid="log-empty"]').exists());
     assert.equal(history.depth, depth, "the undo stack is untouched");
+  });
+
+  it("leaves trace and hides its content when developer mode turns off, and does not restore it on re-entry", async () => {
+    useDiagramStore().setDiagram(seedValid());
+    const wrapper = mountPanel({ devMode: true });
+    await wrapper.find('[data-testid="tab-trace"]').trigger("click");
+    assert.ok(wrapper.find('[data-testid="trace-tab"]').exists());
+    assert.equal(wrapper.find('[data-testid="tab-trace"]').attributes("aria-selected"), "true");
+    await wrapper.setProps({ devMode: false });
+    assert.ok(!wrapper.find('[data-testid="tab-trace"]').exists(), "the trace tab button disappears");
+    assert.ok(!wrapper.find('[data-testid="trace-tab"]').exists(), "the trace body is gone with its tab");
+    assert.equal(wrapper.find('[data-testid="tab-issues"]').attributes("aria-selected"), "true");
+    assert.ok(wrapper.find('[data-testid="alerts-tab"]').exists());
+    await wrapper.setProps({ devMode: true });
+    assert.ok(wrapper.find('[data-testid="tab-trace"]').exists());
+    assert.equal(wrapper.find('[data-testid="tab-trace"]').attributes("aria-selected"), "false");
+    assert.ok(!wrapper.find('[data-testid="trace-tab"]').exists(), "re-entering developer mode does not reopen trace");
+    assert.ok(wrapper.find('[data-testid="alerts-tab"]').exists());
+    await wrapper.find('[data-testid="tab-trace"]').trigger("click");
+    assert.ok(wrapper.find('[data-testid="trace-tab"]').exists(), "trace can be selected again explicitly");
+  });
+
+  it("never mounts trace content when developer mode starts off and keeps another selected tab", async () => {
+    useDiagramStore().setDiagram(seedValid());
+    const wrapper = mountPanel();
+    assert.ok(!wrapper.find('[data-testid="trace-tab"]').exists());
+    assert.ok(wrapper.find('[data-testid="alerts-tab"]').exists());
+    await wrapper.setProps({ devMode: true });
+    await wrapper.find('[data-testid="tab-log"]').trigger("click");
+    assert.ok(wrapper.find('[data-testid="log-tab"]').exists());
+    await wrapper.setProps({ devMode: false });
+    assert.ok(!wrapper.find('[data-testid="tab-trace"]').exists());
+    assert.ok(!wrapper.find('[data-testid="trace-tab"]').exists());
+    assert.equal(wrapper.find('[data-testid="tab-log"]').attributes("aria-selected"), "true");
+    assert.ok(wrapper.find('[data-testid="log-tab"]').exists(), "leaving developer mode keeps a regular tab");
+    await wrapper.setProps({ devMode: true });
+    assert.ok(wrapper.find('[data-testid="log-tab"]').exists());
+    assert.equal(wrapper.find('[data-testid="tab-log"]').attributes("aria-selected"), "true");
   });
 });

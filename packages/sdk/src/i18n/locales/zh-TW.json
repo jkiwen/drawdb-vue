@@ -646,5 +646,22 @@
   "zoom_out_title": "縮小 (Ctrl+-)",
   "zoom_percent": "縮放百分比",
   "zoom_reset": "實際大小",
-  "zoom_selection": "縮放至選取範圍"
+  "zoom_selection": "縮放至選取範圍",
+  "bottom_log_failed": "失敗",
+  "bottom_trace_canvas_render": "畫布渲染",
+  "bottom_trace_command_execute": "命令執行",
+  "bottom_trace_col_metric": "指標",
+  "bottom_trace_col_count": "次數",
+  "bottom_trace_col_last": "最近",
+  "bottom_trace_col_avg": "平均",
+  "bottom_trace_col_max": "最大",
+  "edit_panel_show_physical_columns": "顯示物理欄位",
+  "edit_panel_hide_physical_columns": "隱藏物理欄位",
+  "edit_panel_key_role": "鍵角色",
+  "edit_panel_key_none": "無",
+  "edit_panel_key_alternate": "備用鍵",
+  "edit_panel_required": "必填",
+  "edit_panel_values_hint": "以逗號分隔的值",
+  "edit_panel_source": "來源",
+  "edit_panel_param_invalid": "請輸入允許範圍內的非負整數。"
 }

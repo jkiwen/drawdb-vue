@@ -1,0 +1,89 @@
+/**
+ * The styles of the trace tab of the bottom panel (design section 8).
+ *
+ * The counter table is plain read-only numbers; the toolbar above it holds
+ * the clear action. Wide content scrolls inside the tab body.
+ */
+
+.tabBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: var(--ddb-space-2, 8px);
+}
+
+.empty {
+  margin: 0;
+  color: var(--ddb-text-muted, #57606a);
+  font-size: var(--ddb-text-meta, 12px);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ddb-space-1, 4px);
+  margin-bottom: var(--ddb-space-2, 8px);
+}
+
+.action {
+  padding: 2px var(--ddb-space-2, 8px);
+  border: 1px solid var(--ddb-border, #d0d7de);
+  border-radius: var(--ddb-radius-md, 6px);
+  background: transparent;
+  color: var(--ddb-text, #1f2328);
+  font: inherit;
+  font-size: var(--ddb-text-meta, 12px);
+  cursor: pointer;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--ddb-surface-hover, #f3f4f6);
+}
+
+.action:disabled {
+  color: var(--ddb-text-muted, #57606a);
+  cursor: not-allowed;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: var(--ddb-text-meta, 12px);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 3px var(--ddb-space-2, 8px);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--ddb-text-muted, #57606a);
+  font-weight: var(--ddb-weight-medium, 500);
+  border-bottom: 1px solid var(--ddb-border, #d0d7de);
+}
+
+.table tbody tr:hover {
+  background: var(--ddb-surface-hover, #f3f4f6);
+}
+
+.table tbody th {
+  font-weight: var(--ddb-weight-medium, 500);
+  color: var(--ddb-text, #1f2328);
+}
+
+.metricCell {
+  text-align: left;
+}
+
+.numberCell {
+  text-align: right;
+}
+
+.numberCell:first-child {
+  text-align: left;
+}

@@ -646,5 +646,22 @@
   "zoom_out_title": "জুম আউট (Ctrl+-)",
   "zoom_percent": "জুমৰ শতাংশ",
   "zoom_reset": "প্ৰকৃত আকাৰ",
-  "zoom_selection": "বাছনিলৈ জুম কৰক"
+  "zoom_selection": "বাছনিলৈ জুম কৰক",
+  "bottom_log_failed": "ব্যৰ্থ",
+  "bottom_trace_canvas_render": "কেনভাছ ৰেণ্ডাৰ",
+  "bottom_trace_command_execute": "কমাণ্ড সম্পাদন",
+  "bottom_trace_col_metric": "মেট্ৰিক",
+  "bottom_trace_col_count": "সংখ্যা",
+  "bottom_trace_col_last": "শেষ",
+  "bottom_trace_col_avg": "গড়",
+  "bottom_trace_col_max": "সৰ্বাধিক",
+  "edit_panel_show_physical_columns": "ফিজিকেল কলাম দেখুৱাওক",
+  "edit_panel_hide_physical_columns": "ফিজিকেল কলাম লুকুৱাওক",
+  "edit_panel_key_role": "কীৰ ভূমিকা",
+  "edit_panel_key_none": "এটাও নহয়",
+  "edit_panel_key_alternate": "বিকল্প কী",
+  "edit_panel_required": "প্ৰয়োজনীয়",
+  "edit_panel_values_hint": "কমা-বিভাজিত মানসমূহ",
+  "edit_panel_source": "উৎস",
+  "edit_panel_param_invalid": "অনুমোদিত সীমাৰ ভিতৰত এটা অ-ঋণাত্মক পূৰ্ণ সংখ্যা দিয়ক।"
 }

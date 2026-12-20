@@ -646,5 +646,22 @@
   "zoom_out_title": "Уменьшить (Ctrl+-)",
   "zoom_percent": "Процент масштаба",
   "zoom_reset": "Фактический размер",
-  "zoom_selection": "Приблизить к выделению"
+  "zoom_selection": "Приблизить к выделению",
+  "bottom_log_failed": "Ошибка",
+  "bottom_trace_canvas_render": "Отрисовка холста",
+  "bottom_trace_command_execute": "Выполнение команды",
+  "bottom_trace_col_metric": "Метрика",
+  "bottom_trace_col_count": "Количество",
+  "bottom_trace_col_last": "Последнее",
+  "bottom_trace_col_avg": "Среднее",
+  "bottom_trace_col_max": "Максимум",
+  "edit_panel_show_physical_columns": "Показать физические столбцы",
+  "edit_panel_hide_physical_columns": "Скрыть физические столбцы",
+  "edit_panel_key_role": "Роль ключа",
+  "edit_panel_key_none": "Нет",
+  "edit_panel_key_alternate": "Альтернативный ключ",
+  "edit_panel_required": "Обязательно",
+  "edit_panel_values_hint": "Значения через запятую",
+  "edit_panel_source": "Источник",
+  "edit_panel_param_invalid": "Введите неотрицательное целое число в допустимых пределах."
 }

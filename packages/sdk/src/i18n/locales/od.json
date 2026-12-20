@@ -646,5 +646,22 @@
   "zoom_out_title": "ଜୁମ୍ ଆଉଟ୍ (Ctrl+-)",
   "zoom_percent": "ଜୁମ୍ ପ୍ରତିଶତ",
   "zoom_reset": "ପ୍ରକୃତ ଆକାର",
-  "zoom_selection": "ଚୟନ ଉପରେ ଜୁମ୍ କରନ୍ତୁ"
+  "zoom_selection": "ଚୟନ ଉପରେ ଜୁମ୍ କରନ୍ତୁ",
+  "bottom_log_failed": "ବିଫଳ",
+  "bottom_trace_canvas_render": "କ୍ୟାନଭାସ୍ ରେଣ୍ଡର",
+  "bottom_trace_command_execute": "କମାଣ୍ଡ ନିଷ୍ପାଦନ",
+  "bottom_trace_col_metric": "ମେଟ୍ରିକ୍",
+  "bottom_trace_col_count": "ଗଣନା",
+  "bottom_trace_col_last": "ଶେଷଟି",
+  "bottom_trace_col_avg": "ହାରାହାରି",
+  "bottom_trace_col_max": "ସର୍ବାଧିକ",
+  "edit_panel_show_physical_columns": "ଫିଜିକାଲ୍ କଲମ୍ ଦେଖାନ୍ତୁ",
+  "edit_panel_hide_physical_columns": "ଫିଜିକାଲ୍ କଲମ୍ ଲୁଚାନ୍ତୁ",
+  "edit_panel_key_role": "କିର ଭୂମିକା",
+  "edit_panel_key_none": "କିଛି ନାହିଁ",
+  "edit_panel_key_alternate": "ବିକଳ୍ପ କି",
+  "edit_panel_required": "ଆବଶ୍ୟକ",
+  "edit_panel_values_hint": "କମା ଦ୍ୱାରା ପୃଥକ ମୂଲ୍ୟ",
+  "edit_panel_source": "ଉତ୍ସ",
+  "edit_panel_param_invalid": "ଅନୁମତିପ୍ରାପ୍ତ ସୀମା ମଧ୍ୟରେ ଏକ ଅଣ-ଋଣାତ୍ମକ ପୂର୍ଣ୍ଣ ସଂଖ୍ୟା ପ୍ରବେଶ କରନ୍ତୁ।"
 }

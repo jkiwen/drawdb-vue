@@ -646,5 +646,22 @@
   "zoom_out_title": "Oddálit (Ctrl+-)",
   "zoom_percent": "Procento přiblížení",
   "zoom_reset": "Skutečná velikost",
-  "zoom_selection": "Přiblížit na výběr"
+  "zoom_selection": "Přiblížit na výběr",
+  "bottom_log_failed": "Selhalo",
+  "bottom_trace_canvas_render": "Vykreslení plátna",
+  "bottom_trace_command_execute": "Spuštění příkazu",
+  "bottom_trace_col_metric": "Metrika",
+  "bottom_trace_col_count": "Počet",
+  "bottom_trace_col_last": "Poslední",
+  "bottom_trace_col_avg": "Průměr",
+  "bottom_trace_col_max": "Maximum",
+  "edit_panel_show_physical_columns": "Zobrazit fyzické sloupce",
+  "edit_panel_hide_physical_columns": "Skrýt fyzické sloupce",
+  "edit_panel_key_role": "Role klíče",
+  "edit_panel_key_none": "Žádný",
+  "edit_panel_key_alternate": "Alternativní klíč",
+  "edit_panel_required": "Povinné",
+  "edit_panel_values_hint": "Hodnoty oddělené čárkami",
+  "edit_panel_source": "Zdroj",
+  "edit_panel_param_invalid": "Zadejte nezáporné celé číslo v povoleném rozsahu."
 }

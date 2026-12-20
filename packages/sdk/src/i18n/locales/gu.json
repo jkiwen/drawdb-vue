@@ -646,5 +646,22 @@
   "zoom_out_title": "ઝૂમ આઉટ કરો (Ctrl+-)",
   "zoom_percent": "ઝૂમ ટકાવારી",
   "zoom_reset": "વાસ્તવિક માપ",
-  "zoom_selection": "પસંદગી પર ઝૂમ કરો"
+  "zoom_selection": "પસંદગી પર ઝૂમ કરો",
+  "bottom_log_failed": "નિષ્ફળ",
+  "bottom_trace_canvas_render": "કેનવાસ રેન્ડર",
+  "bottom_trace_command_execute": "કમાન્ડ ચલાવણી",
+  "bottom_trace_col_metric": "માપદંડ",
+  "bottom_trace_col_count": "ગણતરી",
+  "bottom_trace_col_last": "છેલ્લું",
+  "bottom_trace_col_avg": "સરેરાશ",
+  "bottom_trace_col_max": "મહત્તમ",
+  "edit_panel_show_physical_columns": "ફિઝિકલ કૉલમ બતાવો",
+  "edit_panel_hide_physical_columns": "ફિઝિકલ કૉલમ છુપાવો",
+  "edit_panel_key_role": "કીની ભૂમિકા",
+  "edit_panel_key_none": "કોઈ નહીં",
+  "edit_panel_key_alternate": "વૈકલ્પિક કી",
+  "edit_panel_required": "જરૂરી",
+  "edit_panel_values_hint": "અલ્પવિરામથી અલગ કરેલા મૂલ્યો",
+  "edit_panel_source": "સ્રોત",
+  "edit_panel_param_invalid": "માન્ય મર્યાદામાં બિન-ઋણ પૂર્ણાંક દાખલ કરો."
 }

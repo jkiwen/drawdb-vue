@@ -1,11 +1,4 @@
-import {
-  exportDBML,
-  exportSQL,
-  exportDiagramJson,
-  importSQL,
-  deepClone,
-  validateDiagram,
-} from "@drawdb/core";
+import { exportDBML, exportSQL, exportDiagramJson, importSQL, deepClone, validateDiagram } from "@drawdb/core";
 import type { DatabaseType, Diagram } from "@drawdb/core";
 import type { DiagramStore } from "../stores/diagram.ts";
 import type { SaveStore } from "../stores/save.ts";
@@ -14,12 +7,10 @@ import type { EditorDialogName, ImportFormat } from "../stores/dialogs.ts";
 import { runEditorMenu } from "./editor-menu.ts";
 import { useImportWizardStore } from "../stores/import-wizard.ts";
 import { useHistoryStore } from "../stores/history.ts";
-import {
-  createArea,
-  createNote,
-  createTable,
-  uniqueTableName,
-} from "../utils/elements.ts";
+import { useLogStore } from "../stores/log.ts";
+import { useTraceStore } from "../stores/trace.ts";
+import { createEditorOperationRecorder } from "./editor-operation-log.ts";
+import { createArea, createNote, createTable, uniqueTableName } from "../utils/elements.ts";
 
 export interface EditorCommandsOptions {
   diagramStore: DiagramStore;
@@ -115,35 +106,40 @@ export function useEditorCommands(
   const { diagramStore, uiStore, saveStore } = options;
   const importWizard = useImportWizardStore();
   const history = useHistoryStore();
+  const ops = createEditorOperationRecorder(useLogStore(), useTraceStore());
 
   let autoSaveTimer: ReturnType<typeof setInterval> | undefined;
 
   async function runSave(): Promise<void> {
     try {
-      await saveStore.save();
-      options.onSave(deepClone(diagramStore.diagram));
+      await ops.runAsync("save", "save", "save", async () => {
+        await saveStore.save();
+        options.onSave(deepClone(diagramStore.diagram));
+      });
     } catch (cause) {
       options.onError(toError(cause));
     }
   }
 
   function exportSql(): string {
-    return exportSQL(diagramStore.diagram);
+    return ops.run("export", "sql", "export.sql", () => exportSQL(diagramStore.diagram));
   }
 
   function exportDbml(): string {
-    return exportDBML(diagramStore.diagram);
+    return ops.run("export", "dbml", "export.dbml", () => exportDBML(diagramStore.diagram));
   }
 
   function importSql(
     sql: string,
     database: DatabaseType = diagramStore.diagram.database,
   ): Diagram {
-    const imported = importSQL(sql, database);
-    diagramStore.setDiagram(imported);
-    options.onImported?.();
-    options.onImportSql(imported);
-    return imported;
+    return ops.run("import", "sql", "import.sql", () => {
+      const imported = importSQL(sql, database);
+      diagramStore.setDiagram(imported);
+      options.onImported?.();
+      options.onImportSql(imported);
+      return imported;
+    });
   }
 
   function addTable(): void {
@@ -178,7 +174,8 @@ export function useEditorCommands(
   }
 
   function exportJson(): string {
-    return exportDiagramJson(diagramStore.diagram, { pretty: true });
+    return ops.run("export", "json", "export.json", () =>
+      exportDiagramJson(diagramStore.diagram, { pretty: true }));
   }
 
   /**

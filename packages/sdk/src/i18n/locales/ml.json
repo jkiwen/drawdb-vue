@@ -646,5 +646,22 @@
   "zoom_out_title": "സൂം ഔട്ട് (Ctrl+-)",
   "zoom_percent": "സൂം ശതമാനം",
   "zoom_reset": "യഥാർത്ഥ വലിപ്പം",
-  "zoom_selection": "തിരഞ്ഞെടുത്ത ഭാഗത്തേക്ക് സൂം ചെയ്യുക"
+  "zoom_selection": "തിരഞ്ഞെടുത്ത ഭാഗത്തേക്ക് സൂം ചെയ്യുക",
+  "bottom_log_failed": "പരാജയപ്പെട്ടു",
+  "bottom_trace_canvas_render": "കാൻവാസ് റെൻഡറിംഗ്",
+  "bottom_trace_command_execute": "കമാൻഡ് നിർവഹണം",
+  "bottom_trace_col_metric": "മെട്രിക്",
+  "bottom_trace_col_count": "എണ്ണം",
+  "bottom_trace_col_last": "അവസാനത്തേത്",
+  "bottom_trace_col_avg": "ശരാശരി",
+  "bottom_trace_col_max": "പരമാവധി",
+  "edit_panel_show_physical_columns": "ഫിസിക്കൽ കോളങ്ങൾ കാണിക്കുക",
+  "edit_panel_hide_physical_columns": "ഫിസിക്കൽ കോളങ്ങൾ മറയ്ക്കുക",
+  "edit_panel_key_role": "കീയുടെ പങ്ക്",
+  "edit_panel_key_none": "ഒന്നുമില്ല",
+  "edit_panel_key_alternate": "ബദൽ കീ",
+  "edit_panel_required": "നിർബന്ധമാണ്",
+  "edit_panel_values_hint": "കോമയാൽ വേർതിരിച്ച മൂല്യങ്ങൾ",
+  "edit_panel_source": "ഉറവിടം",
+  "edit_panel_param_invalid": "അനുവദനീയമായ പരിധിക്കുള്ളിൽ നെഗറ്റീവ് അല്ലാത്ത ഒരു പൂർണ്ണസംഖ്യ നൽകുക."
 }

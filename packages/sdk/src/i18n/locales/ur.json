@@ -646,5 +646,22 @@
   "zoom_out_title": "زوم آؤٹ (Ctrl+-)",
   "zoom_percent": "زوم کی فیصد",
   "zoom_reset": "اصل سائز",
-  "zoom_selection": "انتخاب پر زوم کریں"
+  "zoom_selection": "انتخاب پر زوم کریں",
+  "bottom_log_failed": "ناکام",
+  "bottom_trace_canvas_render": "کینوس کی رینڈرنگ",
+  "bottom_trace_command_execute": "کمانڈ کا نفاذ",
+  "bottom_trace_col_metric": "اشاریہ",
+  "bottom_trace_col_count": "تعداد",
+  "bottom_trace_col_last": "آخری",
+  "bottom_trace_col_avg": "اوسط",
+  "bottom_trace_col_max": "زیادہ سے زیادہ",
+  "edit_panel_show_physical_columns": "طبعی کالم دکھائیں",
+  "edit_panel_hide_physical_columns": "طبعی کالم چھپائیں",
+  "edit_panel_key_role": "کلید کا کردار",
+  "edit_panel_key_none": "کوئی نہیں",
+  "edit_panel_key_alternate": "متبادل کلید",
+  "edit_panel_required": "لازمی",
+  "edit_panel_values_hint": "کوما سے الگ کردہ اقدار",
+  "edit_panel_source": "ماخذ",
+  "edit_panel_param_invalid": "قابل اجازت حدود میں ایک غیر منفی صحیح عدد درج کریں۔"
 }

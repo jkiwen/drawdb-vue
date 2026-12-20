@@ -646,5 +646,22 @@
   "zoom_out_title": "Uitzoomen (Ctrl+-)",
   "zoom_percent": "Zoompercentage",
   "zoom_reset": "Werkelijke grootte",
-  "zoom_selection": "Inzoomen op de selectie"
+  "zoom_selection": "Inzoomen op de selectie",
+  "bottom_log_failed": "Mislukt",
+  "bottom_trace_canvas_render": "Canvas renderen",
+  "bottom_trace_command_execute": "Opdrachtuitvoering",
+  "bottom_trace_col_metric": "Metriek",
+  "bottom_trace_col_count": "Aantal",
+  "bottom_trace_col_last": "Laatste",
+  "bottom_trace_col_avg": "Gemiddelde",
+  "bottom_trace_col_max": "Maximaal",
+  "edit_panel_show_physical_columns": "Fysieke kolommen tonen",
+  "edit_panel_hide_physical_columns": "Fysieke kolommen verbergen",
+  "edit_panel_key_role": "Sleutelrol",
+  "edit_panel_key_none": "Geen",
+  "edit_panel_key_alternate": "Alternatieve sleutel",
+  "edit_panel_required": "Vereist",
+  "edit_panel_values_hint": "Kommagescheiden waarden",
+  "edit_panel_source": "Bron",
+  "edit_panel_param_invalid": "Voer een niet-negatief geheel getal binnen de toegestane grenzen in."
 }
