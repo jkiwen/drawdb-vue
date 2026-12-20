@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-authored domains scene: a parent domain, its child, and a shared domain referenced by two entities. -->
+<ERwin FileVersion="7.3.1822" Format="ERwin" xmlns="http://www.ca.com/erwin">
+  <EMX:Model>
+    <Domain id="{D-ID}" name="Identifier">
+      <DomainProps>
+        <Name>Identifier</Name>
+        <Physical_Name>Identifier</Physical_Name>
+        <Logical_Data_Type>INTEGER</Logical_Data_Type>
+        <Physical_Data_Type>INT</Physical_Data_Type>
+      </DomainProps>
+    </Domain>
+    <Domain id="{D-CODE}" name="Short code">
+      <DomainProps>
+        <Name>Short code</Name>
+        <Physical_Name>Short code</Physical_Name>
+        <Logical_Data_Type>VARCHAR(20)</Logical_Data_Type>
+        <Physical_Data_Type>VARCHAR(32)</Physical_Data_Type>
+      </DomainProps>
+    </Domain>
+    <Domain id="{D-CODE-EXT}" name="Extended code">
+      <DomainProps>
+        <Name>Extended code</Name>
+        <Physical_Name>Extended code</Physical_Name>
+        <Logical_Data_Type>VARCHAR(40)</Logical_Data_Type>
+        <Physical_Data_Type>VARCHAR(64)</Physical_Data_Type>
+        <Parent_Domain_Ref>{D-CODE}</Parent_Domain_Ref>
+      </DomainProps>
+    </Domain>
+    <Entity id="{E-ACCOUNT}" name="Account">
+      <EntityProps>
+        <Name>Account</Name>
+        <Physical_Name>accounts</Physical_Name>
+      </EntityProps>
+      <Attribute id="{A-ACCOUNT-ID}" name="Account ID">
+        <AttributeProps>
+          <Name>Account ID</Name>
+          <Physical_Name>account_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Parent_Domain_Ref>{D-ID}</Parent_Domain_Ref>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-ACCOUNT-CODE}" name="Account code">
+        <AttributeProps>
+          <Name>Account code</Name>
+          <Physical_Name>account_code</Physical_Name>
+          <Logical_Data_Type>VARCHAR(20)</Logical_Data_Type>
+          <Physical_Data_Type>VARCHAR(32)</Physical_Data_Type>
+          <Parent_Domain_Ref>{D-CODE}</Parent_Domain_Ref>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-ACCOUNT-EXT}" name="Extended account code">
+        <AttributeProps>
+          <Name>Extended account code</Name>
+          <Physical_Name>extended_code</Physical_Name>
+          <Logical_Data_Type>VARCHAR(40)</Logical_Data_Type>
+          <Physical_Data_Type>VARCHAR(64)</Physical_Data_Type>
+          <Parent_Domain_Ref>{D-CODE-EXT}</Parent_Domain_Ref>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Entity id="{E-LEDGER}" name="Ledger Entry">
+      <EntityProps>
+        <Name>Ledger Entry</Name>
+        <Physical_Name>ledger_entries</Physical_Name>
+      </EntityProps>
+      <Attribute id="{A-ENTRY-ID}" name="Entry ID">
+        <AttributeProps>
+          <Name>Entry ID</Name>
+          <Physical_Name>entry_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-ENTRY-CODE}" name="Ledger code">
+        <AttributeProps>
+          <Name>Ledger code</Name>
+          <Physical_Name>ledger_code</Physical_Name>
+          <Logical_Data_Type>VARCHAR(20)</Logical_Data_Type>
+          <Physical_Data_Type>VARCHAR(32)</Physical_Data_Type>
+          <Parent_Domain_Ref>{D-CODE}</Parent_Domain_Ref>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+  </EMX:Model>
+</ERwin>

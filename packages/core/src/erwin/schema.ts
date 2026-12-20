@@ -126,6 +126,20 @@ function firstText(...values: readonly (string | undefined)[]): string | undefin
   return undefined;
 }
 
+/**
+ * SQLite's SQL projection preserves non-blank comment whitespace verbatim, so
+ * its diagram snapshot must keep the same bytes. Other diagram dialects, the
+ * ERwin document projection and database rows keep the normalized text policy.
+ * A blank-only value is still absence, never a meaningful comment.
+ */
+function projectedComment(preserveWhitespace: boolean, ...values: readonly (string | undefined)[]): string | undefined {
+  if (preserveWhitespace) {
+    const [comment] = values;
+    if (comment !== undefined && comment.trim().length > 0) return comment;
+  }
+  return firstText(...values);
+}
+
 /** A snapshot of the structure an erwin document declares. */
 export function snapshotOfErwinDocument(
   document: ErwinDocument,
@@ -252,17 +266,32 @@ export function snapshotOfDiagram(
   options: { source?: string } = {},
 ): SchemaSnapshot {
   const byId = new Map<TableId, Table>(diagram.tables.map((table) => [table.id, table]));
+  const preserveCommentWhitespace = diagram.database === "sqlite";
+  // Oracle's importer resolves these documented type aliases to their native
+  // spelling. A diagram snapshot must use the same vocabulary on both sides of
+  // a round trip, otherwise a NUMERIC column looks changed to NUMBER.
+  const oracleAliases: Record<string, string> = {
+    INT: "INTEGER",
+    NUMERIC: "NUMBER",
+    DECIMAL: "NUMBER",
+    CHARACTER: "CHAR",
+  };
   const tables = diagram.tables.map((table): SchemaTable => {
     const snapshot: SchemaTable = {
       name: table.name,
       logicalName: firstText(table.logical?.name),
-      comment: firstText(table.comment),
+      // Imports without an explicit physical comment carry the entity definition
+      // on the logical layer only; the file projection uses that same fallback.
+      comment: projectedComment(preserveCommentWhitespace, table.comment, table.logical?.description),
       columns: table.fields.map((field, index) => {
         const spec = parseTypeSpec(field.fieldType?.type ?? "");
+        if (diagram.database === "oraclesql" && oracleAliases[spec.type]) {
+          spec.type = oracleAliases[spec.type];
+        }
         const length = field.fieldType?.length ?? spec.length;
         const precision = field.fieldType?.precision ?? spec.precision;
         const scale = field.fieldType?.scale ?? spec.scale;
-        const comment = firstText(field.comment);
+        const comment = projectedComment(preserveCommentWhitespace, field.comment);
         const nullable = field.notNull === true ? false : field.nullable;
         return {
           name: field.name,
@@ -289,19 +318,47 @@ export function snapshotOfDiagram(
     if (uniqueKeys.length > 0) snapshot.uniqueKeys = uniqueKeys;
 
     const foreignKeys: SchemaKey[] = [];
+    const relationshipIds = new Set<string>();
+    const declaredForeignKeys = new Map(
+      (table.foreignKeys ?? []).map((key) => [key.relationshipId, key]),
+    );
+    // SQL importers record foreign keys as relationships rather than duplicating
+    // them in `table.foreignKeys`. Read the canonical relationship list so an
+    // exported diagram does not look as if all of its foreign keys disappeared.
+    for (const relationship of diagram.relationships ?? []) {
+      if (relationship.startTableId !== table.id) continue;
+      const pairs = relationship.fields && relationship.fields.length > 0
+        ? relationship.fields
+        : [{ startFieldId: relationship.startFieldId, endFieldId: relationship.endFieldId }];
+      const parent = byId.get(relationship.endTableId);
+      relationshipIds.add(String(relationship.id));
+      const declared = declaredForeignKeys.get(String(relationship.id));
+      foreignKeys.push({
+        name: firstText(declared?.name, relationship.name),
+        columns: pairs.map((pair) => fieldName(table, pair.startFieldId)).filter((name): name is string => name !== undefined),
+        referencedTable: parent?.name,
+        referencedColumns: parent
+          ? pairs.map((pair) => fieldName(parent, pair.endFieldId)).filter((name): name is string => name !== undefined)
+          : [],
+      });
+    }
     for (const key of table.foreignKeys ?? []) {
+      if (relationshipIds.has(key.relationshipId)) continue;
       const relationship = diagram.relationships.find((entry) => entry.id === key.relationshipId);
       if (!relationship) continue;
       const pairs = relationship.fields && relationship.fields.length > 0
         ? relationship.fields
         : [{ startFieldId: relationship.startFieldId, endFieldId: relationship.endFieldId }];
-      const parent = byId.get(relationship.startTableId);
+      // A relationship starts at the child (the table that carries the key)
+      // and ends at the parent it references. The diagram importer and the
+      // SQL/DBML exporters all use that orientation.
+      const parent = byId.get(relationship.endTableId);
       foreignKeys.push({
         name: firstText(key.name),
-        columns: pairs.map((pair) => fieldName(table, pair.endFieldId)).filter((name): name is string => name !== undefined),
+        columns: pairs.map((pair) => fieldName(table, pair.startFieldId)).filter((name): name is string => name !== undefined),
         referencedTable: parent?.name,
         referencedColumns: parent
-          ? pairs.map((pair) => fieldName(parent, pair.startFieldId)).filter((name): name is string => name !== undefined)
+          ? pairs.map((pair) => fieldName(parent, pair.endFieldId)).filter((name): name is string => name !== undefined)
           : [],
       });
     }

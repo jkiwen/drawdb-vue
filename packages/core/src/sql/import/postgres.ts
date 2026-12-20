@@ -8,7 +8,7 @@ import type {
 } from "../../models/relationship.ts";
 import type { Table } from "../../models/table.ts";
 import type { CustomType, TypeField } from "../../models/type.ts";
-import { canonicalTypeName } from "../../types/registry.ts";
+import { canonicalDeclaredTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
 import {
   readImportedIndexColumn,
@@ -21,6 +21,8 @@ import {
   addPrimaryKeyColumns,
   addUniqueKey,
   capitalize,
+  constraintNameOf,
+  decodeSqlComment,
   fieldIdsOf,
   findFieldByName,
   findReferencedTable,
@@ -57,6 +59,7 @@ const POSTGRES_TABLE_COLOR = "#175e7a";
 
 /** A foreign key that still has to be linked to its tables and fields. */
 interface PendingForeignKey {
+  name?: string;
   startTableName: string;
   startFieldNames: string[];
   endTableName: string;
@@ -123,10 +126,13 @@ export function fromPostgres(
             if (definition.primary_key) addPrimaryKeyColumns(table, [field.id]);
 
             if (definition.reference_definition) {
-              pendingForeignKeys.push(
-                readForeignKey(table.name, definition.reference_definition, [
-                  field.name,
-                ]),
+          pendingForeignKeys.push(
+            readForeignKey(
+              table.name,
+              definition.reference_definition,
+              [field.name],
+              constraintNameOf(definition.constraint),
+            ),
               );
             }
           } else if (definition.resource === "constraint") {
@@ -177,7 +183,7 @@ export function fromPostgres(
             const dataType = String(definition.definition?.dataType ?? "");
             const field: PostgresTypeField = {
               name: readColumnRefName(definition.column),
-              type: canonicalTypeName(diagramDb, dataType),
+              type: canonicalDeclaredTypeName(diagramDb, dataType),
             };
             pendingTypeFieldTypes.push({ field, dataType });
 
@@ -224,6 +230,7 @@ export function fromPostgres(
               (definition.definition ?? []).map((column: ASTNode) =>
                 readColumnRefName(column),
               ),
+              constraintNameOf(definition.constraint),
             ),
           );
         }
@@ -232,7 +239,7 @@ export function fromPostgres(
       if (statement.target?.type === "table") {
         const table = tables.find((t) => t.name === statement.target?.name?.table);
         if (table) {
-          table.comment = String(statement.expr?.expr?.value ?? "");
+          table.comment = decodeSqlComment(statement.expr?.expr?.value);
         }
       } else if (statement.target?.type === "column") {
         const table = tables.find((t) => t.name === statement.target?.name?.table);
@@ -240,7 +247,7 @@ export function fromPostgres(
           const fieldName = statement.target?.name?.column?.expr?.value;
           const field = table.fields.find((f) => f.name === fieldName);
           if (field) {
-            field.comment = String(statement.expr?.expr?.value ?? "");
+            field.comment = decodeSqlComment(statement.expr?.expr?.value);
           }
         }
       }
@@ -377,10 +384,10 @@ function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
     id: createId(),
     name: readColumnRefName(definition.column),
     fieldType: {
-      type: canonicalTypeName(diagramDb, String(definition.definition?.dataType ?? "")),
+      type: canonicalDeclaredTypeName(diagramDb, String(definition.definition?.dataType ?? "")),
     },
     fieldTypeSource: "imported",
-    comment: definition.comment ? definition.comment.value.value : "",
+    comment: decodeSqlComment(definition.comment?.value?.value),
     unique: Boolean(definition.unique),
     increment: Boolean(definition.auto_increment),
     notNull: Boolean(definition.nullable),
@@ -431,7 +438,7 @@ function resolveColumnType(
   const enumType = enums.find((value) => matchesTypeName(dataType, value.name));
   if (enumType) return enumType.name;
 
-  return canonicalTypeName(diagramDb, dataType);
+  return canonicalDeclaredTypeName(diagramDb, dataType);
 }
 
 function matchesTypeName(dataType: string, name: string | undefined): boolean {
@@ -451,7 +458,11 @@ function applyConstraint(
     const names = (definition.definition ?? []).map((column: ASTNode) =>
       readColumnRefName(column),
     );
-    addPrimaryKeyColumns(table, fieldIdsOf(table, names));
+    addPrimaryKeyColumns(
+      table,
+      fieldIdsOf(table, names),
+      constraintNameOf(definition.constraint),
+    );
     return;
   }
 
@@ -464,6 +475,7 @@ function applyConstraint(
         (definition.definition ?? []).map((column: ASTNode) =>
           readColumnRefName(column),
         ),
+        constraintNameOf(definition.constraint),
       ),
     );
     return;
@@ -475,7 +487,7 @@ function applyConstraint(
     );
     const fieldIds = fieldIdsOf(table, names);
     const name =
-      definition.constraint ||
+      constraintNameOf(definition.constraint) ||
       definition.index ||
       `${table.name}_unique_${(table.uniqueKeys ?? []).length}`;
     addUniqueKey(table, name, fieldIds);
@@ -487,8 +499,10 @@ function readForeignKey(
   startTableName: string,
   referenceDefinition: ASTNode,
   startFieldNames: string[],
+  name?: string,
 ): PendingForeignKey {
   return {
+    name,
     startTableName,
     startFieldNames,
     endTableName: referenceDefinition?.table?.[0]?.table ?? "",
@@ -549,7 +563,9 @@ function buildRelationship(
 
   return {
     id: createId(),
-    name: `fk_${startTable.name}_${startFieldName}_${endTable.name}`,
+    name:
+      pending.name ??
+      `fk_${startTable.name}_${startFieldName}_${endTable.name}`,
     startTableId: startTable.id,
     endTableId: endTable.id,
     startFieldId: fieldPairs[0].startFieldId,

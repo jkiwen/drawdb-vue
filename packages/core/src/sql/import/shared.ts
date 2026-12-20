@@ -101,6 +101,14 @@ export function buildSQLFromAST(ast: ASTNode, database: DatabaseType): string {
  * Read the literal default value of a column definition.
  * Functions are rendered as `NAME(args)`, `NULL` is kept as text.
  */
+/** Decode the doubled apostrophes used by SQL string literals. */
+export function decodeSqlComment(value: unknown, escapeBackslash = false): string {
+  const text = escapeBackslash
+    ? String(value ?? "").replace(/\\\\/g, "\\")
+    : String(value ?? "");
+  return text.replace(/''/g, "'");
+}
+
 export function readDefaultValue(node: ASTNode | undefined): string {
   if (!node) return "";
 
@@ -155,21 +163,42 @@ export function fieldIdsOf(table: Table, names: string[]): FieldId[] {
   return ids;
 }
 
-/** The primary key of an imported table, named after the table. */
-export function primaryKeyOf(table: Table, fieldIds: FieldId[]): PrimaryKey {
+/** Read the name of a parsed SQL constraint (third-party ASTs differ by dialect). */
+export function constraintNameOf(value: unknown): string | undefined {
+  const raw =
+    typeof value === "string"
+      ? value
+      : value && typeof value === "object"
+        ? ((value as ASTNode).value ?? (value as ASTNode).name ?? "")
+        : "";
+  const name = String(raw).trim().replace(/^([`"\[\]])(.*)\1$/, "$2");
+  return name || undefined;
+}
+
+/** The primary key of an imported table, named after the table unless a constraint names it. */
+export function primaryKeyOf(
+  table: Table,
+  fieldIds: FieldId[],
+  name?: string,
+): PrimaryKey {
+  const declared = name?.trim() || `PK_${table.name}`;
   return {
     id: `pk_${table.name}`,
-    logicalName: `PK_${table.name}`,
-    name: `PK_${table.name}`,
+    logicalName: declared,
+    name: declared,
     columns: fieldIds.map((fieldId) => ({ fieldId })),
   };
 }
 
 /** Add columns to the primary key of a table while it is being imported. */
-export function addPrimaryKeyColumns(table: Table, fieldIds: FieldId[]): void {
+export function addPrimaryKeyColumns(
+  table: Table,
+  fieldIds: FieldId[],
+  name?: string,
+): void {
   if (fieldIds.length === 0) return;
   if (!table.primaryKey) {
-    table.primaryKey = primaryKeyOf(table, fieldIds);
+    table.primaryKey = primaryKeyOf(table, fieldIds, name);
     return;
   }
   const present = new Set(

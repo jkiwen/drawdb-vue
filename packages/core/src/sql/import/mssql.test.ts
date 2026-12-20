@@ -79,7 +79,7 @@ describe("fromMSSQL", () => {
 
     assert.equal(relationship.startTableId, orders.id);
     assert.equal(relationship.endTableId, users.id);
-    assert.equal(relationship.name, "fk_orders_user_id_users");
+    assert.equal(relationship.name, "fk_orders_user");
     assert.equal(relationship.fields?.length, 1);
     assert.equal(
       relationship.fields?.[0].startFieldId,

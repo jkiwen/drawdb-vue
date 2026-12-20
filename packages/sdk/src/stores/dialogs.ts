@@ -7,7 +7,8 @@ export type EditorDialogName =
   | "sqlPreview"
   | "imageExport"
   | "autoRelationships"
-  | "relationship";
+  | "relationship"
+  | "erwinCompare";
 
 /** The formats an import can be read as. */
 export type ImportFormat = "sql" | "dbml" | "json" | "erwin";
@@ -33,6 +34,7 @@ export const useDialogStore = defineStore("dialogs", () => {
   const autoRelationshipsOpen = ref(false);
   const imageExportOpen = ref(false);
   const relationshipOpen = ref(false);
+  const erwinCompareOpen = ref(false);
 
   function open(name: EditorDialogName, options?: EditorDialogOptions): void {
     if (name === "sqlPreview") {
@@ -51,6 +53,11 @@ export const useDialogStore = defineStore("dialogs", () => {
 
     if (name === "relationship") {
       relationshipOpen.value = true;
+      return;
+    }
+
+    if (name === "erwinCompare") {
+      erwinCompareOpen.value = true;
       return;
     }
 
@@ -73,6 +80,11 @@ export const useDialogStore = defineStore("dialogs", () => {
       return;
     }
 
+    if (name === "erwinCompare") {
+      erwinCompareOpen.value = false;
+      return;
+    }
+
     autoRelationshipsOpen.value = false;
   }
 
@@ -81,6 +93,7 @@ export const useDialogStore = defineStore("dialogs", () => {
     autoRelationshipsOpen.value = false;
     imageExportOpen.value = false;
     relationshipOpen.value = false;
+    erwinCompareOpen.value = false;
   }
 
   return {
@@ -89,6 +102,7 @@ export const useDialogStore = defineStore("dialogs", () => {
     autoRelationshipsOpen,
     imageExportOpen,
     relationshipOpen,
+    erwinCompareOpen,
     open,
     close,
     closeAll,

@@ -1830,13 +1830,24 @@ erwin 的 Domain 在我们的模型里**同时**贡献两样东西：
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 二进制 `.erwin` | 不支持 | 私有二进制格式 |
-| 宏与命名标准展开 | 不支持 | 我们只读 XML Standard Files（宏未展开），不需要处理 |
-| UDP（用户自定义属性） | **待定** | erwin 有完整的 UDP 机制（`Property_Type`、`tag_Udp_Owner_Type`），我们暂无 UDP 概念 |
-| Volumetrics（体量估算） | 不支持 | erwin 的 Entity Editor 特有 |
-| Business Terms / Glossary | 不支持 | erwin 的商业术语库 |
-| 导出回 erwin | **本期不做** | 用户当前需求是"读入 erwin"；反向导出可后续基于 XML Standard Files 实现 |
-| **真实样本** | **必须补齐** | 用户将在开发期提供 erwin 导出的 Schema 示例文档；在此之前元素名只能推断 —— P7 第一个任务就是取得真实样本逆向（R11） |
+| 二进制 `.erwin` | 不支持 | 私有二进制格式；读取器只接收 XML Standard File，二进制输入报模型错误 |
+| 宏与命名标准展开 | 不支持 | 只读 XML Standard Files，不求值 erwin 宏；真实样本中的 `%EntityName()` 物理名回退逻辑名并记入 `skipped` |
+| UDP（用户自定义属性） | 不支持 | 不建模 UDP（`Property_Type`、`tag_Udp_Owner_Type` 等）；`erwin7-unsupported.xml` 验证 UDP 值不写入图，不伪装成字段 |
+| Volumetrics（体量估算） | 不支持 | erwin Entity Editor 专有；`Initial_Rows` / `Annual_Growth` 等不导入，fixture 验证不泄漏到图中 |
+| Business Terms / Glossary | 不支持 | erwin 商业术语库不建模；`Business_Term` 等扩展值不导入，fixture 验证不泄漏到图中 |
+| 导出回 erwin | **不做（产品入口只读）** | 当前只支持读入与比对；SDK 的比对对话框不修改图，也不写回 erwin XML |
+| **真实样本** | **已补齐** | `fixtures/erwin/DEVSV_MessageCenter.xml`（ERWin 7.3.1822）已纳入回归：22 实体、26 域、37 键组、15 关系；3 个仅逻辑层日志实体记 `asymmetric` |
+
+**实现现状同步（2026-12-21，分支 `p2b/erwin-compare`）**：P7 导入器与 schema 比对
+已交付；P2b 增加九个手工场景 fixtures（`erwin7-baseline`、`erwin7-domains`、
+`erwin7-keys`、`erwin7-types`、`erwin7-unsupported`、`erwin7-unknown`、
+`erwin7-asymmetric`、`erwin5-legacy`、`erwin7-large`）及预期报告，并把只读比对
+接入 SDK 的 `File` 菜单。上表以当前实现为准：未知 XML 节点/属性以及 UDP、
+Volumetrics、Business Terms 等扩展块按白名单忽略，不生成图字段，也不产生
+`invalidMarkers`；`invalidMarkers` / `report.skipped` 记录的是读取器识别到内容但
+无法归一化的占位（例如未映射的键组、缺失物理字段或关系的属性、不对称实体）。
+因此 §16.5 中"未知元素留 invalid 占位"的早期设计高估了当前行为，若未来要在 UI
+展示这些忽略项，应先扩展读取器与 fixtures 的预期，不能把忽略误报为已保留。
 
 ### 16.5 宽松导入模式（Q15，已裁决）
 
@@ -1881,6 +1892,12 @@ export interface InvalidMarker {
 > "记录"原则的同一条思路：保留用户的知情权，而不是保留诊断快照）。
 > 报告中每项包含：对象类型、元素名/属性名、原因（不支持 / 无法解析 / 不对称）、
 > 建议的人工处理方式。
+
+> **P2b 实现注记（2026-12-21）**：当前读取器不把未知 XML 元素/属性或 UDP、
+> Volumetrics、Business Terms 写入 `skipped` 或 `invalidMarkers`；它们在白名单
+> 解析时被忽略，不进入图、不冒充字段，`erwin7-unknown` 与 `erwin7-unsupported`
+> fixtures 锁定该行为。`skipped` 仅覆盖结构异常与未映射的键组等已识别内容，
+> 详见 §16.4 及其后的实现现状说明。未知内容要成为可定位的占位需另行实现。
 
 ### 16.6 多版本 Schema 的差异化处理
 

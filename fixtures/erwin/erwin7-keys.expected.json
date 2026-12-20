@@ -1,0 +1,128 @@
+{
+  "scenario": "erwin7-keys",
+  "version": "7.3.1822",
+  "report": {
+    "entities": 2,
+    "attributes": 8,
+    "fields": 8,
+    "relationships": 1,
+    "keys": 7,
+    "skipped": 0
+  },
+  "tables": [
+    "countries",
+    "offices"
+  ],
+  "snapshot": {
+    "source": "erwin7-keys.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "countries",
+        "logicalName": "Country",
+        "columns": [
+          {
+            "name": "country_code",
+            "type": "CHAR",
+            "length": 2,
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "region_code",
+            "type": "CHAR",
+            "length": 3,
+            "nullable": false,
+            "ordinal": 2
+          },
+          {
+            "name": "country_name",
+            "type": "NVARCHAR",
+            "length": 100,
+            "ordinal": 3
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_COUNTRIES",
+          "columns": [
+            "country_code",
+            "region_code"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "AK_COUNTRIES_NAME",
+            "columns": [
+              "country_name",
+              "region_code"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "offices",
+        "logicalName": "Office",
+        "columns": [
+          {
+            "name": "office_id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "country_code",
+            "type": "CHAR",
+            "length": 2,
+            "ordinal": 2
+          },
+          {
+            "name": "region_code",
+            "type": "CHAR",
+            "length": 3,
+            "ordinal": 3
+          },
+          {
+            "name": "city_name",
+            "type": "NVARCHAR",
+            "length": 80,
+            "ordinal": 4
+          },
+          {
+            "name": "office_label",
+            "type": "VARCHAR",
+            "length": 40,
+            "ordinal": 5
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_OFFICES",
+          "columns": [
+            "office_id"
+          ]
+        },
+        "uniqueKeys": [
+          {
+            "name": "IE_OFFICES_LABEL",
+            "columns": [
+              "office_label"
+            ]
+          }
+        ],
+        "foreignKeys": [
+          {
+            "name": "FK_OFFICES_COUNTRIES",
+            "columns": [
+              "country_code",
+              "region_code"
+            ],
+            "referencedTable": "countries",
+            "referencedColumns": [
+              "country_code",
+              "region_code"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -6,8 +6,9 @@ import type {
   RelationshipFieldPair,
 } from "../../models/relationship.ts";
 import type { Table } from "../../models/table.ts";
-import { canonicalTypeName } from "../../types/registry.ts";
+import { canonicalDeclaredTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
+import { isRestoredGenericComment } from "./generic-comments.ts";
 import {
   readImportedIndexColumn,
   readImportedIndexKind,
@@ -18,6 +19,8 @@ import {
   addUniqueKey,
   buildSQLFromAST,
   capitalize,
+  constraintNameOf,
+  decodeSqlComment,
   fieldIdsOf,
   findFieldByName,
   findReferencedTable,
@@ -70,9 +73,15 @@ export function fromMySQL(
 
         statement.table_options?.forEach((option: ASTNode) => {
           if (option.keyword === "comment") {
-            table.comment = String(option.value).replace(/^["']|["']$/g, "");
+            table.comment = decodeSqlComment(
+              String(option.value).replace(/^["']|["']$/g, ""),
+              true,
+            );
           }
         });
+        if (typeof statement.tableComment === "string") {
+          table.comment = statement.tableComment;
+        }
 
         tables.push(table);
       } else if (statement.keyword === "index") {
@@ -126,14 +135,17 @@ export function fromMySQL(
 }
 
 function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
+  const commentNode = definition.comment;
   const field: Field = {
     id: createId(),
     name: definition.column.column,
     fieldType: {
-      type: canonicalTypeName(diagramDb, definition.definition.dataType),
+      type: canonicalDeclaredTypeName(diagramDb, definition.definition.dataType),
     },
     fieldTypeSource: "imported",
-    comment: definition.comment ? definition.comment.value.value : "",
+    comment: isRestoredGenericComment(commentNode)
+      ? String(commentNode?.value?.value ?? "")
+      : decodeSqlComment(commentNode?.value?.value, true),
     unique: Boolean(definition.unique),
     increment: Boolean(definition.auto_increment),
     notNull: Boolean(definition.nullable),
@@ -180,7 +192,11 @@ function applyConstraint(
     const names = (definition.definition ?? []).map(
       (column: ASTNode) => column.column,
     );
-    addPrimaryKeyColumns(table, fieldIdsOf(table, names));
+    addPrimaryKeyColumns(
+      table,
+      fieldIdsOf(table, names),
+      constraintNameOf(definition.constraint),
+    );
     return;
   }
 
@@ -196,7 +212,7 @@ function applyConstraint(
     );
     const fieldIds = fieldIdsOf(table, names);
     const name =
-      definition.constraint ||
+      constraintNameOf(definition.constraint) ||
       definition.index ||
       `${table.name}_unique_${(table.uniqueKeys ?? []).length}`;
     addUniqueKey(table, name, fieldIds);
@@ -253,7 +269,9 @@ function buildRelationship(
 
   return {
     id: createId(),
-    name: `fk_${startTable.name}_${startFieldName}_${endTable.name}`,
+    name:
+      constraintNameOf(definition.constraint) ??
+      `fk_${startTable.name}_${startFieldName}_${endTable.name}`,
     startTableId: startTable.id,
     endTableId: endTable.id,
     startFieldId: fieldPairs[0].startFieldId,

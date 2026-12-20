@@ -1,0 +1,51 @@
+{
+  "scenario": "erwin7-asymmetric",
+  "version": "7.3.1822",
+  "report": {
+    "entities": 3,
+    "attributes": 2,
+    "fields": 2,
+    "relationships": 0,
+    "keys": 0,
+    "skipped": 3
+  },
+  "tables": [
+    "Message Log",
+    "physical_only_records",
+    "profiles"
+  ],
+  "snapshot": {
+    "source": "erwin7-asymmetric.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "Message Log",
+        "logicalName": "Message Log",
+        "columns": []
+      },
+      {
+        "name": "profiles",
+        "logicalName": "Profile",
+        "columns": [
+          {
+            "name": "profile_id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "display_name",
+            "type": "VARCHAR",
+            "length": 80,
+            "ordinal": 2
+          }
+        ]
+      },
+      {
+        "name": "physical_only_records",
+        "logicalName": "Physical Only Record",
+        "columns": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-authored forward-compatibility scene: unknown elements and attributes surround one known entity. -->
+<ERwin FileVersion="7.3.1822" Format="ERwin" xmlns="http://www.ca.com/erwin">
+  <EMX:Model futureModelFlag="true">
+    <Future_Model_Settings>
+      <Default_Schema>sales</Default_Schema>
+    </Future_Model_Settings>
+    <Entity id="{E-WIDGET}" name="Widget" futureEntityFlag="enabled">
+      <EntityProps>
+        <Name>Widget</Name>
+        <Physical_Name>widgets</Physical_Name>
+        <Future_Display_Token>zeta</Future_Display_Token>
+      </EntityProps>
+      <Attribute id="{A-WIDGET-ID}" name="Widget ID" futureAttributeFlag="7">
+        <AttributeProps>
+          <Name>Widget ID</Name>
+          <Physical_Name>widget_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+          <Future_Attribute_Tag>keep-me-safe</Future_Attribute_Tag>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Future_Relationship_Extension id="{FUTURE-R1}">
+      <Payload>not a relationship</Payload>
+    </Future_Relationship_Extension>
+  </EMX:Model>
+</ERwin>

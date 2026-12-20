@@ -344,6 +344,9 @@ export function resolveType(
   const familyMapping = findFamilyMapping(scope, familyId, database);
 
   if (domainPhysical) {
+    // The dialect override selects the physical type, but its carried params
+    // remain the lowest-priority layer: attribute > domain > family default
+    // > mapping-carried (spec section 4.1).
     const params = mergeParams(
       domainPhysical.params,
       familyDefaults,

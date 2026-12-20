@@ -6,7 +6,7 @@ import type {
   RelationshipFieldPair,
 } from "../../models/relationship.ts";
 import type { Table } from "../../models/table.ts";
-import { canonicalTypeName } from "../../types/registry.ts";
+import { canonicalDeclaredTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
 import {
   readImportedIndexColumn,
@@ -19,6 +19,7 @@ import {
   addUniqueKey,
   buildSQLFromAST,
   capitalize,
+  constraintNameOf,
   fieldIdsOf,
   findFieldByName,
   findReferencedTable,
@@ -53,7 +54,10 @@ export function fromSQLite(
           },
           x: 0,
           y: 0,
-          comment: "",
+          comment:
+            typeof statement.tableComment === "string"
+              ? statement.tableComment
+              : "",
           color: SQLITE_TABLE_COLOR,
           fields: [],
           indices: [],
@@ -72,6 +76,7 @@ export function fromSQLite(
                 [field.name],
                 definition.reference_definition,
                 tables,
+                constraintNameOf(definition.constraint),
               );
               if (relationship) relationships.push(relationship);
             }
@@ -122,6 +127,7 @@ export function fromSQLite(
             (definition.definition ?? []).map((column: ASTNode) => column.column),
             definition.reference_definition,
             tables,
+            constraintNameOf(definition.constraint),
           );
           if (relationship) relationships.push(relationship);
         }
@@ -143,7 +149,7 @@ function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
     id: createId(),
     name: definition.column.column,
     fieldType: {
-      type: canonicalTypeName(diagramDb, definition.definition.dataType),
+      type: canonicalDeclaredTypeName(diagramDb, definition.definition.dataType),
     },
     fieldTypeSource: "imported",
     comment: definition.comment ? definition.comment.value.value : "",
@@ -193,7 +199,11 @@ function applyConstraint(
     const names = (definition.definition ?? []).map(
       (column: ASTNode) => column.column,
     );
-    addPrimaryKeyColumns(table, fieldIdsOf(table, names));
+    addPrimaryKeyColumns(
+      table,
+      fieldIdsOf(table, names),
+      constraintNameOf(definition.constraint),
+    );
     return;
   }
 
@@ -203,6 +213,7 @@ function applyConstraint(
       (definition.definition ?? []).map((column: ASTNode) => column.column),
       definition.reference_definition,
       tables,
+      constraintNameOf(definition.constraint),
     );
     if (relationship) relationships.push(relationship);
     return;
@@ -214,7 +225,7 @@ function applyConstraint(
     );
     const fieldIds = fieldIdsOf(table, names);
     const name =
-      definition.constraint ||
+      constraintNameOf(definition.constraint) ||
       definition.index ||
       `${table.name}_unique_${(table.uniqueKeys ?? []).length}`;
     addUniqueKey(table, name, fieldIds);
@@ -232,6 +243,7 @@ function buildRelationship(
   startFieldNames: string[],
   referenceDefinition: ASTNode | undefined,
   lookupTables: Table[],
+  declaredName?: string,
 ): Relationship | undefined {
   if (!referenceDefinition) return undefined;
 
@@ -269,7 +281,8 @@ function buildRelationship(
 
   return {
     id: createId(),
-    name: `fk_${startTable.name}_${startFieldName}_${endTableName}`,
+    name:
+      declaredName ?? `fk_${startTable.name}_${startFieldName}_${endTableName}`,
     startTableId: startTable.id,
     endTableId: endTable.id,
     startFieldId: fieldPairs[0].startFieldId,

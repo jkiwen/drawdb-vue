@@ -10,8 +10,50 @@ packages follow [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
+### @drawdb/core
+
+- ERWin 7 XML Standard File import through `importErwinXml` / `readErwinDocument`:
+  logical and physical names, domain type resolution, keys, indexes, foreign keys
+  and tolerant reports for skipped or asymmetric content. Nine authored fixtures
+  cover baseline, domains, keys, types, unsupported extensions, unknown elements,
+  asymmetry, an ERWin 5 legacy alias and a 54-table scale case alongside the real
+  message-center sample.
+- Read-only schema snapshots and drift comparison through `snapshotOfDiagram`,
+  `snapshotOfErwinDocument`, `snapshotFromColumnRows`, `snapshotFromDescribeText`,
+  `mergeSnapshots`, `compareSchemaSnapshots`, `canonicalType` and
+  `formatSchemaComparison`, with type aliases and configurable name/type/key checks.
+- Schema snapshots now include relationship-backed foreign keys and normalize
+  Oracle aliases. The SQL readers restore exported quoted identifiers, supported
+  cross-dialect types, empty tables, Oracle foreign-key alterations and Generic
+  table/column comments, so authored models can be compared with their own
+  re-imported DDL without false drift.
+- Table and column comments round-trip through all seven SQL dialects, preserving
+  apostrophes (including adjacent quotes), LF newlines, literal backslashes,
+  Windows paths and Unicode. Native syntax covers MySQL, MariaDB and PostgreSQL;
+  MSSQL uses extended properties, Oracle/Generic use `COMMENT ON`, and SQLite
+  markers reversibly escape backslashes, carriage returns and block-comment
+  delimiters; non-blank SQLite comments retain leading and trailing whitespace in
+  raw imports and in `snapshotOfDiagram` for SQLite diagrams. Other diagram-dialect
+  snapshots and `snapshotOfErwinDocument` continue to trim outer comment whitespace.
+  MSSQL, Oracle and Generic normalize CRLF input to LF. Generic restores each `COMMENT ON` column value
+  exactly once. Declared primary, unique and foreign key names survive export
+  and import, and the authored erwin DDL round-trip tests assert these metadata
+  fields directly rather than relying only on schema diffs.
+  Comments containing only whitespace keep their existing omission/fallback behavior;
+  a logical-description fallback is normalized.
+- `resolveType` restores the documented parameter priority: attribute overrides
+  domain, which overrides family defaults, which overrides parameters carried
+  by a physical mapping or a domain's dialect-specific physical shape.
+
 ### @drawdb/vue-sdk
 
+- `File → Compare erwin with database` opens a read-only dialog that compares an
+  erwin XML model with SQL DDL for the current dialect or a DBX table-description
+  snapshot. It reports invalid inputs with stable messages, clears stale results when
+  inputs or the mode change, never edits the diagram, and is localized in all 51
+  locales. Opening focuses the dialog (Escape works before any click), closing
+  restores focus to the menu trigger, and its Generic DDL path reads the editor's
+  own exported column comments.
 - The issues panel carries a third channel: the diagnostics of the last import
   are archived with the diagram, so a rejected or partly applied erwin import
   stays readable after the import wizard is closed. The subject of a message

@@ -309,7 +309,10 @@ export function createDeclaredTypeRenderer(
         };
       }
       const raw = field.fieldType?.type ?? "";
-      const base = raw && isKnownTypeName(database, raw)
+      const preserveRaw =
+        raw &&
+        (isKnownTypeName(database, raw) || field.fieldTypeSource === "imported");
+      const base = preserveRaw
         ? `${safeTrace(raw)}${fieldSizeSuffix(field.fieldType)}`
         : (domainType(domain, database) ?? "unresolved");
       const scalar = `${base}${arraySuffix}`;

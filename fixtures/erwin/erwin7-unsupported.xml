@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-authored scene for known-unsupported payloads: UDP, Volumetrics, Business Terms, an unknown key kind, and an unexpanded macro. -->
+<ERwin FileVersion="7.3.1822" Format="ERwin" xmlns="http://www.ca.com/erwin">
+  <EMX:Model>
+    <Entity id="{E-POLICY}" name="Policy">
+      <EntityProps>
+        <Name>Policy</Name>
+        <Physical_Name>policies</Physical_Name>
+        <UDP_Properties>
+          <UDP Name="data_owner" Value="risk-team" />
+          <UDP Name="retention_years" Value="7" />
+        </UDP_Properties>
+        <Volumetrics>
+          <Initial_Rows>1000</Initial_Rows>
+          <Annual_Growth_Percent>12</Annual_Growth_Percent>
+        </Volumetrics>
+        <Business_Terms>
+          <Business_Term Name="Policy" Definition="A contract of insurance" />
+        </Business_Terms>
+      </EntityProps>
+      <Attribute id="{A-POLICY-ID}" name="Policy ID">
+        <AttributeProps>
+          <Name>Policy ID</Name>
+          <Physical_Name>policy_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-POLICY-NUMBER}" name="Policy number">
+        <AttributeProps>
+          <Name>Policy number</Name>
+          <Physical_Name>policy_number</Physical_Name>
+          <Logical_Data_Type>VARCHAR(24)</Logical_Data_Type>
+          <Physical_Data_Type>VARCHAR(24)</Physical_Data_Type>
+          <Null_Option_Type>0</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Entity id="{E-AUDIT}" name="Audit Log">
+      <EntityProps>
+        <Name>Audit Log</Name>
+        <Physical_Name>%EntityName()</Physical_Name>
+      </EntityProps>
+      <Attribute id="{A-AUDIT-ID}" name="Audit ID">
+        <AttributeProps>
+          <Name>Audit ID</Name>
+          <Physical_Name>%AttName()</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Key_Group id="{K-POLICY-PK}" name="PK_POLICIES">
+      <Key_GroupProps>
+        <Name>PK_POLICIES</Name>
+        <Key_Group_Type>PK</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-POLICY-PK}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-POLICY-ID}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-EXTRA}" name="XK_POLICY_ATTRIBUTE_EXTENSION">
+      <Key_GroupProps>
+        <Name>XK_POLICY_ATTRIBUTE_EXTENSION</Name>
+        <Key_Group_Type>XK</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-EXTRA}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-POLICY-NUMBER}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Business_Glossary id="{G-POLICY}">
+      <Term Name="Policy" Owner="Underwriting" />
+    </Business_Glossary>
+  </EMX:Model>
+</ERwin>

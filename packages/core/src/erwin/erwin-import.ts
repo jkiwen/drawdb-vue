@@ -184,7 +184,14 @@ function domainsOf(
         ...(params === undefined ? {} : { params }),
         ...(physicalType === undefined
           ? {}
-          : { physical: { [database]: { type: physicalType.name, ...(physicalParams ?? {}) } } }),
+          : {
+              physical: {
+                [database]: {
+                  type: physicalType.name,
+                  ...(physicalParams === undefined ? {} : { params: physicalParams }),
+                },
+              },
+            }),
       },
     });
   }

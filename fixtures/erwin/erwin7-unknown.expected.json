@@ -1,0 +1,33 @@
+{
+  "scenario": "erwin7-unknown",
+  "version": "7.3.1822",
+  "report": {
+    "entities": 1,
+    "attributes": 1,
+    "fields": 1,
+    "relationships": 0,
+    "keys": 0,
+    "skipped": 0
+  },
+  "tables": [
+    "widgets"
+  ],
+  "snapshot": {
+    "source": "erwin7-unknown.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "widgets",
+        "logicalName": "Widget",
+        "columns": [
+          {
+            "name": "widget_id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          }
+        ]
+      }
+    ]
+  }
+}

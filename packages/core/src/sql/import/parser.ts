@@ -8,6 +8,12 @@ import {
 } from "./oracle-defaults.ts";
 import type { ASTNode } from "./shared.ts";
 import { attachRawIndexClauses, bridgeSqliteILike } from "./raw-index.ts";
+import { bridgeDeclaredTypes } from "./type-bridge.ts";
+import { bridgeEmptyTables } from "./empty-tables.ts";
+import { bridgeGenericComments } from "./generic-comments.ts";
+import { bridgeMSSQLComments } from "./mssql-comments.ts";
+import { bridgeSqliteComments } from "./sqlite-comments.ts";
+import { bridgeOracleQuotedIdentifiers } from "./oracle-identifiers.ts";
 import {
   bridgeStandardStringBackslashes,
   readSqlProtectedToken,
@@ -20,7 +26,9 @@ const { Parser: OracleParser } = oracleSqlParser;
 /** node-sql-parser dialect names, keyed by our DatabaseType. */
 const PARSER_DIALECTS: Record<DatabaseType, string> = {
   mysql: "mysql",
-  mariadb: "mariadb",
+  // MariaDB's grammar rejects `ALTER TABLE ... ADD ... FOREIGN KEY`, which the
+  // exporter emits. The MySQL grammar has the same AST and reads that form.
+  mariadb: "mysql",
   postgres: "postgresql",
   sqlite: "sqlite",
   mssql: "transactsql",
@@ -147,6 +155,39 @@ function parseOracleIndex(statement: string): ASTNode | undefined {
 }
 
 /**
+ * The Oracle grammar cannot read `ALTER TABLE ... ADD CONSTRAINT ... FOREIGN
+ * KEY`, the form the exporter uses for keys after CREATE TABLE. Turn that one
+ * statement into an explicit alter node the Oracle importer applies in a
+ * second pass, after every table exists.
+ */
+function parseOracleForeignKeyAlter(statement: string): ASTNode | undefined {
+  const match = /^ALTER\s+TABLE\s+([^\s]+)\s+ADD\s+(?:CONSTRAINT\s+([^\s]+)\s+)?FOREIGN\s+KEY\s*\(([^)]*)\)\s+REFERENCES\s+([^\s(]+)\s*\(([^)]*)\)(?:\s+ON\s+DELETE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION))?(?:\s+ON\s+UPDATE\s+(CASCADE|SET\s+NULL|SET\s+DEFAULT|RESTRICT|NO\s+ACTION))?$/i.exec(statement.trim());
+  if (!match) return undefined;
+  const columns = (text: string) => text.split(",").map((name) => name.trim()).filter(Boolean);
+  return {
+    type: "alter",
+    operation: "alter",
+    object: "table",
+    table: { name: match[1] },
+    add_constraint: {
+      resource: "constraint",
+      name: match[2],
+      constraint: {
+        foreign_key: "foreign key",
+        columns: columns(match[3]),
+        reference: {
+          type: "reference",
+          object: { name: match[4] },
+          columns: columns(match[5]),
+          on_delete: match[6]?.toLowerCase() ?? null,
+          on_update: match[7]?.toLowerCase() ?? null,
+        },
+      },
+    },
+  };
+}
+
+/**
  * Read PostgreSQL BRIN indexes through the grammar's GIN production while
  * remembering which index methods were originally BRIN. Strings, quoted
  * identifiers and comments are skipped, so their contents are never
@@ -247,9 +288,18 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
     if (database === "oraclesql") {
       const parser = new OracleParser();
       const ast: ASTNode[] = [];
-      const oracleSource = prepareOracleParserSource(
-        normalizeParserSource(source, database),
+      const oracleComments = bridgeGenericComments(source);
+      const identifierBridge = bridgeOracleQuotedIdentifiers(
+        oracleComments.sql,
       );
+      const emptyTables = bridgeEmptyTables(
+        normalizeParserSource(identifierBridge.sql, database),
+      );
+      const typeBridge = bridgeDeclaredTypes(
+        emptyTables.sql,
+        database,
+      );
+      const oracleSource = prepareOracleParserSource(typeBridge.sql);
       for (const statement of splitStatements(oracleSource.sql)) {
         // SQL line comments (including drawDB's index comments) may precede a
         // statement. The Oracle grammar rejects them, so skip comment-only
@@ -263,6 +313,10 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
         if (/^CREATE\s+(UNIQUE\s+)?INDEX\b/i.test(code)) {
           const index = parseOracleIndex(code);
           if (index) ast.push(index);
+        } else if (/^ALTER\s+TABLE\b/i.test(code)) {
+          const alter = parseOracleForeignKeyAlter(code);
+          if (alter) ast.push(alter);
+          else parser.parse(`${code};`);
         } else {
           const parsed = parser.parse(`${code};`);
           const statements = (
@@ -272,22 +326,37 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
           ast.push(...statements);
         }
       }
+      typeBridge.restore(ast);
+      emptyTables.restore(ast);
+      identifierBridge.restore(ast);
+      oracleComments.restore(ast);
       return ast;
     }
 
     // The `transactsql` grammar of node-sql-parser cannot express foreign
     // keys, so SQL Server scripts are parsed by the dedicated T-SQL parser.
     if (database === "mssql") {
-      return parseMSSQL(source);
+      const mssqlComments = bridgeMSSQLComments(source);
+      const statement = parseMSSQL(mssqlComments.sql);
+      mssqlComments.restore(statement);
+      return statement;
     }
 
     const parser = new SqlParser();
     const normalized = normalizeParserSource(source, database);
+    const sqliteComments =
+      database === "sqlite" ? bridgeSqliteComments(source) : undefined;
+    const comments =
+      database === "generic"
+        ? bridgeGenericComments(normalized)
+        : { sql: normalized, restore: () => {} };
+    const emptyTables = bridgeEmptyTables(comments.sql);
+    const typeBridge = bridgeDeclaredTypes(emptyTables.sql, database);
     // The third-party PostgreSQL/SQLite lexers treat backslashes as escapes
     // inside ordinary quoted values. Protect those characters first, then
     // restore string values (including AST-rendered predicates) afterwards.
     const stringBridge = bridgeStandardStringBackslashes(
-      normalized,
+      typeBridge.sql,
       database,
     );
     // node-sql-parser's PostgreSQL grammar accepts GIN but not its sibling
@@ -308,7 +377,11 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
     const statements: ASTNode[] = stringBridge.restore(
       (Array.isArray(ast) ? ast : [ast]) as ASTNode[],
     );
+    typeBridge.restore(statements);
+    emptyTables.restore(statements);
+    comments.restore(statements);
     if (brinBridge) restorePostgresBrin(statements, brinBridge.flags);
+    sqliteComments?.restore(statements);
     attachRawIndexClauses(statements, source, database);
     return statements;
   } catch (error) {

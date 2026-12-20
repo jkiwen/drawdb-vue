@@ -131,6 +131,36 @@ export function exportFieldComment(comment: string): string {
 }
 
 /**
+ * SQLite has no COMMENT ON syntax. Keep field comments as line comments with
+ * an explicit prefix so the importer can tell them apart from the trace and
+ * logical-name comments that precede a column.
+ */
+export function exportSqliteFieldComment(comment: string): string {
+  if (comment === "") return "";
+  return comment
+    .split("\n")
+    .map((line) => `\t-- drawdb:comment: ${escapeSqliteCommentLine(line)}\n`)
+    .join("");
+}
+
+/**
+ * A line comment cannot contain a line break. Escape backslashes first so the
+ * decoder can distinguish a literal `\r` from an encoded carriage return.
+ */
+export function escapeSqliteCommentLine(line: string): string {
+  return line.replace(/\\/g, "\\\\").replace(/\r/g, "\\r");
+}
+
+/**
+ * SQLite table descriptions are block comments: an embedded star-slash pair
+ * would end the comment early. Escape it with a backslash before the slash;
+ * literal backslashes are doubled so the escape remains reversible.
+ */
+export function escapeSqliteBlockComment(comment: string): string {
+  return comment.replace(/\\/g, "\\\\").replace(/\*\//g, "*\\/");
+}
+
+/**
  * Comment line carrying the logical attribute name when it diverges from the
  * physical field name (spec Q7). Empty when there is no pairing or the names
  * are identical, so existing diagrams keep byte-identical output.
@@ -221,8 +251,9 @@ export function getInlineFK(
       const endTable = diagram.tables.find((t) => t.id === r.endTableId);
       if (!endTable) continue;
       const { startColumns, endColumns } = getFkColumnNames(r, table, endTable);
+      const name = r.name?.trim();
       fks.push(
-        `\tFOREIGN KEY (${startColumns
+        `\t${name ? `CONSTRAINT ${quote(name)} ` : ""}FOREIGN KEY (${startColumns
           .map((c) => quote(String(c)))
           .join(", ")}) REFERENCES ${quote(endTable.name)}(${endColumns
           .map((c) => quote(String(c)))

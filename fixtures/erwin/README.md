@@ -7,9 +7,9 @@
 测试从这里读：`packages/core/src/erwin/samples.test.ts` 定位本目录，逐个文件跑
 「不抛错 + 结构不变量」；带 `.expected.json` 的文件还会比对报告计数。
 
-## 现状（2026-12-01）
+## 现状（2026-12-21 更新）
 
-目录里目前只有一个**真实导出**：`DEVSV_MessageCenter.xml`（ERwin 7.3.1822，
+目录里保留**真实导出**：`DEVSV_MessageCenter.xml`（ERWin 7.3.1822，
 1.47 MB，消息中心库的模型，中文逻辑名）。它是阅读器的回归基准，
 `samples.test.ts` 对它断言固定计数：
 
@@ -29,6 +29,32 @@
 
 `scripts/erwin-probe.mjs`（临时探针）与 `scripts/erwin-snapshot.mjs`（写
 `<scenario>.expected.json`）都在仓库根的 `scripts/` 下。
+
+### 已补齐的手工场景（P2b，2026-12-21）
+
+每个场景有一份 `.xml` 和由 `scripts/erwin-snapshot.mjs` 生成、人工复核的
+`.expected.json`（包含版本、报告计数和 schema 快照）。它们是**手工构造**的
+ERWin 7 / ERWin 5 风格样本，不是真实客户导出，覆盖 README 约定的全部场景：
+
+| 场景 | 版本 | 实体 / 属性 / 关系 / 键组 | skipped | 重点 |
+| --- | --- | --- | --- | --- |
+| `erwin7-baseline` | 7.3.1822 | 2 / 4 / 1 / 3 | 0 | 逻辑名与物理名不同；PK、FK 与小写物理表名 |
+| `erwin7-domains` | 7.3.1822 | 2 / 5 / 0 / 0 | 0 | 域的物理类型、长度与父域继承；同一域被多实体引用 |
+| `erwin7-keys` | 7.3.1822 | 2 / 8 / 1 / 7 | 0 | 复合主键、唯一键、外键与索引；映射回字段后的快照 |
+| `erwin7-types` | 7.3.1822 | 1 / 8 / 0 / 0 | 0 | `uniqueidentifier`、`datetime2`、`varbinary(max)`、`money`、字符串长度与非法长度 `many` 不展开 |
+| `erwin7-unsupported` | 7.3.1822 | 2 / 3 / 0 / 2 | 1 | UDP、Volumetrics、Business Terms 原值不进入图；不把未知键组类型伪造成主键 |
+| `erwin7-unknown` | 7.3.1822 | 1 / 1 / 0 / 0 | 0 | 未知元素与属性被忽略，已知字段照常导入；不声称保留未知内容 |
+| `erwin7-asymmetric` | 7.3.1822 | 3 / 2 / 0 / 0 | 3 | 只有逻辑名的空实体、缺物理字段的属性补逻辑类型、只有物理字段的实体保留表名并报告 |
+| `erwin5-legacy` | 5.1 | 1 / 2 / 0 / 1 | 0 | `<Column>` 别名与旧版 `ColumnProps` 名称归一化 |
+| `erwin7-large` | 7.3.1822 | 54 / 219 / 3 / 57 | 0 | 超过 50 张表，54 表 / 219 列 / 3 条父子关系，用于布局确认与性能回归 |
+
+`erwin-fixtures.test.ts` 逐份读取这 9 个 `.expected.json`，先对实际投影做 JSON
+规范化（省略可选值 `undefined` 的键，与落盘 JSON 一致），再逐项深度断言版本、
+报告六个计数、表名清单和完整 schema 快照。它同时覆盖物理命名、域继承、键组、
+类型边界、忽略项和规模；`erwin7-baseline.expected.json` 的 `sales_orders` 注明
+导入器实际保留的物理注释 `One confirmed purchase`。真实样本
+`DEVSV_MessageCenter.xml` 仍由 `samples.test.ts` 回归，原有 22 / 139 / 26 / 37 /
+15 / skipped 3 不改。
 
 ## 目录约定
 

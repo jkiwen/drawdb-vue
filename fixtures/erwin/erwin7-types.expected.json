@@ -1,0 +1,71 @@
+{
+  "scenario": "erwin7-types",
+  "version": "7.3.1822",
+  "report": {
+    "entities": 1,
+    "attributes": 8,
+    "fields": 8,
+    "relationships": 0,
+    "keys": 0,
+    "skipped": 0
+  },
+  "tables": [
+    "type_samples"
+  ],
+  "snapshot": {
+    "source": "erwin7-types.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "type_samples",
+        "logicalName": "Type Samples",
+        "columns": [
+          {
+            "name": "sample_guid",
+            "type": "UNIQUEIDENTIFIER",
+            "ordinal": 1
+          },
+          {
+            "name": "created_at",
+            "type": "DATETIME2",
+            "length": 7,
+            "ordinal": 2
+          },
+          {
+            "name": "payload_bytes",
+            "type": "VARBINARY",
+            "ordinal": 3
+          },
+          {
+            "name": "amount",
+            "type": "MONEY",
+            "ordinal": 4
+          },
+          {
+            "name": "rate",
+            "type": "FLOAT",
+            "precision": 53,
+            "ordinal": 5
+          },
+          {
+            "name": "label",
+            "type": "NVARCHAR",
+            "ordinal": 6
+          },
+          {
+            "name": "legacy_label",
+            "type": "VARCHAR",
+            "ordinal": 7
+          },
+          {
+            "name": "ratio",
+            "type": "NUMERIC",
+            "precision": 9,
+            "scale": 2,
+            "ordinal": 8
+          }
+        ]
+      }
+    ]
+  }
+}

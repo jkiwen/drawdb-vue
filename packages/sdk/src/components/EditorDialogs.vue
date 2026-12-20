@@ -3,6 +3,7 @@ import AutoRelationshipsDialog from "./Dialogs/AutoRelationshipsDialog.vue";
 import ImageExportDialog from "./Dialogs/ImageExportDialog.vue";
 import RelationshipDialog from "./Dialogs/RelationshipDialog.vue";
 import SqlPreviewDialog from "./Dialogs/SqlPreviewDialog.vue";
+import ErwinCompareDialog from "./ErwinCompare/ErwinCompareDialog.vue";
 
 /**
  * The dialogs of the editor.
@@ -21,6 +22,7 @@ withDefaults(
     autoRelationshipsOpen?: boolean;
     imageExportOpen?: boolean;
     relationshipOpen?: boolean;
+    erwinCompareOpen?: boolean;
     /** The SVG markup of the canvas, handed to the image export. */
     svg?: string;
     /** The format the preview of the SQL opens in, when the host picks one. */
@@ -31,6 +33,7 @@ withDefaults(
     autoRelationshipsOpen: false,
     imageExportOpen: false,
     relationshipOpen: false,
+    erwinCompareOpen: false,
     svg: "",
   },
 );
@@ -40,6 +43,7 @@ const emit = defineEmits<{
   "update:autoRelationshipsOpen": [value: boolean];
   "update:imageExportOpen": [value: boolean];
   "update:relationshipOpen": [value: boolean];
+  "update:erwinCompareOpen": [value: boolean];
   "update:sqlPreviewFormat": [value: "sql" | "dbml"];
 }>();
 </script>
@@ -64,6 +68,10 @@ const emit = defineEmits<{
     <RelationshipDialog
       :open="relationshipOpen"
       @update:open="emit('update:relationshipOpen', $event)"
+    />
+    <ErwinCompareDialog
+      :open="erwinCompareOpen"
+      @update:open="emit('update:erwinCompareOpen', $event)"
     />
   </div>
 </template>

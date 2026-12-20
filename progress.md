@@ -967,3 +967,91 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
 2. **P2A-PREF-01（自动保存间隔无边界）**：`packages/sdk/src/stores/settings.ts` 新增 `AUTO_SAVE_INTERVAL_MIN = 500`、`AUTO_SAVE_INTERVAL_MAX = 60000`、`AUTO_SAVE_INTERVAL_DEFAULT = 5000` 与 `normalizeAutoSaveInterval`。有效区间内的有限数值四舍五入为整毫秒；小于 500、大于 60000 或非有限数值/错误类型统一回退默认 5000 ms。设置 store 启动读取时归一化并回写修正畸形持久化值，`update()` 在写入与持久化前归一化 `autoSaveIntervalMs`，`reset()` 恢复默认并持久化。`use-editor-commands.ts` 的 `configureAutoSave` 使用同一归一化函数设置真实定时器；`PreferencesDialog.vue` 同样使用该函数与上下界 `min/max`，并在 store 保留已归一化值时显式把输入框回显为生效值。因此输入 1、0、499、60001、空值等不会持久化，也不会启动 1ms 等高频定时器。既有 `DrawDBEditor` 真实自动保存测试从原先低于新下限的 10ms 调整为合法最小 500ms（等待 560ms 仍断言落盘），新增 10ms 非法值在 80ms 内不落盘的高频保护测试。
 3. **P2A-I18N-01（首页空标题硬编码）**：`HomeView.vue` 的 `diagram.title || "Untitled"` 改为 `diagram.title || t("untitled_diagram")`；新键 `untitled_diagram` 写入全部 51 个 locale，均为对应语言的真实翻译（51 个值互不相同，非英语文件不含英文占位）。`i18n/index.test.ts` 新增逐语言非空、非键名、非英文占位的测试；`preferences-integration.test.ts` 挂载真实应用并预置空标题图，断言英语为 `Untitled diagram`、切到 zh-CN 即时变为「未命名图表」、再切到 de 为 `Diagramm ohne Titel`。
 4. **验证（以下计数为最终工作树实测）**：定向测试均退出码 0 —— `print-layout` 18/18、`print-preview` 11/11、`settings.test` 14/14、`i18n/index.test` 13/13、`DrawDBEditor.test` 22/22、`preferences-dialog` 8/8、`preferences-integration` 5/5。`pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。构建前 `pnpm test` 退出码 0：172 spec files，`tests 1713` / `suites 258` / `pass 1712` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10185.6717 ms；唯一 skip 仍为既有 DEVSV_MessageCenter fixture）。`NODE_OPTIONS=--max-old-space-size=8192 pnpm build` 退出码 0：4 tasks successful / 4 total（1m8.993s；SDK 103 components、51 locales、16 stylesheets、index.js 1040 bytes；app 与 example dist 均生成）。构建后 `pnpm test` 退出码 0、计数一致（10288.0679 ms）。`pnpm e2e` 退出码 0（Chromium 55 passed，1.3m）。`git diff --check` 通过。等待独立复审。
+
+## P2b erwin 产品比对与场景 fixtures（2026-12-21，分支 `p2b/erwin-compare`）
+
+完成 README 待办中"漂移比对接入产品""补齐场景 fixtures""明确并同步 spec §16.4 不支持项"三项。改动限 `sdk-workspace/`，不合并 main、不推送。
+
+1. **场景 fixtures**：保留真实样本 `DEVSV_MessageCenter.xml`；新增九个手工 ERWin XML 及对应 `.expected.json`：`erwin7-baseline`、`erwin7-domains`、`erwin7-keys`、`erwin7-types`、`erwin7-unsupported`、`erwin7-unknown`、`erwin7-asymmetric`、`erwin5-legacy`、`erwin7-large`。覆盖逻辑/物理命名、域继承、复合主键/唯一键/外键与索引、少见类型与非法长度、UDP/Volumetrics/Business Terms 忽略、未知元素、不对称实体、旧 ERWin 5 `<Column>` 别名和 54 表规模。新增 `packages/core/src/erwin/erwin-fixtures.test.ts`（10 tests / 1 suite）验证导入、映射、报告与快照；修复 `scripts/erwin-snapshot.mjs` 的表名输出为排序，避免手写预期与 reader 的确定性表顺序不一致。`fixtures/erwin/README.md` 补充场景表、计数与边界说明。
+2. **只读比对产品入口**：新增 `packages/sdk/src/components/ErwinCompare/erwin-compare.ts`（core API 适配及稳定错误码，不修改图）与 `ErwinCompareDialog.vue`（201 行，CSS Module 集中样式）。对话框可从文件读入 XML 或粘贴 XML，选择当前方言的 SQL DDL 或 DBX describe 表描述；默认要求表名，使用 `compareErwinAndDatabase` → core `snapshotOfDiagram`/`snapshotFromDescribeText`/`compareSchemaSnapshots`/`formatSchemaComparison`，以可复制 Markdown 展示结果。空输入、模型无法读取、数据库快照无法解析与缺少表名都有明确提示；输入/模式改变即清除旧结果；Clear/Close 行为与 51 locale 文案齐备。测试设置当前方言 postgres（默认空图是 generic）；DDL 路径验证 `INT` 归一化为 `INTEGER`，仅报告 `foreign_key.missing`（既有 SQL 导入器不重建 `ALTER TABLE` 外键，属已记录边界，不作“全部 clean”宣称）。
+3. **菜单、对话框 store、编辑器接线**：`editor-menu.ts` 新增 `file:compare-erwin` → `openDialog("erwinCompare")`；`stores/dialogs.ts` 增加 `erwinCompare` / `erwinCompareOpen` / open/close/closeAll 分支；`EditorDialogs.vue` 渲染新对话框并把 `update:open` 转为 `update:erwinCompareOpen`；`EditorLayout.vue` 使用 `v-model:erwin-compare-open`；`Header/types.ts` 的 File 菜单增加 `Compare erwin with database`。无 core 业务 API 改动，沿用既有 `11db598` 的 schema/compare 导出。
+4. **本地化**：20 个 `erwin_compare_*` 键（title、scope_note、model_label/hint、choose_file、database_label、mode_describe/ddl、ddl/describe_hint、table_label/placeholder、run、empty、model_error、database_error、table_required、result_title、clean、skipped）写入全部 51 个 locale 文件，均为对应语言真实翻译（skipped 保留 `{{count}}`），既有键复用 `close`/`clear`/`wizard_format_erwin` 等。新增测试 `ErwinCompareDialog.test.ts` 与菜单用例，`tests`/`i18n` 均通过。
+5. **文档与不支持项**：`docs/superpowers/specs/2026-10-26-erwin-type-system-design.md` §16.4 将二进制 `.erwin`、宏展开、UDP、Volumetrics、Business Terms、导出回 erwin 的当前状态写明，并补实现注记：未知节点/UDP/Volumetrics/Business Terms 当前按白名单忽略且不进入图，不生成 `invalidMarkers`；§16.5 增加同一实现现状说明，避免把早期理想当成已交付行为。`README.md` 能力清单/待办与 `packages/core/README.md`（erwin 解析、快照、compare 用法与限制）、`CHANGELOG.md` Unreleased 同步；类型系统说明、完整文档索引等 P3 其余项仍未宣称完成。
+6. **验证（提交前工作树实测）**：
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - 定向：`erwin-fixtures.test.ts` 10/10；`ErwinCompare/`（helper 4 + dialog 4）8/8；`editor-menu.test.ts` 19/19；`i18n/index.test.ts` 13/13；全部 erwin 测试 100 tests / 99 pass / 0 fail（1 个既有缺失 expected 的真实样本 skip 项由总计 1759/1758 体现）。
+   - `pnpm test` 退出码 0：175 spec files，`tests 1759` / `suites 261` / `pass 1758` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10222.017 ms；唯一 skip 仍为既有 DEVSV_MessageCenter fixture）；完整 `pnpm build` 后复跑同样退出 0、计数一致（10378.6218 ms）。
+   - `pnpm run build:packages` 退出码 0：SDK build finished: 104 components, 51 locales, 17 stylesheets, index.js 1040 bytes。
+   - `git diff --check` 通过（仅既有 locale 文件的 CRLF 提示，无空白错误）；新增组件 201 行，helper 108 行。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build` 退出码 0：Turbo 4 successful / 4 total（core、SDK、独立 App、embed example），0 cached，1m13.202s；应用与示例均完成 Vite 生产构建。
+   - `pnpm e2e` 退出码 0：Chromium 55 passed（1.3m），既有编辑器、导入导出、存储与性能回归全过；新对话框由 4 个 Vue 组件测试覆盖。等待独立审查，不合并 main。
+
+**边界确认**：P8b 的 `importSql(sql)` 直接整图替换、不走向导/不可撤销，以及宿主自行监听 `drop` 时需 `stopPropagation()`，已在既有 `docs/import-and-merge-design.md` §9.3 与 `README.md` P8b 条目说明；本次只读比对不改这两处行为，也不改 `importSql` 或拖拽处理。
+
+### P2b 二次修复（t51，2026-12-21，分支 `p2b/erwin-compare`）
+
+修复复审 P2B-R2-01 / P2B-R2-02。改动仍在既有分支，未合并 main、未推送。
+
+1. **P2B-R2-01 参数优先级**：`packages/core/src/types/resolve.ts` 的 `domainPhysical` 分支按 spec §4.1 改为 `domainPhysical.params < family 默认 < domain.params < attribute.params`；物理方言形状只选择物理类型与物化标志，其携带参数位于最低层。`familyMapping` 分支原有顺序一致。`resolve.test.ts` 新增三层回归：域 `{12,4}` 压过物理映射 `{19,2}`、属性仅覆盖 `precision:24` 时保留域 `scale:4`、无物理映射的方言仍以域参数覆盖族默认。
+2. **P2B-R2-02 元数据往返**：`erwin/ddl-roundtrip.test.ts` 标题改为真正覆盖注释与键名；在原有七方言零漂移快照断言之外，直接逐表比较 `snapshotOfDiagram` 的表/列注释、主键名、唯一键名列表与外键名列表，避免比较器忽略的元数据被漏掉。调查并修复的缺口：
+   - 导出器：MySQL/MariaDB/PostgreSQL/MSSQL/Generic 命名外键输出 `CONSTRAINT <name>`，SQLite 内联外键同样保留名称；主键/唯一约束及导入器读取已声明名称，未命名时保留旧默认名。表注释缺失但逻辑描述存在时以描述为回退（erwin 逻辑实体说明可往返），MSSQL `MS_Description` 不再把换行改为空格；Oracle 与 Generic 改用标准 `COMMENT ON TABLE/COLUMN`（不再仅输出会被执行器忽略的注释），两者不再重复输出内联字段注释；SQLite 列注释使用显式 `-- drawdb:comment:` 标记保留多行。
+   - 导入器：MySQL/MariaDB 从 `table_options` 读取表注释；MSSQL 新增 `mssql-comments.ts` 从 `sp_addextendedproperty` 的 `MS_Description` 恢复表/列注释；SQLite 新增 `sqlite-comments.ts` 恢复表块注释与带标记的列注释；`generic-comments.ts` 支持跨行/CRLF 与表级 `COMMENT ON TABLE`，Oracle 先提升注释再还原引用标识符。各导入器按 SQL 字符串规则解码双写单引号（MySQL/MariaDB 还反转义双反斜线）；PostgreSQL/MySQL/MariaDB 的列内联注释亦统一解码。Oracle/Generic/MSSQL/SQLite 的命名约束及外键名称在导入后保留，导入类型为 `imported` 的已声明类型原样保留。
+   - 测试：新增 `sql/import/comment-roundtrip.test.ts` 8 例，七方言往返表/列注释（单引号、换行、反斜线、Unicode 及类语句文本），另验证多行 CRLF `COMMENT ON` 提取不吞后续 `CREATE TABLE`。旧 Oracle 导出断言改为要求 `COMMENT ON` 且无旧内联语法；旧解析断言中保留为原始 `''x''` 的注释改为解码后的 `'x'`；命名外键测试期望声明名，SQLite 未命名外键/合成默认名断言不变。
+3. **文档**：同步 `README.md`、`packages/core/README.md`、`CHANGELOG.md` 与本记录，明确七方言注释/键名保留范围与参数优先级；未宣称 P3 其它事项完成。
+4. **验证（最终代码与文档工作树）**：
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - 定向 core（`export/*.test.ts`、`sql/import/*.test.ts`、`erwin/*.test.ts`、`types/*.test.ts`）349 tests / 57 suites / 348 pass / 0 fail / 1 skipped（既有真实样本缺 expected）；其中新增注释往返 8/8、DDL 九场景×七方言 9/9。
+   - 构建前 `pnpm test` 退出码 0：177 spec files，`tests 1783` / `suites 263` / `pass 1782` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（11033.8428 ms；唯一 skip 仍是既有 `DEVSV_MessageCenter.xml` fixture）。
+   - `pnpm run build:packages` 退出码 0：`SDK build finished: 104 components, 51 locales, 17 stylesheets, index.js 1040 bytes`。构建后 `pnpm test` 退出码 0、计数一致（10902.1144 ms）。
+   - `pnpm e2e e2e/erwin-compare.spec.ts` 退出码 0：2 passed（3.7s），保留真实浏览器 Generic 自导出含注释 DDL 的只读比对回归。
+   - `git diff --check` 退出码 0（仅工作副本既有 CRLF 转换提示）。临时探针移至 `sdk-workspace/.tmp-p2b-r2*.mts` 并已删除。等待独立审查，不合并 main。
+
+### P2b 复审修复（t49，2026-12-21，分支 `p2b/erwin-compare`）
+
+修复 t24 reviewer 的 P2B-01～05；以下记录取代上一节中"DDL 路径仅报告 `foreign_key.missing`"的旧边界描述。改动只提交在既有分支，不合并 main、不推送。
+
+1. **P2B-01（DDL 快照外键与方言自比）**：`packages/core/src/erwin/schema.ts` 的 `snapshotOfDiagram` 同时投影规范 `diagram.relationships`（含复合列对、父表、列方向及声明/关系名），按外键 id 与 `table.foreignKeys` 去重不重复输出；无列关系沿用首尾字段。Oracle 快照按导入器词汇归一化 `INT→INTEGER`、`NUMERIC/DECIMAL→NUMBER`、`CHARACTER→CHAR`，并在无原生物理参数时不再写入 `params: undefined` 形状。新增 `packages/core/src/sql/import/type-bridge.ts`、`empty-tables.ts`、`oracle-identifiers.ts`，并改 `parser.ts` 与 mysql/mariadb/mssql/postgres/sqlite/oraclesql 导入器：对匹配方言语法的受支持导出类型保留声明原拼写；Oracle 双引号标识符和 `ALTER TABLE … FOREIGN KEY` 可还原（MariaDB 用同 AST 的 MySQL 语法）；空表通过临时标记列解析后移除；`types/registry.ts` 新增 `canonicalDeclaredTypeName` 保留 SQLite 等未知声明，`types/resolve.ts` 保留 Oracle 域的原生物理参数。新增 `packages/core/src/erwin/ddl-roundtrip.test.ts`，九个手写场景 × 七目标（PostgreSQL/MySQL/MariaDB/MSSQL/SQLite/Oracle SQL/Generic）实际 `exportSQL → importSQL → snapshotOfDiagram` 自比为零漂移且 `summary.clean`；SDK `erwin-compare.test.ts` 的 PostgreSQL 基线改为 `drifts [] / clean: true / no drift`，并新增七方言真实 `exportSQL` 经产品 helper 自比零漂移；保留一个真实长度漂移为负例，错误码用例未弱化。
+2. **P2B-02（Generic 自导入）**：新增 `packages/core/src/sql/import/generic-comments.ts`，在 Generic（MySQL 读语法）解析前抽出自身导出的 `COMMENT ON COLUMN table.column IS '…'` 行，解析成功后按表/列名还原为列注释（含反斜线/引号反转义），不吞掉其它语句。新增 `e2e/erwin-compare.spec.ts` 在真实 Chromium 打开默认 Generic 新图，经编辑器自身 SQL 导入两张含主键、命名外键和四条列注释的表，再由编辑器 `exportSql()` 取得自身 DDL；在只读比对对话框切到 DDL、填入基线 XML 与该 DDL、运行后无错误、显示 `no drift`、无 `column.type_mismatch`/`foreign_key.missing`，且 `getDiagram()` JSON 在比对前后完全相同。
+3. **P2B-03（fixtures 期望真断言）**：`packages/core/src/erwin/erwin-fixtures.test.ts` 新增用例逐份读取全部九份 `.expected.json`，把实际 `scenario/version/report(六计数)/排序表名/snapshotOfDiagram` 经等价 JSON 规范化后与落盘对象做完整 `deepEqual`；`erwin7-baseline.expected.json` 的 `sales_orders` 补齐导入器真实保留的 `comment: "One confirmed purchase"`。`fixtures/erwin/README.md` 改为如实描述逐项深断言与修正的基线注释，并移除了不复存在的临时探针说明。
+4. **P2B-04（菜单本地化）**：`packages/sdk/src/components/Header/MenuBar.vue` 用 `t("erwin_compare_title")` 派生本地化菜单项，保留默认导出；`Header.test.ts` 遍历全部 51 locale 断言该 key 的菜单 label 等于 `localeMessages[locale].erwin_compare_title`，并验证 zh-CN 为「比较 erwin 与数据库」、自 de 恢复 en。
+5. **P2B-05（对话框可访问性）**：`packages/sdk/src/components/ErwinCompare/ErwinCompareDialog.vue` 给 `role="dialog"` 面板加 `tabindex="-1"` 与模板 ref，打开后下一帧聚焦面板；关闭和卸载时仅当触发元素仍连接才恢复焦点。首轮真实浏览器回归暴露 NDropdown 选项卸载后焦点落到 BODY，故 `MenuBar.vue` 在报告选择后先把焦点交还对应 `menu-file` 触发按钮，再由对话框捕获。`ErwinCompareDialog.test.ts` 真实挂载验证打开聚焦、焦点在对话框内部时无需点击即可 Escape 关闭、关闭回到原 opener；`Header.test.ts` 新增 NDropdown 选择后触发按钮保持焦点的回归；浏览器回归验证 Escape 关闭后 `menu-file` 聚焦，重开后对话框重新聚焦。
+6. **文档**：同步 `README.md` P2b 两项交付说明、`packages/core/README.md` 的快照外键/类型归一化与七目标回读、`CHANGELOG.md` Unreleased、`fixtures/erwin/README.md` 与本记录。未宣称 P3 其余事项完成。
+7. **实测门禁（最终代码工作树）**：
+   - 定向：`Header.test.ts` 6 pass；`ErwinCompareDialog.test.ts` 5 pass；`erwin/ddl-roundtrip.test.ts` 9 pass；`erwin/erwin-fixtures.test.ts` 11 pass；`erwin/compare.test.ts` 13 pass；`ErwinCompare/erwin-compare.test.ts` 5 pass；新增 Chromium `e2e/erwin-compare.spec.ts` 2 passed（3.7s）。首次新浏览器用例失败证实了上述菜单焦点问题，修正后重跑通过。
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - `pnpm test` 构建前退出码 0：176 spec files，`tests 1774` / `suites 262` / `pass 1773` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10862.2398 ms；唯一 skip 仍是既有 `DEVSV_MessageCenter.xml` 缺 expected 的真实样本项）。
+   - `pnpm e2e` 退出码 0：Chromium 57 passed（1.3m），即全部既有 55 例加新增 2 例；既有性能 100 表、性能视口、拖拽等均通过。
+   - `pnpm run build:packages` 退出码 0：`SDK build finished: 104 components, 51 locales, 17 stylesheets, index.js 1040 bytes`。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build` 退出码 0：4 successful / 4 total，0 cached，1m10.421s（core、SDK、App、embed example）。
+   - 构建后 `pnpm test` 退出码 0、计数一致（1774 tests / 262 suites / 1773 pass / 1 skipped，10696.5854 ms）；`git diff --check` 退出码 0（仅既有 CRLF 工作副本提示，无空白错误）。提交与干净工作树状态以最终提交记录为准；等待独立复审，不合并 main、不推送。
+
+### P2b 三次修复（t53，2026-12-21，分支 `p2b/erwin-compare`）
+
+修复复审 P2B-R3-01 / 02 / 03；仅改动 core 注释桥接、导出转义、测试与文档，仍提交在既有分支，不合并 main、不推送。以下记录同时校正此前把七方言注释能力概括得过宽的文档措辞。
+
+1. **P2B-R3-01 Generic 列注释只解码一次**：`packages/core/src/sql/import/generic-comments.ts` 在从 `COMMENT ON ... IS '…'` 还原列注释时创建节点并登记到模块内 `WeakSet`，导出 `isRestoredGenericComment`；`packages/core/src/sql/import/mysql.ts` 的 `parseColumn` 对已登记的桥接节点直接读取已解码值，普通 MySQL/MariaDB 内联注释仍按原规则解码一次。结果：连续单引号不会每轮塌缩一层，`C:\data\keys`、`\\server\share`、字面量 `\n` / `\t` 及其与引号相邻组合均原样往返。新增回归用 Generic 自导出再导入直接断言表注释与多行列注释数组精确相等。
+2. **P2B-R3-02 SQLite 表/列注释可逆转义**：`packages/core/src/export/shared.ts` 新增 `escapeSqliteBlockComment` 与 `escapeSqliteCommentLine`，表注释先转义反斜线再把 `*/` 写成 `*\/`；列标记逐行转义反斜线并把真实回车写成 `\r`，保留真实 LF 作为行分隔。`packages/core/src/export/dialect-adapter.ts` 的 SQLite 表块注释使用转义函数；`packages/core/src/sql/import/sqlite-comments.ts` 对称解码表注释与列行，不再用会吞尾随空白的整行 `trim()`（只在识别标记时去掉缩进、按协议移除一个分隔空格），并将物理 CRLF 与注释内容中的 CR 区分。含 `*/`、`/*`、连续/尾部反斜线、字面量 `\r` 与真实 CRLF、尾随空格、空注释行及多行的表/列注释现在生成有效 SQLite DDL 并精确回读（此处指原始 SQL 重导对象；SQLite 图快照对非空白注释空白的保留由后续 t55 修复，见下）；普通 MySQL/MariaDB/其它方言及已支持的注释行为未改。新增两条 SQLite 回归覆盖表与列，另以 400 轮确定性随机串验证 SQLite 双字段与 Generic LF 列注释的可逆性（临时脚本已删除）。
+3. **P2B-R3-03 文档对齐真实边界**：更新 `README.md` 的 P2b 交付项、`CHANGELOG.md` 与 `packages/core/README.md`：明确保留范围为单引号（含连续引号）、LF 换行、反斜线/Windows 路径与 Unicode；MSSQL、Oracle、Generic 将 CRLF 归一为 LF；SQLite 对非空白注释额外保留 CRLF、尾随空白和块注释分隔符文本；仅含空白的注释沿用既有省略或逻辑描述回退；Generic 的 `COMMENT ON` 列值只解码一次。不宣称其它方言也保留 CRLF 或任意空白注释。
+4. **实测门禁（最终代码与文档工作树）**：
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - 定向 `comment-roundtrip.test.ts`、`erwin/ddl-roundtrip.test.ts`、`types/domains.test.ts`：退出码 0，22 tests / 3 suites / 22 pass / 0 fail / 0 skipped；其中注释往返由 8 例扩至 11 例全过。
+   - 构建前 `pnpm test` 退出码 0：177 spec files，`tests 1786` / `suites 263` / `pass 1785` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10830.8329 ms；唯一 skip 仍是既有真实样本缺 expected 项）。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build --force` 退出码 0：4 successful / 4 total，0 cached，1m9.856s。
+   - 构建后 `pnpm test` 退出码 0、计数一致（1786 tests / 263 suites / 1785 pass / 1 skipped，10664.4175 ms）。
+   - `pnpm e2e` 退出码 0：Chromium 57 passed（1.3m），无 failed / flaky / skipped。
+   - `git diff --check` 退出码 0（仅有 `mysql.ts` 既有 CRLF 工作副本提示，无空白错误）；临时探针已删除。等待独立复审，不合并 main、不推送。
+
+### P2b 复审四项修复（t55，2026-12-21，分支 `p2b/erwin-compare`）
+
+修复复审 P2B-R4-01 / 02；仅在既有分支提交，不合并 main、不推送。导出器与 SQL 导入器沿用 t53 的原始空白保留逻辑，本次不改生产导出/导入语法；补齐的是快照投影边界、回归测试与文档。
+
+1. **P2B-R4-01 SQLite 快照保留原始注释空白**：`packages/core/src/erwin/schema.ts` 新增 `projectedComment`，`snapshotOfDiagram` 仅在 `diagram.database === "sqlite"` 时对非空的表/列原始注释逐字节保留（含首尾空格与制表符、CRLF/LF 多行文本、尾随空白与 `*/`/`/*` 文本）。其它方言图快照、数据库目录行、`snapshotOfErwinDocument`（ERwin XML 读取时本就 trim）继续沿用原有空白归一化，不把单方言行为扩大为全局行为。仅含空白的注释仍视为缺失；SQLite 表注释为空/仅空白时继续按原规则回退到逻辑描述，且该回退经 `firstText` 归一化。`compareSchemaSnapshots` 的比较维度未变，不把注释空白当结构漂移。
+2. **P2B-R4-02 文档校准**：`README.md` P2b 交付项、`CHANGELOG.md`、`packages/core/README.md` 现在明确区分原始 SQL 重导对象与快照层边界：SQLite 的原始重导对象及其 `snapshotOfDiagram` 保留非空注释空白；其它方言快照与 ERwin 文档快照仍 trim；仅空白省略/描述回退语义不变。并校准上文 t53 第 2 条“精确回读”的指代仅为原始对象。
+3. **回归覆盖**：`packages/core/src/sql/import/comment-roundtrip.test.ts` 的两条 SQLite 原始回读回归扩展尾随制表符/多行带空白输入，并同时断言 `snapshotOfDiagram(reimported)` 的表/列注释与原始输入逐字节相等。`packages/core/src/erwin/schema.test.ts` 新增快照投影边界用例：SQLite 保留原始首尾空白；其余六方言归一化；空白-only 省略与逻辑描述回退归一化；ERwin 文档快照仍 trim。`packages/core/src/erwin/ddl-roundtrip.test.ts` 新增 SQLite DDL 自比较回归：对带首尾制表符、尾随空格、多行/CRLF 和块分隔符文本的表/列注释，`snapshotOfDiagram(original)`、`exportSQL → importSQL → snapshotOfDiagram(reimported)`、`compareSchemaSnapshots` 均验证原始快照逐字节相等且无漂移、`summary.clean === true`。真实 ERwin fixtures 的既有快照/回读循环不变。
+4. **实测门禁（最终代码与文档工作树）**：
+   - 定向六文件 `comment-roundtrip.test.ts`、`erwin/ddl-roundtrip.test.ts`、`types/domains.test.ts`、`erwin/schema.test.ts`、`erwin/compare.test.ts`、`erwin/erwin-fixtures.test.ts`：退出码 0，61 tests / 16 suites / 61 pass / 0 fail / 0 skipped（1242.5189 ms）。
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - 构建前 `pnpm test` 退出码 0：177 spec files，`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10920.8889 ms；唯一 skip 仍是既有真实样本缺 expected 项）。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build --force` 退出码 0：4 successful / 4 total，0 cached，73.89s。
+   - 构建后 `pnpm test` 退出码 0、计数一致（1788 tests / 264 suites / 1787 pass / 1 skipped，10720.2806 ms）。
+   - `pnpm e2e` 退出码 0：Chromium 57 passed（1.3m），无 failed / flaky / skipped。

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-authored minimal ERwin 7 Standard File: two entities, a PK and one relationship. -->
+<ERwin FileVersion="7.3.1822" Format="ERwin" xmlns="http://www.ca.com/erwin">
+  <EMX:Model>
+    <Entity id="{E-CUSTOMER}" name="Customer">
+      <EntityProps>
+        <Name>Customer</Name>
+        <Physical_Name>customers</Physical_Name>
+        <Comment>People who buy</Comment>
+        <Definition>A party that places orders</Definition>
+      </EntityProps>
+      <Attribute id="{A-CUSTOMER-ID}" name="Customer ID">
+        <AttributeProps>
+          <Name>Customer ID</Name>
+          <Physical_Name>customer_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+          <Comment>Surrogate key</Comment>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-CUSTOMER-EMAIL}" name="Email address">
+        <AttributeProps>
+          <Name>Email address</Name>
+          <Physical_Name>email_address</Physical_Name>
+          <Logical_Data_Type>VARCHAR(120)</Logical_Data_Type>
+          <Physical_Data_Type>VARCHAR(160)</Physical_Data_Type>
+          <Null_Option_Type>0</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Entity id="{E-ORDER}" name="Sales Order">
+      <EntityProps>
+        <Name>Sales Order</Name>
+        <Physical_Name>sales_orders</Physical_Name>
+        <Definition>One confirmed purchase</Definition>
+      </EntityProps>
+      <Attribute id="{A-ORDER-ID}" name="Order ID">
+        <AttributeProps>
+          <Name>Order ID</Name>
+          <Physical_Name>order_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>BIGINT</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-ORDER-CUSTOMER}" name="Ordering customer">
+        <AttributeProps>
+          <Name>Ordering customer</Name>
+          <Physical_Name>customer_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Null_Option_Type>0</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Key_Group id="{K-CUSTOMER-PK}" name="PK_CUSTOMERS">
+      <Key_GroupProps>
+        <Name>PK_CUSTOMERS</Name>
+        <Key_Group_Type>PK</Key_Group_Type>
+        <Physical_Name>PK_CUSTOMERS</Physical_Name>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-CUSTOMER-PK}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-CUSTOMER-ID}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-ORDER-PK}" name="PK_SALES_ORDERS">
+      <Key_GroupProps>
+        <Name>PK_SALES_ORDERS</Name>
+        <Key_Group_Type>PK</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-ORDER-PK}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-ORDER-ID}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-ORDER-FK}" name="FK_SALES_ORDERS_CUSTOMER">
+      <Key_GroupProps>
+        <Name>FK_SALES_ORDERS_CUSTOMER</Name>
+        <Key_Group_Type>FK</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-ORDER-FK}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-ORDER-CUSTOMER}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Relationship id="{R-ORDER-CUSTOMER}" name="Customer places Sales Order">
+      <RelationshipProps>
+        <Name>Customer places Sales Order</Name>
+        <Physical_Name>FK_SALES_ORDERS_CUSTOMER</Physical_Name>
+        <Cardinality>-3</Cardinality>
+        <Parent_Entity_Ref>{E-CUSTOMER}</Parent_Entity_Ref>
+        <Child_Entity_Ref>{E-ORDER}</Child_Entity_Ref>
+        <Key_Group_Ref>{K-ORDER-FK}</Key_Group_Ref>
+      </RelationshipProps>
+    </Relationship>
+  </EMX:Model>
+</ERwin>
