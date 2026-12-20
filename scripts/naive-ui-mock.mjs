@@ -238,6 +238,14 @@ export const NButtonGroup = createContainerComponent("NButtonGroup");
 export const NConfigProvider = createContainerComponent("NConfigProvider");
 export const NGlobalStyle = createMockComponent("NGlobalStyle");
 
+// The built-in themes of Naive UI are plain objects, and the editor hands
+// one of them to `NConfigProvider`. The styles of the library are not loaded
+// in the jsdom specifications, so the mocks are empty theme objects; they are
+// two distinct, frozen values so a spec can tell which theme the editor
+// selected without the library's style machinery.
+export const lightTheme = Object.freeze({});
+export const darkTheme = Object.freeze({});
+
 // VueDraggable mock: renders a div with the default slot, emits "end" on demand.
 export const VueDraggable = {
   name: "VueDraggable",
@@ -279,4 +287,3 @@ export const naive = {
     app.component("VueDraggable", VueDraggable);
   },
 };
-

@@ -807,3 +807,18 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
 4. **其余 6 方言静默丢弃 `diagram.types` = §8/§9 验收项**：spec §8 明文禁止静默丢弃（「要么物化、要么 inline 展开 + 留痕」），但这是新体系的要求，不追溯 v0.2；现在给 6 个导出器打注释补丁会在 §9 重构时变成迁移债务，记为 §8/§9 的验收标准。
 
 `postgres.ts` 的悬置注释（原「the choice of the next phase」）已改为指向本裁决。
+
+## P0 测试门禁恢复（2026-12-20，分支 p0/test-gate）
+
+按 README 待办清单 P0 第 1 条修复测试运行器对 `naive-ui` 的解析；本阶段只改测试加载器与 mock，业务源码与 spec 未改。
+
+1. **复现与根因**：从 main `fc6b2e5` 切出 `p0/test-gate`。修复前 `pnpm test` 退出码 1：运行器已枚举 154 个 spec，但导入 `packages/sdk/src/components/Canvas/ContextMenu.vue` 时 Node 22.23.0 抛 `SyntaxError: The requested module 'naive-ui' does not provide an export named 'NDropdown'`，全量在 SDK 开始前中止（只有 core 的 60 个 spec 能完成）。`naive-ui` 的入口对 ESM 加载器没有可静态识别的命名导出；规格早已用 `scripts/naive-ui-mock.mjs` 挂载组件，但被测模块本身仍解析到真实库。
+2. **修复**：
+   - `scripts/ts-resolver.mjs`：注册的 resolve hook 把裸说明符 `naive-ui` 指向 `scripts/naive-ui-mock.mjs`（`format: "module"`），源码 SFC 与 `packages/sdk/dist` 的构建产物走同一解析；`@drawdb/core`、`@drawdb/vue-sdk` 的现有映射不动。
+   - `scripts/naive-ui-mock.mjs`：补齐 `DrawDBEditor.vue` 导入的 `darkTheme` / `lightTheme` 命名导出（两个互不相同的冻结主题占位对象；`NConfigProvider` / `NGlobalStyle` 及全部组件 mock 原有）；`scripts/naive-ui-mock.d.mts` 同步声明。核对 `packages/{sdk,app}/src`、`packages/{sdk,app}/dist`、`examples` 中所有 `naive-ui` 命名导入，运行时需要的导出均已提供（`DropdownOption` 是纯类型导入，编译时擦除）。
+   - 没有修改任何业务源码，没有跳过、删改或削弱 spec。
+3. **实测**：
+   - `pnpm test`：**退出码 0**；`Running 154 spec file(s) in a single process.`；`# tests 1486`、`# suites 230`、`# pass 1485`、`# fail 0`、`# cancelled 0`、`# skipped 1`、`# todo 0`（duration 8392.4351 ms）。唯一 skip 是 core 既有的 `DEVSV_MessageCenter.xml matches DEVSV_MessageCenter.expected.json # SKIP`，与本次无关。`pnpm run build:packages` 之后重跑全量计数一致；`scripts/verify-artifacts.test.ts` 的 6 例全过，含「the built SDK exposes the editor component」与「the built SDK renders the editor」。修复前的 README 核查记录：只跑完 core 的 60 个 spec（569 pass / 1 skipped / 0 fail），全量失败。
+   - `pnpm typecheck`：**退出码 0**，core / SDK / app / examples(vue-embed) / e2e 五段无错误。
+   - `pnpm run build:packages`：**退出码 0**；core `tsc -p tsconfig.build.json` 成功，SDK `vue-tsc -p tsconfig.build.json --noCheck && node ../../scripts/build-sdk.mjs` 输出 `SDK build finished: 97 components, 51 locales, 14 stylesheets, index.js 1040 bytes`。
+   - `pnpm e2e`：**退出码 1，未通过**；Playwright chromium 55 例：**53 passed / 2 failed**（5.5m），浏览器与 webServer 均可启动，非环境阻塞。两例失败均在 `e2e/performance.spec.ts`：`draws a hundred tables`（:39）与 `only draws the tables that lie inside of the viewport`（:63）。两例都是 `Test timeout of 120000ms exceeded`，卡在 `addTables()` 的 `page.getByTestId("toolbar-zoom-reset").click()`（`performance.spec.ts:35`，分别由 :43 / :67 调用）：添加 100 张表后点击 `toolbar-layout-grid` 触发了「大图布局确认」对话框（`data-testid="layout-confirm"`, `aria-label="Layout a large diagram?"`，遮罩 `_overlay_cxtdp_213` / 内部 `_dialog_cxtdp_235`），遮罩拦截了对工具栏按钮的点击，而 `addTables` 没有确认或取消该框。这是既有 e2e 辅助函数与已交付的 >50 表布局确认交互不一致，与本分支的测试加载器/mock 改动无关（本分支未改应用代码或 e2e）。P0 的 e2e 复跑项仍待单独修复（更新性能用例的 helper 或确认产品约定），不计为通过。

@@ -15,6 +15,12 @@ export const NButton: Component;
 /** The mock of a container of Naive UI components. */
 export const NButtonGroup: Component;
 
+/** The mock of a built-in Naive UI theme handed to the config provider. */
+export const darkTheme: Record<string, unknown>;
+
+/** The mock of a built-in Naive UI theme handed to the config provider. */
+export const lightTheme: Record<string, unknown>;
+
 /** The plugin that registers every mock on the application. */
 export function createMockComponent(name: string): Component;
 
