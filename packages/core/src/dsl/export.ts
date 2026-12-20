@@ -239,7 +239,7 @@ export function exportDsl(
       notes: diagram.notes ?? [],
       views: diagram.views ?? [],
       enums: diagram.enums ?? [],
-      areas: diagram.subjectAreas ?? diagram.areas ?? [],
+      areas: diagram.areas ?? diagram.subjectAreas ?? [],
     },
   });
 }

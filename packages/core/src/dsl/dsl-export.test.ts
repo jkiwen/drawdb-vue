@@ -1055,3 +1055,387 @@ describe("DSL dialect generator and seven-dialect equivalence", () => {
     }
   });
 });
+
+describe("P1c repair: areas precedence and deep DSL validation", () => {
+  const area = (id: string, name: string): Area => ({
+    id,
+    name,
+    x: 1,
+    y: 2,
+    width: 300,
+    height: 200,
+  });
+
+  it("exports and round-trips live areas even when subjectAreas is the default empty array", () => {
+    const diagram = createEmptyDiagram({ database: "postgres" });
+    const live = area("a_live", "Live area");
+    assert.deepEqual(diagram.subjectAreas, [], "the default diagram keeps its empty subjectAreas");
+    diagram.areas = [live];
+
+    const document = exportDsl(diagram);
+    assert.deepEqual(document.collections.areas, [live]);
+    const imported = importDsl(document);
+    assert.deepEqual(imported.subjectAreas, [live]);
+    assert.deepEqual(exportDsl(imported).collections.areas, [live]);
+  });
+
+  it("prefers areas when both fields are present, including an explicit empty areas list", () => {
+    const diagram = createEmptyDiagram();
+    const old = area("a_old", "Stale subjectAreas");
+    const live = area("a_new", "Live areas");
+    diagram.subjectAreas = [old];
+    diagram.areas = [live];
+    const preferred = exportDsl(diagram);
+    assert.deepEqual(preferred.collections.areas, [live]);
+    const imported = importDsl(preferred);
+    assert.deepEqual(imported.subjectAreas, [live]);
+    assert.deepEqual(exportDsl(imported).collections.areas, [live]);
+
+    diagram.areas = [];
+    const explicitlyEmpty = exportDsl(diagram);
+    assert.deepEqual(explicitlyEmpty.collections.areas, []);
+    assert.deepEqual(exportDsl(importDsl(explicitlyEmpty)).collections.areas, []);
+  });
+
+  it("still falls back to subjectAreas when the legacy areas alias is absent", () => {
+    const diagram = createEmptyDiagram();
+    const subjectArea = area("a_subject", "Subject area");
+    diagram.subjectAreas = [subjectArea];
+    assert.equal(diagram.areas, undefined);
+    assert.deepEqual(exportDsl(diagram).collections.areas, [subjectArea]);
+  });
+
+  it("accepts complete view metadata and preserves it through import", () => {
+    const document = JSON.parse(JSON.stringify(exportDsl(richDiagram())));
+    document.collections.views = [
+      {
+        id: "v_active",
+        name: "active_orders",
+        x: 10,
+        y: 20,
+        width: 320,
+        baseTableId: "t_orders",
+        joins: [
+          {
+            id: "j_customer",
+            type: "left",
+            tableId: "t_customers",
+            on: {
+              leftTableId: "t_orders",
+              leftFieldId: "f_order_customer",
+              rightTableId: "t_customers",
+              rightFieldId: "f_customer_id",
+            },
+          },
+          { type: "inner", tableId: null, on: null },
+        ],
+        columns: [
+          { id: "vc_id", tableId: "t_orders", fieldId: "f_order_id", alias: "order_key" },
+          { id: "vc_literal", tableId: null, fieldId: null, alias: "literal" },
+        ],
+        conditions: [
+          {
+            id: "cond_status",
+            connector: "AND",
+            tableId: "t_orders",
+            fieldId: "f_order_status",
+            operator: "=",
+            value: "draft",
+          },
+          { id: "cond_count", tableId: null, fieldId: null, operator: ">", value: 0 },
+        ],
+        comment: "Only active orders",
+        materialized: false,
+        locked: true,
+        hidden: false,
+        color: "#ffffff",
+        metadata: { note: null, flags: [true, 1, "x"] },
+      },
+    ];
+    const imported = importDsl(document);
+    assert.deepEqual(imported.views, document.collections.views);
+    assert.deepEqual(exportDsl(imported).collections.views, document.collections.views);
+  });
+
+  type MutableDocument = Record<string, any>;
+  function cloneRich(): MutableDocument {
+    return JSON.parse(JSON.stringify(exportDsl(richDiagram()))) as MutableDocument;
+  }
+
+  function rejectsShape(document: unknown, path: string, label: string): void {
+    let thrown: unknown;
+    try {
+      importDsl(document as DslDocument);
+    } catch (error) {
+      thrown = error;
+    }
+    assert.ok(
+      thrown instanceof ImportError,
+      `${label}: expected structured ImportError, got ${String(thrown)}`,
+    );
+    assert.equal(thrown.code, "dsl.invalid_shape", `${label}: code`);
+    assert.ok(
+      thrown.message.startsWith(`Invalid DSL at ${path}:`),
+      `${label}: expected path ${path}, got ${thrown.message}`,
+    );
+  }
+
+  function rejects(
+    label: string,
+    path: string,
+    mutate: (document: MutableDocument) => void,
+  ): void {
+    const document = cloneRich();
+    mutate(document);
+    rejectsShape(document, path, label);
+  }
+
+  it("rejects malformed nested values as ImportError with their failing paths", () => {
+    const reported: Array<[string, string, (d: MutableDocument) => void]> = [
+      ["null physical field", "$.physical.tables[0].fields[0]", (d) => (d.physical.tables[0].fields[0] = null)],
+      ["null index", "$.physical.tables[0].keys.indices[0]", (d) => (d.physical.tables[0].keys.indices[0] = null)],
+      ["null composite", "$.typeSystem.composites[0]", (d) => (d.typeSystem.composites[0] = null)],
+      ["null domain in a layer", "$.scope.layers.diagram.domains.d_status", (d) => (d.scope.layers.diagram.domains.d_status = null)],
+      ["null logical attribute", "$.logical.entities[0].attributes[0]", (d) => (d.logical.entities[0].attributes[0] = null)],
+      ["numeric SQL header", "$.document.sqlHeader", (d) => (d.document.sqlHeader = 42)],
+      ["null scope family mapping", "$.scope.layers.diagram.families.string.mappings.postgres", (d) => (d.scope.layers.diagram.families = { string: { mappings: { postgres: null } } })],
+      ["null effective family", "$.typeSystem.families[0]", (d) => (d.typeSystem.families[0] = null)],
+    ];
+    reported.forEach(([label, path, mutate]) => rejects(label, path, mutate));
+  });
+
+  it("validates scope layers, family overrides and document history fields", () => {
+    const cases: Array<[string, string, (d: MutableDocument) => void]> = [
+      ["layer not object", "$.scope.layers.application", (d) => (d.scope.layers.application = null)],
+      ["bad dialect", "$.scope.dialect", (d) => (d.scope.dialect = "duckdb")],
+      ["family parameter", "$.scope.layers.diagram.families.string.defaultParams.length", (d) => (d.scope.layers.diagram.families = { string: { defaultParams: { length: "8" } } })],
+      ["mapping type", "$.scope.layers.diagram.families.string.mappings.postgres.type", (d) => (d.scope.layers.diagram.families = { string: { mappings: { postgres: { type: 7 } } } })],
+      ["mapping flag", "$.scope.layers.diagram.families.string.mappings.postgres.flags.unsigned", (d) => (d.scope.layers.diagram.families = { string: { mappings: { postgres: { type: "TEXT", flags: { unsigned: "yes" } } } } })],
+      ["scoped domain", "$.scope.layers.workspace.domains.d_bad", (d) => (d.scope.layers.workspace.domains = { d_bad: null })],
+      ["document id", "$.document.id", (d) => (d.document.id = 7)],
+      ["document metadata", "$.document.metadata", (d) => (d.document.metadata = [])],
+      ["non-finite metadata", "$.document.metadata.owner", (d) => (d.document.metadata.owner = Number.NaN)],
+      ["marker reason", "$.document.invalidMarkers[0].reason", (d) => (d.document.invalidMarkers[0].reason = "guessed")],
+      ["marker original", "$.document.invalidMarkers[0].original", (d) => (d.document.invalidMarkers[0].original = 7)],
+      ["import source format", "$.document.imports[0].source.format", (d) => (d.document.imports[0].source.format = "csv")],
+      ["import source bytes", "$.document.imports[0].source.bytes", (d) => (d.document.imports[0].source.bytes = -1)],
+      ["import target kind", "$.document.imports[0].target.kind", (d) => (d.document.imports[0].target.kind = "other")],
+      ["import conflict id", "$.document.imports[0].decisions.conflicts[0].id", (d) => (d.document.imports[0].decisions.conflicts[0].id = 7)],
+      ["import decision", "$.document.imports[0].decisions.registerDomains", (d) => (d.document.imports[0].decisions.registerDomains = "yes")],
+      ["fractional import count", "$.document.imports[0].counts.tables", (d) => (d.document.imports[0].counts.tables = 1.5)],
+      ["audit level", "$.document.imports[0].entries[0].level", (d) => (d.document.imports[0].entries[0].level = "fatal")],
+      ["audit subject kind", "$.document.imports[0].entries[0].subject.kind", (d) => (d.document.imports[0].entries[0].subject = { kind: "index" })],
+      ["import outcome", "$.document.imports[0].outcome", (d) => (d.document.imports[0].outcome = "pending")],
+      ["import error", "$.document.imports[0].error", (d) => (d.document.imports[0].error = 7)],
+      ["view layer", "$.document.viewState.viewLayer", (d) => (d.document.viewState.viewLayer = "both")],
+      ["display mode", "$.document.viewState.displayMode", (d) => (d.document.viewState.displayMode = "grid")],
+      ["view toggle", "$.document.viewState.toggles.indexes", (d) => (d.document.viewState.toggles.indexes = "yes")],
+      ["view override entry", "$.document.viewState.overrides.t_orders", (d) => (d.document.viewState.overrides.t_orders = null)],
+      ["view override toggle", "$.document.viewState.overrides.t_orders.indexes", (d) => (d.document.viewState.overrides.t_orders.indexes = 1)],
+    ];
+    cases.forEach(([label, path, mutate]) => rejects(label, path, mutate));
+  });
+
+  it("validates effective families, domains, composites and enumerations", () => {
+    const cases: Array<[string, string, (d: MutableDocument) => void]> = [
+      ["family parameter element", "$.typeSystem.families[0].params[0]", (d) => (d.typeSystem.families[0].params[0] = null)],
+      ["parameter key", "$.typeSystem.families[0].params[0].key", (d) => (d.typeSystem.families[0].params[0].key = "size")],
+      ["family default parameter", "$.typeSystem.families[0].defaultParams.length", (d) => (d.typeSystem.families[0].defaultParams = { length: "8" })],
+      ["family mapping type", "$.typeSystem.families[0].mappings.postgres.type", (d) => (d.typeSystem.families[0].mappings.postgres.type = 7)],
+      ["family mapping flag", "$.typeSystem.families[0].mappings.postgres.flags.unsigned", (d) => (d.typeSystem.families[0].mappings.postgres.flags = { unsigned: "yes" })],
+      ["family builtin", "$.typeSystem.families[0].builtin", (d) => (d.typeSystem.families[0].builtin = "yes")],
+      ["domain element", "$.typeSystem.domains[1]", (d) => (d.typeSystem.domains[1] = null)],
+      ["domain physical mapping", "$.typeSystem.domains[1].physical.postgres", (d) => (d.typeSystem.domains[1].physical.postgres = null)],
+      ["domain schema", "$.typeSystem.domains[1].physical.postgres.schema", (d) => (d.typeSystem.domains[1].physical.postgres.schema = 7)],
+      ["domain materialization", "$.typeSystem.domains[1].materialization", (d) => (d.typeSystem.domains[1].materialization = "native")],
+      ["domain provenance origin", "$.typeSystem.domains[1].provenance.origin", (d) => (d.typeSystem.domains[1].provenance.origin = "generated")],
+      ["domain provenance dialect", "$.typeSystem.domains[1].provenance.dialect", (d) => (d.typeSystem.domains[1].provenance.dialect = "duckdb")],
+      ["composite field element", "$.typeSystem.composites[0].fields[0]", (d) => (d.typeSystem.composites[0].fields[0] = null)],
+      ["composite field length", "$.typeSystem.composites[0].fields[0].length", (d) => (d.typeSystem.composites[0].fields[0].length = "40")],
+      ["composite field values", "$.typeSystem.composites[0].fields[1].values[0]", (d) => (d.typeSystem.composites[0].fields[1].values = [7])],
+      ["composite field metadata", "$.typeSystem.composites[0].fields[0].metadata", (d) => (d.typeSystem.composites[0].fields[0].metadata = [])],
+      ["composite materialization", "$.typeSystem.composites[0].materialization", (d) => (d.typeSystem.composites[0].materialization = "native")],
+      ["enum element", "$.collections.enums[0]", (d) => (d.collections.enums[0] = null)],
+      ["enum value", "$.collections.enums[0].values[0]", (d) => (d.collections.enums[0].values[0] = 7)],
+      ["enum materialization", "$.collections.enums[0].materialization", (d) => (d.collections.enums[0].materialization = "native")],
+      ["enum provenance origin", "$.collections.enums[0].provenance.origin", (d) => (d.collections.enums[0].provenance.origin = "generated")],
+    ];
+    cases.forEach(([label, path, mutate]) => rejects(label, path, mutate));
+  });
+
+  it("validates every logical entity and attribute member", () => {
+    const base = "$.logical.entities[0]";
+    const attr = `${base}.attributes[0]`;
+    const cases: Array<[string, string, (d: MutableDocument) => void]> = [
+      ["entity element", base, (d) => (d.logical.entities[0] = null)],
+      ["entity table link", `${base}.tableId`, (d) => (d.logical.entities[0].tableId = {})],
+      ["entity description", `${base}.description`, (d) => (d.logical.entities[0].description = 7)],
+      ["entity logicalOnly", `${base}.logicalOnly`, (d) => (d.logical.entities[0].logicalOnly = "no")],
+      ["entity attributes", `${base}.attributes`, (d) => (d.logical.entities[0].attributes = null)],
+      ["attribute element", attr, (d) => (d.logical.entities[0].attributes[0] = null)],
+      ["attribute id", `${attr}.id`, (d) => (d.logical.entities[0].attributes[0].id = 7)],
+      ["attribute name", `${attr}.name`, (d) => (d.logical.entities[0].attributes[0].name = 7)],
+      ["attribute description", `${attr}.description`, (d) => (d.logical.entities[0].attributes[0].description = 7)],
+      ["attribute logical type", `${attr}.logicalType`, (d) => (d.logical.entities[0].attributes[0].logicalType = null)],
+      ["attribute empty logical type", `${attr}.logicalType`, (d) => (d.logical.entities[0].attributes[0].logicalType = {})],
+      ["attribute conflicting type", `${attr}.logicalType`, (d) => (d.logical.entities[0].attributes[0].logicalType = { family: "string", domainId: "d_status" })],
+      ["attribute family", `${attr}.logicalType.family`, (d) => (d.logical.entities[0].attributes[0].logicalType = { family: 7 })],
+      ["attribute domain", `${attr}.logicalType.domainId`, (d) => (d.logical.entities[0].attributes[0].logicalType = { domainId: 7 })],
+      ["attribute parameters", "$.logical.entities[1].attributes[1].params.length", (d) => (d.logical.entities[1].attributes[1].params = { length: "80" })],
+      ["attribute key role", `${attr}.keyRole`, (d) => (d.logical.entities[0].attributes[0].keyRole = "candidate")],
+      ["attribute required", `${attr}.required`, (d) => (d.logical.entities[0].attributes[0].required = "yes")],
+      ["attribute field link", `${attr}.fieldId`, (d) => (d.logical.entities[0].attributes[0].fieldId = 7)],
+      ["attribute logicalOnly", "$.logical.entities[0].attributes[3].logicalOnly", (d) => (d.logical.entities[0].attributes[3].logicalOnly = 1)],
+      ["attribute values", "$.logical.entities[0].attributes[2].values[0]", (d) => (d.logical.entities[0].attributes[2].values = [7])],
+    ];
+    cases.forEach(([label, path, mutate]) => rejects(label, path, mutate));
+  });
+
+  it("validates physical layouts, fields, specs and every key collection", () => {
+    const table = "$.physical.tables[0]";
+    const field = `${table}.fields[0]`;
+    const keys = `${table}.keys`;
+    const cases: Array<[string, string, (d: MutableDocument) => void]> = [
+      ["table element", table, (d) => (d.physical.tables[0] = null)],
+      ["table name", `${table}.name`, (d) => (d.physical.tables[0].name = 7)],
+      ["table coordinate", `${table}.x`, (d) => (d.physical.tables[0].x = "0")],
+      ["table inherits", `${table}.inherits[0]`, (d) => (d.physical.tables[0].inherits = [7])],
+      ["table metadata", `${table}.metadata`, (d) => (d.physical.tables[0].metadata = [])],
+      ["field list", `${table}.fields`, (d) => (d.physical.tables[0].fields = null)],
+      ["field element", field, (d) => (d.physical.tables[0].fields[0] = null)],
+      ["field id", `${field}.id`, (d) => (d.physical.tables[0].fields[0].id = 7)],
+      ["field name", `${field}.name`, (d) => (d.physical.tables[0].fields[0].name = 7)],
+      ["field type object", `${field}.fieldType`, (d) => (d.physical.tables[0].fields[0].fieldType = null)],
+      ["field type name", `${field}.fieldType.type`, (d) => (d.physical.tables[0].fields[0].fieldType.type = 7)],
+      ["field type precision", `${field}.fieldType.precision`, (d) => (d.physical.tables[0].fields[0].fieldType.precision = "0")],
+      ["field type flags", `${field}.fieldType.flags.unsigned`, (d) => (d.physical.tables[0].fields[0].fieldType.flags = { unsigned: "yes" })],
+      ["field source", `${field}.fieldTypeSource`, (d) => (d.physical.tables[0].fields[0].fieldTypeSource = "guess")],
+      ["field default object", `${field}.default`, (d) => (d.physical.tables[0].fields[0].default = {})],
+      ["field default non-finite", "$.physical.tables[0].fields[2].default", (d) => (d.physical.tables[0].fields[2].default = Number.POSITIVE_INFINITY)],
+      ["field check", "$.physical.tables[1].fields[1].check", (d) => (d.physical.tables[1].fields[1].check = 7)],
+      ["field unique", "$.physical.tables[1].fields[1].unique", (d) => (d.physical.tables[1].fields[1].unique = "true")],
+      ["field nullable", "$.physical.tables[0].fields[3].nullable", (d) => (d.physical.tables[0].fields[3].nullable = "no")],
+      ["field notNull", `${field}.notNull`, (d) => (d.physical.tables[0].fields[0].notNull = 0)],
+      ["field unsigned", "$.physical.tables[0].fields[1].unsigned", (d) => (d.physical.tables[0].fields[1].unsigned = "yes")],
+      ["field increment", `${field}.increment`, (d) => (d.physical.tables[0].fields[0].increment = 1)],
+      ["field values", "$.physical.tables[1].fields[1].values[0]", (d) => (d.physical.tables[1].fields[1].values = [false])],
+      ["field metadata", "$.physical.tables[0].fields[0].metadata.bad", (d) => (d.physical.tables[0].fields[0].metadata = { bad: 1n })],
+      ["keys object", `${keys}`, (d) => (d.physical.tables[0].keys = null)],
+      ["primary key object", `${keys}.primaryKey`, (d) => (d.physical.tables[0].keys.primaryKey = null)],
+      ["primary key columns", `${keys}.primaryKey.columns`, (d) => (d.physical.tables[0].keys.primaryKey.columns = null)],
+      ["primary key column", `${keys}.primaryKey.columns[0]`, (d) => (d.physical.tables[0].keys.primaryKey.columns[0] = null)],
+      ["primary key field id", `${keys}.primaryKey.columns[0].fieldId`, (d) => (d.physical.tables[0].keys.primaryKey.columns[0].fieldId = {})],
+      ["primary key order", "$.physical.tables[1].keys.primaryKey.columns[0].order", (d) => (d.physical.tables[1].keys.primaryKey.columns[0].order = "up")],
+      ["index expression", `${keys}.indices[0].columns[0].expression`, (d) => (d.physical.tables[0].keys.indices[0].columns[0].expression = 7)],
+      ["primary key index link", `${keys}.primaryKey.indexId`, (d) => (d.physical.tables[0].keys.primaryKey.indexId = 7)],
+      ["unique key element", `${keys}.uniqueKeys[0]`, (d) => (d.physical.tables[0].keys.uniqueKeys[0] = null)],
+      ["unique key name", `${keys}.uniqueKeys[0].name`, (d) => (d.physical.tables[0].keys.uniqueKeys[0].name = 7)],
+      ["unique key columns", `${keys}.uniqueKeys[0].columns`, (d) => (d.physical.tables[0].keys.uniqueKeys[0].columns = null)],
+      ["foreign key element", `${keys}.foreignKeys[0]`, (d) => (d.physical.tables[0].keys.foreignKeys[0] = null)],
+      ["foreign key relationship link", `${keys}.foreignKeys[0].relationshipId`, (d) => (d.physical.tables[0].keys.foreignKeys[0].relationshipId = 7)],
+      ["index element", `${keys}.indices[0]`, (d) => (d.physical.tables[0].keys.indices[0] = null)],
+      ["index name", `${keys}.indices[0].name`, (d) => (d.physical.tables[0].keys.indices[0].name = 7)],
+      ["index unique", `${keys}.indices[0].unique`, (d) => (d.physical.tables[0].keys.indices[0].unique = "yes")],
+      ["index type", `${keys}.indices[0].type`, (d) => (d.physical.tables[0].keys.indices[0].type = "bitmap")],
+      ["index where", `${keys}.indices[0].where`, (d) => (d.physical.tables[0].keys.indices[0].where = 7)],
+      ["index include", `${keys}.indices[0].include[0]`, (d) => (d.physical.tables[0].keys.indices[0].include = [{}])],
+      ["index comment", `${keys}.indices[0].comment`, (d) => (d.physical.tables[0].keys.indices[0].comment = 7)],
+      ["index relationship link", `${keys}.indices[0].supportsRelationshipId`, (d) => (d.physical.tables[0].keys.indices[0].supportsRelationshipId = 7)],
+    ];
+    cases.forEach(([label, path, mutate]) => rejects(label, path, mutate));
+  });
+
+  it("validates relationships, notes and areas", () => {
+    const cases: Array<[string, string, (d: MutableDocument) => void]> = [
+      ["physical relationship element", "$.relationships.physical[0]", (d) => (d.relationships.physical[0] = null)],
+      ["physical relationship start", "$.relationships.physical[0].startTableId", (d) => (d.relationships.physical[0].startTableId = {})],
+      ["relationship field pair element", "$.relationships.physical[0].fields[0]", (d) => (d.relationships.physical[0].fields[0] = null)],
+      ["relationship field pair end", "$.relationships.physical[0].fields[0].endFieldId", (d) => (d.relationships.physical[0].fields[0].endFieldId = {})],
+      ["logical relationship element", "$.relationships.logical[0]", (d) => (d.relationships.logical[0] = null)],
+      ["logical relationship type", "$.relationships.logical[0].relationshipType", (d) => (d.relationships.logical[0].relationshipType = "odd")],
+      ["logical relationship pending", "$.relationships.logical[0].physicalPending", (d) => (d.relationships.logical[0].physicalPending = "no")],
+      ["note element", "$.collections.notes[0]", (d) => (d.collections.notes[0] = null)],
+      ["note title", "$.collections.notes[0].title", (d) => (d.collections.notes[0].title = 7)],
+      ["note content", "$.collections.notes[0].content", (d) => (d.collections.notes[0].content = 7)],
+      ["note metadata", "$.collections.notes[0].metadata.author", (d) => (d.collections.notes[0].metadata.author = () => "x")],
+      ["area element", "$.collections.areas[0]", (d) => (d.collections.areas[0] = null)],
+      ["area opacity", "$.collections.areas[0].opacity", (d) => (d.collections.areas[0].opacity = "0.5")],
+      ["area collapsed", "$.collections.areas[0].collapsed", (d) => (d.collections.areas[0].collapsed = 1)],
+      ["area width", "$.collections.areas[0].width", (d) => (d.collections.areas[0].width = "640")],
+    ];
+    cases.forEach(([label, path, mutate]) => rejects(label, path, mutate));
+  });
+
+  it("validates view joins, columns, conditions and metadata", () => {
+    const withView = (): MutableDocument => {
+      const document = cloneRich();
+      document.collections.views = [
+        {
+          id: "v_validation",
+          name: "validation_view",
+          x: 0,
+          y: 0,
+          joins: [
+            {
+              id: "j1",
+              type: "left",
+              tableId: null,
+              on: { leftTableId: "t", leftFieldId: "f", rightFieldId: "g" },
+            },
+          ],
+          columns: [{ id: "vc1", tableId: null, fieldId: "f", alias: "value" }],
+          conditions: [
+            { id: "c1", connector: "AND", tableId: "t", fieldId: "f", operator: "=", value: "x" },
+          ],
+        },
+      ];
+      return document;
+    };
+    const cases: Array<[string, string, (d: MutableDocument) => void]> = [
+      ["view element", "$.collections.views[0]", (d) => (d.collections.views[0] = null)],
+      ["view id", "$.collections.views[0].id", (d) => (d.collections.views[0].id = {})],
+      ["view name", "$.collections.views[0].name", (d) => (d.collections.views[0].name = 7)],
+      ["view base table", "$.collections.views[0].baseTableId", (d) => (d.collections.views[0].baseTableId = {})],
+      ["view joins", "$.collections.views[0].joins", (d) => (d.collections.views[0].joins = {})],
+      ["view join element", "$.collections.views[0].joins[0]", (d) => (d.collections.views[0].joins[0] = null)],
+      ["view join id", "$.collections.views[0].joins[0].id", (d) => (d.collections.views[0].joins[0].id = {})],
+      ["view join type", "$.collections.views[0].joins[0].type", (d) => (d.collections.views[0].joins[0].type = 7)],
+      ["view join table", "$.collections.views[0].joins[0].tableId", (d) => (d.collections.views[0].joins[0].tableId = {})],
+      ["view join on", "$.collections.views[0].joins[0].on", (d) => (d.collections.views[0].joins[0].on = 7)],
+      ["view join required field", "$.collections.views[0].joins[0].on.rightFieldId", (d) => (d.collections.views[0].joins[0].on = { leftTableId: "t", leftFieldId: "f" })],
+      ["view join left field", "$.collections.views[0].joins[0].on.leftFieldId", (d) => (d.collections.views[0].joins[0].on.leftFieldId = {})],
+      ["view columns", "$.collections.views[0].columns[0]", (d) => (d.collections.views[0].columns = [null])],
+      ["view column id", "$.collections.views[0].columns[0].id", (d) => (d.collections.views[0].columns[0].id = {})],
+      ["view column table", "$.collections.views[0].columns[0].tableId", (d) => (d.collections.views[0].columns[0].tableId = {})],
+      ["view column field", "$.collections.views[0].columns[0].fieldId", (d) => (d.collections.views[0].columns[0].fieldId = {})],
+      ["view column alias", "$.collections.views[0].columns[0].alias", (d) => (d.collections.views[0].columns[0].alias = 7)],
+      ["view conditions", "$.collections.views[0].conditions[0]", (d) => (d.collections.views[0].conditions = [null])],
+      ["view condition connector", "$.collections.views[0].conditions[0].connector", (d) => (d.collections.views[0].conditions[0].connector = 7)],
+      ["view condition operator", "$.collections.views[0].conditions[0].operator", (d) => (d.collections.views[0].conditions[0].operator = 7)],
+      ["view condition value", "$.collections.views[0].conditions[0].value", (d) => (d.collections.views[0].conditions[0].value = {})],
+      ["view materialized", "$.collections.views[0].materialized", (d) => (d.collections.views[0].materialized = "yes")],
+      ["view locked", "$.collections.views[0].locked", (d) => (d.collections.views[0].locked = 1)],
+      ["view metadata", "$.collections.views[0].metadata.bad", (d) => (d.collections.views[0].metadata = { bad: Number.NaN })],
+    ];
+    cases.forEach(([label, path, mutate]) => {
+      const document = withView();
+      mutate(document);
+      rejectsShape(document, path, label);
+    });
+  });
+
+  it("rejects circular and non-JSON metadata without overflowing the stack", () => {
+    const circular = cloneRich();
+    circular.document.metadata.self = circular.document.metadata;
+    rejectsShape(circular, "$.document.metadata.self", "circular metadata");
+
+    const nonFinite = cloneRich();
+    nonFinite.collections.notes[0].metadata.depth = Number.NEGATIVE_INFINITY;
+    rejectsShape(
+      nonFinite,
+      "$.collections.notes[0].metadata.depth",
+      "non-finite note metadata",
+    );
+  });
+
+});
