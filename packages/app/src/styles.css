@@ -50,6 +50,22 @@
   color-scheme: light;
 }
 
+/* The application shell mirrors the user's theme preference on the root. */
+:root.theme-dark {
+  --surface: #18181b;
+  --surface-muted: #111113;
+  --surface-raised: #202024;
+  --surface-hover: #27272a;
+  --border: #3f3f46;
+  --border-strong: #52525b;
+  --text: #e4e4e7;
+  --muted: #a1a1aa;
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --danger: #f87171;
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -305,7 +321,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 380px;
+  width: min(460px, 94vw);
+  max-height: 90vh;
+  overflow-y: auto;
   padding: 18px 20px;
   border: 1px solid var(--border);
   border-radius: 10px;

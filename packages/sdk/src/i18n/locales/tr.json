@@ -669,5 +669,17 @@
   "type_system_scope_application": "Uygulama",
   "type_system_scope_diagram": "Diyagram",
   "type_system_scope_hint": "İç kapsamlar dış kapsamlardan devralır.",
-  "type_system_scope_workspace": "Çalışma alanı"
+  "type_system_scope_workspace": "Çalışma alanı",
+  "pref_font_size": "Yazı tipi boyutu",
+  "pref_grid_size": "Izgara boyutu",
+  "pref_shortcuts_readonly": "Kısayollar yalnızca başvuru için gösterilir; yeniden atama henüz kullanılamıyor.",
+  "shortcut_toggle_left_panel": "Sol paneli aç/kapat",
+  "shortcut_toggle_right_panel": "Sağ paneli aç/kapat",
+  "shortcut_toggle_bottom_panel": "Alt paneli aç/kapat",
+  "print_layout_flow": "Okuma sırası",
+  "print_layout_canvas": "Tuval 1:1",
+  "print_watermark": "Filigran",
+  "print_export_pdf": "PDF olarak dışa aktar",
+  "print_pdf_hint": "Tarayıcının yazdırma iletişim kutusunda “PDF olarak kaydet” seçeneğini seçin.",
+  "untitled_diagram": "Adsız diyagram"
 }

@@ -669,5 +669,17 @@
   "type_system_scope_application": "Applicatie",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "Binnenste bereiken erven van buitenste bereiken.",
-  "type_system_scope_workspace": "Werkruimte"
+  "type_system_scope_workspace": "Werkruimte",
+  "pref_font_size": "Lettergrootte",
+  "pref_grid_size": "Rastergrootte",
+  "pref_shortcuts_readonly": "Sneltoetsen worden ter informatie getoond; opnieuw toewijzen is nog niet beschikbaar.",
+  "shortcut_toggle_left_panel": "Linkerpaneel wisselen",
+  "shortcut_toggle_right_panel": "Rechterpaneel wisselen",
+  "shortcut_toggle_bottom_panel": "Onderpaneel wisselen",
+  "print_layout_flow": "Leesvolgorde",
+  "print_layout_canvas": "Tekenveld 1:1",
+  "print_watermark": "Watermerk",
+  "print_export_pdf": "Exporteren als pdf",
+  "print_pdf_hint": "Kies ‘Opslaan als pdf’ in het afdrukvenster van de browser.",
+  "untitled_diagram": "Diagram zonder titel"
 }

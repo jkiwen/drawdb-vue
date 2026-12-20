@@ -669,5 +669,17 @@
   "type_system_scope_application": "பயன்பாடு",
   "type_system_scope_diagram": "வரைபடம்",
   "type_system_scope_hint": "உள் எல்லைகள் வெளி எல்லைகளிலிருந்து மரபுரிமையாகப் பெறுகின்றன.",
-  "type_system_scope_workspace": "பணியிடம்"
+  "type_system_scope_workspace": "பணியிடம்",
+  "pref_font_size": "எழுத்துரு அளவு",
+  "pref_grid_size": "கட்ட அளவு",
+  "pref_shortcuts_readonly": "குறுக்குவழிகள் குறிப்புக்காக மட்டுமே காட்டப்படுகின்றன; மறுஒதுக்கீடு இன்னும் கிடைக்கவில்லை.",
+  "shortcut_toggle_left_panel": "இடது பேனலை நிலைமாற்று",
+  "shortcut_toggle_right_panel": "வலது பேனலை நிலைமாற்று",
+  "shortcut_toggle_bottom_panel": "கீழ் பேனலை நிலைமாற்று",
+  "print_layout_flow": "வாசிப்பு வரிசை",
+  "print_layout_canvas": "கேன்வாஸ் 1:1",
+  "print_watermark": "நீர்ச்சுவடு",
+  "print_export_pdf": "PDF ஆக ஏற்றுமதி செய்",
+  "print_pdf_hint": "உலாவியின் அச்சு உரையாடலில் “PDF ஆகச் சேமி” என்பதைத் தேர்ந்தெடுக்கவும்.",
+  "untitled_diagram": "பெயரில்லாத வரைபடம்"
 }

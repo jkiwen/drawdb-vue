@@ -669,5 +669,17 @@
   "type_system_scope_application": "Aplicação",
   "type_system_scope_diagram": "Diagrama",
   "type_system_scope_hint": "Escopos internos herdam dos externos.",
-  "type_system_scope_workspace": "Espaço de trabalho"
+  "type_system_scope_workspace": "Espaço de trabalho",
+  "pref_font_size": "Tamanho da fonte",
+  "pref_grid_size": "Tamanho da grade",
+  "pref_shortcuts_readonly": "Os atalhos são exibidos apenas como referência; a reatribuição ainda não está disponível.",
+  "shortcut_toggle_left_panel": "Alternar painel esquerdo",
+  "shortcut_toggle_right_panel": "Alternar painel direito",
+  "shortcut_toggle_bottom_panel": "Alternar painel inferior",
+  "print_layout_flow": "Ordem de leitura",
+  "print_layout_canvas": "Canvas 1:1",
+  "print_watermark": "Marca-d'água",
+  "print_export_pdf": "Exportar como PDF",
+  "print_pdf_hint": "Na caixa de diálogo de impressão do navegador, escolha “Salvar como PDF”.",
+  "untitled_diagram": "Diagrama sem título"
 }

@@ -212,12 +212,24 @@ describe("DrawDBEditor", () => {
     mountEditor({
       storage: adapter,
       autoSave: true,
+      autoSaveInterval: 500,
+      initialValue: diagramFixture(),
+    });
+    await new Promise((resolve) => setTimeout(resolve, 560));
+    const stored = await adapter.list();
+    assert.equal(stored.length, 1);
+  });
+
+  it("does not start high-frequency saves for an interval below the minimum", async () => {
+    const adapter = new MemoryStorageAdapter();
+    mountEditor({
+      storage: adapter,
+      autoSave: true,
       autoSaveInterval: 10,
       initialValue: diagramFixture(),
     });
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    const stored = await adapter.list();
-    assert.equal(stored.length, 1);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    assert.equal((await adapter.list()).length, 0);
   });
 
   it("activates the plugins and gives them the stores", async () => {

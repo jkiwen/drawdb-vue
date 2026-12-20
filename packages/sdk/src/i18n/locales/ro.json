@@ -669,5 +669,17 @@
   "type_system_scope_application": "Aplicație",
   "type_system_scope_diagram": "Diagramă",
   "type_system_scope_hint": "Domeniile interne moștenesc de la cele externe.",
-  "type_system_scope_workspace": "Spațiu de lucru"
+  "type_system_scope_workspace": "Spațiu de lucru",
+  "pref_font_size": "Dimensiunea fontului",
+  "pref_grid_size": "Dimensiunea grilei",
+  "pref_shortcuts_readonly": "Comenzile rapide sunt afișate doar ca referință; reatribuirea nu este încă disponibilă.",
+  "shortcut_toggle_left_panel": "Comută panoul din stânga",
+  "shortcut_toggle_right_panel": "Comută panoul din dreapta",
+  "shortcut_toggle_bottom_panel": "Comută panoul de jos",
+  "print_layout_flow": "Ordinea citirii",
+  "print_layout_canvas": "Pânză 1:1",
+  "print_watermark": "Filigran",
+  "print_export_pdf": "Exportă ca PDF",
+  "print_pdf_hint": "În dialogul de imprimare al browserului, alegeți „Salvați ca PDF”.",
+  "untitled_diagram": "Diagramă fără titlu"
 }

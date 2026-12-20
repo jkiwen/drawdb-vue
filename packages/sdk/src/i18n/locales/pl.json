@@ -669,5 +669,17 @@
   "type_system_scope_application": "Aplikacja",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "Wewnętrzne zakresy dziedziczą po zewnętrznych.",
-  "type_system_scope_workspace": "Obszar roboczy"
+  "type_system_scope_workspace": "Obszar roboczy",
+  "pref_font_size": "Rozmiar czcionki",
+  "pref_grid_size": "Rozmiar siatki",
+  "pref_shortcuts_readonly": "Skróty są wyświetlane wyłącznie informacyjnie; ponowne przypisywanie nie jest jeszcze dostępne.",
+  "shortcut_toggle_left_panel": "Przełącz lewy panel",
+  "shortcut_toggle_right_panel": "Przełącz prawy panel",
+  "shortcut_toggle_bottom_panel": "Przełącz dolny panel",
+  "print_layout_flow": "Kolejność czytania",
+  "print_layout_canvas": "Płótno 1:1",
+  "print_watermark": "Znak wodny",
+  "print_export_pdf": "Eksportuj jako PDF",
+  "print_pdf_hint": "W oknie drukowania przeglądarki wybierz „Zapisz jako PDF”.",
+  "untitled_diagram": "Diagram bez tytułu"
 }

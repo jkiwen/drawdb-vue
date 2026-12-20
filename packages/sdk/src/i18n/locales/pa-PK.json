@@ -669,5 +669,17 @@
   "type_system_scope_application": "ایپلیکیشن",
   "type_system_scope_diagram": "ڈایاگرام",
   "type_system_scope_hint": "اندرلے دائرے باہرلے دائریاں توں ورثہ لیندے نیں۔",
-  "type_system_scope_workspace": "ورک اسپیس"
+  "type_system_scope_workspace": "ورک اسپیس",
+  "pref_font_size": "فونٹ دا سائز",
+  "pref_grid_size": "گرڈ سائز",
+  "pref_shortcuts_readonly": "شارٹ کٹ صرف حوالے لئی دکھائے گئے نیں؛ دوبارہ مقرر کرنا ہالے دستیاب نئیں۔",
+  "shortcut_toggle_left_panel": "کھبے پینل نوں ٹوگل کرو",
+  "shortcut_toggle_right_panel": "سجے پینل نوں ٹوگل کرو",
+  "shortcut_toggle_bottom_panel": "تھلویں پینل نوں ٹوگل کرو",
+  "print_layout_flow": "پڑھنے دی ترتیب",
+  "print_layout_canvas": "کینوس 1:1",
+  "print_watermark": "واٹر مارک",
+  "print_export_pdf": "PDF دے طور تے برآمد کرو",
+  "print_pdf_hint": "براؤزر دے پرنٹ ڈائیلاگ وچ “PDF وجوں محفوظ کرو” چنو۔",
+  "untitled_diagram": "بغیر عنوان ڈایاگرام"
 }

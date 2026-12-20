@@ -131,8 +131,8 @@ import { exportPng } from "@drawdb/vue-sdk";  // an element as a PNG data url
 
 ### P2 — App 首选项与打印（P6 计划遗留）
 
-- [ ] `packages/app/src/components/PreferencesDialog.vue` 现有主题、默认数据库、自动保存开关与间隔；缺计划 Task 3 的语言、字号、网格 / 吸附设置与快捷键只读展示（快捷键自定义明确留待后续）。
-- [ ] PDF 导出（Q8 留后续）、打印水印、画布 1:1 缩放打印保真；现有 `packages/sdk/src/components/Print/PrintPreviewDialog.vue` 仅做按阅读顺序分页 + 浏览器打印。
+- [x] **首选项补全（已交付，2026-12-20，分支 `p2a/preferences-print`）**：设置存储新增受校验的网格（4–100，非整/非法回退默认），语言切换即时生效并持久化；自动保存间隔统一为 500–60000 ms 的整毫秒值，非法或越界值回退 5000 ms、不持久化且不启动高频定时器，首页空标题使用当前语言翻译；应用级外观组合式把主题（含跟随系统）、字号、语言同步到根节点与 SDK locale，画布网格 / 吸附直接消费持久化设置，编辑器新建图采用默认数据库并实时应用自动保存开关与间隔；快捷键面板只读展示编辑器实际注册的绑定（快捷键自定义仍留待后续）。新增文案写入全部 51 个 locale。详见 `progress.md`。
+- [x] **打印保真与 PDF 导出（已交付，2026-12-20，分支 `p2a/preferences-print`）**：`PrintPreviewDialog` 支持按阅读顺序分页与画布 1:1 物理尺寸分页两种版式，画布版按 A4 可打印区域裁切跨页表格并保留线框；折叠表在两种版式中都只打印表头、不泄漏隐藏字段或溢出；可选水印（去空、最多 120 字符）按页重复；Print 与 Export PDF 都走浏览器打印 / 另存为 PDF 并提供离线提示。打印设置持久化在 SDK settings，默认版式保持原有阅读顺序。详见 `progress.md`。
 
 ### P2 — erwin 导入、样本与比对
 

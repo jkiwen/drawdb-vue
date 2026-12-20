@@ -669,5 +669,17 @@
   "type_system_scope_application": "অ্যাপ্লিকেশন",
   "type_system_scope_diagram": "ডায়াগ্রাম",
   "type_system_scope_hint": "ভিতরের পরিসরগুলো বাইরের পরিসর থেকে উত্তরাধিকার পায়।",
-  "type_system_scope_workspace": "কর্মক্ষেত্র"
+  "type_system_scope_workspace": "কর্মক্ষেত্র",
+  "pref_font_size": "ফন্টের আকার",
+  "pref_grid_size": "গ্রিডের আকার",
+  "pref_shortcuts_readonly": "শর্টকাটগুলো কেবল তথ্যের জন্য দেখানো হয়েছে; পুনঃনির্ধারণ এখনও উপলব্ধ নয়।",
+  "shortcut_toggle_left_panel": "বাম প্যানেল টগল করুন",
+  "shortcut_toggle_right_panel": "ডান প্যানেল টগল করুন",
+  "shortcut_toggle_bottom_panel": "নিচের প্যানেল টগল করুন",
+  "print_layout_flow": "পড়ার ক্রম",
+  "print_layout_canvas": "ক্যানভাস 1:1",
+  "print_watermark": "ওয়াটারমার্ক",
+  "print_export_pdf": "PDF হিসেবে রপ্তানি করুন",
+  "print_pdf_hint": "ব্রাউজারের প্রিন্ট ডায়ালগে “PDF হিসেবে সংরক্ষণ করুন” বেছে নিন।",
+  "untitled_diagram": "শিরোনামহীন ডায়াগ্রাম"
 }

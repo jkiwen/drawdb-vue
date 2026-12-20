@@ -669,5 +669,17 @@
   "type_system_scope_application": "Programu",
   "type_system_scope_diagram": "Mchoro",
   "type_system_scope_hint": "Wigo wa ndani hurithi kutoka kwa wigo wa nje.",
-  "type_system_scope_workspace": "Nafasi ya kazi"
+  "type_system_scope_workspace": "Nafasi ya kazi",
+  "pref_font_size": "Ukubwa wa herufi",
+  "pref_grid_size": "Ukubwa wa gridi",
+  "pref_shortcuts_readonly": "Njia za mkato zinaonyeshwa kama marejeleo; kubadilisha mipangilio bado hakupatikani.",
+  "shortcut_toggle_left_panel": "Washa/zima paneli ya kushoto",
+  "shortcut_toggle_right_panel": "Washa/zima paneli ya kulia",
+  "shortcut_toggle_bottom_panel": "Washa/zima paneli ya chini",
+  "print_layout_flow": "Mpangilio wa kusoma",
+  "print_layout_canvas": "Turubai 1:1",
+  "print_watermark": "Alama ya maji",
+  "print_export_pdf": "Hamisha kama PDF",
+  "print_pdf_hint": "Katika dirisha la kuchapisha la kivinjari, chagua “Hifadhi kama PDF”.",
+  "untitled_diagram": "Mchoro bila jina"
 }

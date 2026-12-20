@@ -669,5 +669,17 @@
   "type_system_scope_application": "Application",
   "type_system_scope_diagram": "Diagramme",
   "type_system_scope_hint": "Les portées internes héritent des portées externes.",
-  "type_system_scope_workspace": "Espace de travail"
+  "type_system_scope_workspace": "Espace de travail",
+  "pref_font_size": "Taille de police",
+  "pref_grid_size": "Taille de la grille",
+  "pref_shortcuts_readonly": "Les raccourcis sont affichés à titre indicatif ; la réaffectation n’est pas encore disponible.",
+  "shortcut_toggle_left_panel": "Afficher/masquer le panneau gauche",
+  "shortcut_toggle_right_panel": "Afficher/masquer le panneau droit",
+  "shortcut_toggle_bottom_panel": "Afficher/masquer le panneau inférieur",
+  "print_layout_flow": "Ordre de lecture",
+  "print_layout_canvas": "Canevas 1:1",
+  "print_watermark": "Filigrane",
+  "print_export_pdf": "Exporter au format PDF",
+  "print_pdf_hint": "Dans la boîte de dialogue d’impression du navigateur, choisissez « Enregistrer au format PDF ».",
+  "untitled_diagram": "Diagramme sans titre"
 }

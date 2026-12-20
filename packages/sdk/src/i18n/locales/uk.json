@@ -669,5 +669,17 @@
   "type_system_scope_application": "Застосунок",
   "type_system_scope_diagram": "Діаграма",
   "type_system_scope_hint": "Внутрішні області успадковують від зовнішніх.",
-  "type_system_scope_workspace": "Робочий простір"
+  "type_system_scope_workspace": "Робочий простір",
+  "pref_font_size": "Розмір шрифту",
+  "pref_grid_size": "Розмір сітки",
+  "pref_shortcuts_readonly": "Сполучення клавіш показано лише для довідки; перепризначення ще недоступне.",
+  "shortcut_toggle_left_panel": "Показати або приховати ліву панель",
+  "shortcut_toggle_right_panel": "Показати або приховати праву панель",
+  "shortcut_toggle_bottom_panel": "Показати або приховати нижню панель",
+  "print_layout_flow": "Порядок читання",
+  "print_layout_canvas": "Полотно 1:1",
+  "print_watermark": "Водяний знак",
+  "print_export_pdf": "Експортувати як PDF",
+  "print_pdf_hint": "У діалозі друку браузера виберіть «Зберегти як PDF».",
+  "untitled_diagram": "Діаграма без назви"
 }

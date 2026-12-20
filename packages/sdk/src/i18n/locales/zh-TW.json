@@ -669,5 +669,17 @@
   "type_system_scope_application": "應用程式",
   "type_system_scope_diagram": "圖表",
   "type_system_scope_hint": "內層作用域繼承外層作用域。",
-  "type_system_scope_workspace": "工作區"
+  "type_system_scope_workspace": "工作區",
+  "pref_font_size": "字型大小",
+  "pref_grid_size": "格線大小",
+  "pref_shortcuts_readonly": "快速鍵僅供參考，尚不支援重新綁定。",
+  "shortcut_toggle_left_panel": "切換左側面板",
+  "shortcut_toggle_right_panel": "切換右側面板",
+  "shortcut_toggle_bottom_panel": "切換底部面板",
+  "print_layout_flow": "閱讀順序",
+  "print_layout_canvas": "畫布 1:1",
+  "print_watermark": "浮水印",
+  "print_export_pdf": "匯出為 PDF",
+  "print_pdf_hint": "在瀏覽器列印對話方塊中選擇「另存為 PDF」。",
+  "untitled_diagram": "未命名圖表"
 }

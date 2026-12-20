@@ -669,5 +669,17 @@
   "type_system_scope_application": "Аппликаци",
   "type_system_scope_diagram": "Диаграмм",
   "type_system_scope_hint": "Дотоод хүрээнүүд гадаад хүрээнүүдээс удамшдаг.",
-  "type_system_scope_workspace": "Ажлын талбар"
+  "type_system_scope_workspace": "Ажлын талбар",
+  "pref_font_size": "Фонтын хэмжээ",
+  "pref_grid_size": "Торны хэмжээ",
+  "pref_shortcuts_readonly": "Товчлолуудыг зөвхөн лавлагаа болгон харуулсан; дахин оноох нь хараахан боломжгүй.",
+  "shortcut_toggle_left_panel": "Зүүн самбарыг асаах/унтраах",
+  "shortcut_toggle_right_panel": "Баруун самбарыг асаах/унтраах",
+  "shortcut_toggle_bottom_panel": "Доод самбарыг асаах/унтраах",
+  "print_layout_flow": "Унших дараалал",
+  "print_layout_canvas": "Канвас 1:1",
+  "print_watermark": "Усан тэмдэг",
+  "print_export_pdf": "PDF болгон экспортлох",
+  "print_pdf_hint": "Хөтчийн хэвлэх цонхонд “PDF болгон хадгалах” сонгоно уу.",
+  "untitled_diagram": "Гарчиггүй диаграмм"
 }

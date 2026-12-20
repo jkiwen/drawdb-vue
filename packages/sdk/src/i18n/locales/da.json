@@ -669,5 +669,17 @@
   "type_system_scope_application": "Applikation",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "Indre omfang arver fra ydre omfang.",
-  "type_system_scope_workspace": "Arbejdsområde"
+  "type_system_scope_workspace": "Arbejdsområde",
+  "pref_font_size": "Skriftstørrelse",
+  "pref_grid_size": "Gitterstørrelse",
+  "pref_shortcuts_readonly": "Genveje vises kun til orientering; omtildeling er ikke tilgængelig endnu.",
+  "shortcut_toggle_left_panel": "Skift venstre panel til/fra",
+  "shortcut_toggle_right_panel": "Skift højre panel til/fra",
+  "shortcut_toggle_bottom_panel": "Skift nederste panel til/fra",
+  "print_layout_flow": "Læserækkefølge",
+  "print_layout_canvas": "Lærred 1:1",
+  "print_watermark": "Vandmærke",
+  "print_export_pdf": "Eksportér som PDF",
+  "print_pdf_hint": "Vælg „Gem som PDF“ i browserens udskriftsdialog.",
+  "untitled_diagram": "Diagram uden titel"
 }

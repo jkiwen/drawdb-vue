@@ -34,6 +34,12 @@ export {
   type ParsedBinding,
 } from "./use-hotkeys.ts";
 export {
+  EDITOR_SHORTCUTS,
+  formatShortcut,
+  type EditorShortcut,
+  type EditorShortcutId,
+} from "./shortcut-reference.ts";
+export {
   useCanvasEvents,
   type CanvasEventHandlers,
   type CanvasEventsApi,

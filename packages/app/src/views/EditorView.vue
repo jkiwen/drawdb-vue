@@ -2,7 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { createEmptyDiagram, type Diagram } from "@drawdb/core";
-import { DrawDBEditor } from "@drawdb/vue-sdk";
+import { DrawDBEditor, useSettingsStore } from "@drawdb/vue-sdk";
+import { useResolvedTheme } from "../composables/use-app-appearance.ts";
 import { getStorage } from "../services/storage.ts";
 import { downloadJsonText } from "../services/diagram-io.ts";
 import {
@@ -15,6 +16,8 @@ import { demoPlugins } from "../services/demo-plugin.ts";
 const route = useRoute();
 const router = useRouter();
 const storage = getStorage();
+const settings = useSettingsStore();
+const resolvedTheme = useResolvedTheme();
 
 const diagram = ref<Diagram | undefined>(undefined);
 const ready = ref(false);
@@ -106,7 +109,7 @@ async function load() {
     existing ??
     createEmptyDiagram({
       id: id.value || undefined,
-      database: "generic",
+      database: settings.settings.defaultDatabase,
       title: "",
     });
   ready.value = true;
@@ -133,8 +136,10 @@ watch(id, load);
       :initial-value="diagram"
       :storage="storage"
       :plugins="demoPlugins"
-      :auto-save="true"
-      :auto-save-interval="3000"
+      :auto-save="settings.settings.autoSave"
+      :auto-save-interval="settings.settings.autoSaveIntervalMs"
+      :locale="settings.settings.language"
+      :theme="resolvedTheme"
       @menu="onMenu"
       @export-json="onExportJson"
     />

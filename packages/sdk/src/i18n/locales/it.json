@@ -669,5 +669,17 @@
   "type_system_scope_application": "Applicazione",
   "type_system_scope_diagram": "Diagramma",
   "type_system_scope_hint": "Gli ambiti interni ereditano dagli ambiti esterni.",
-  "type_system_scope_workspace": "Area di lavoro"
+  "type_system_scope_workspace": "Area di lavoro",
+  "pref_font_size": "Dimensione carattere",
+  "pref_grid_size": "Dimensione griglia",
+  "pref_shortcuts_readonly": "Le scorciatoie sono mostrate solo come riferimento; la riassegnazione non è ancora disponibile.",
+  "shortcut_toggle_left_panel": "Mostra/nascondi pannello sinistro",
+  "shortcut_toggle_right_panel": "Mostra/nascondi pannello destro",
+  "shortcut_toggle_bottom_panel": "Mostra/nascondi pannello inferiore",
+  "print_layout_flow": "Ordine di lettura",
+  "print_layout_canvas": "Tela 1:1",
+  "print_watermark": "Filigrana",
+  "print_export_pdf": "Esporta come PDF",
+  "print_pdf_hint": "Nella finestra di stampa del browser scegli «Salva come PDF».",
+  "untitled_diagram": "Diagramma senza titolo"
 }

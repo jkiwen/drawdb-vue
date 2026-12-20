@@ -669,5 +669,17 @@
   "type_system_scope_application": "ಅಪ್ಲಿಕೇಶನ್",
   "type_system_scope_diagram": "ಚಿತ್ರ",
   "type_system_scope_hint": "ಒಳಗಿನ ವ್ಯಾಪ್ತಿಗಳು ಹೊರಗಿನ ವ್ಯಾಪ್ತಿಗಳಿಂದ ಆನುವಂಶಿಕವಾಗಿ ಪಡೆಯುತ್ತವೆ.",
-  "type_system_scope_workspace": "ಕಾರ್ಯಕ್ಷೇತ್ರ"
+  "type_system_scope_workspace": "ಕಾರ್ಯಕ್ಷೇತ್ರ",
+  "pref_font_size": "ಫಾಂಟ್ ಗಾತ್ರ",
+  "pref_grid_size": "ಗ್ರಿಡ್ ಗಾತ್ರ",
+  "pref_shortcuts_readonly": "ಶಾರ್ಟ್‌ಕಟ್‌ಗಳನ್ನು ಉಲ್ಲೇಖಕ್ಕಾಗಿ ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ; ಮರುನಿಯೋಜನೆ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.",
+  "shortcut_toggle_left_panel": "ಎಡ ಪ್ಯಾನೆಲ್ ಟಾಗಲ್ ಮಾಡಿ",
+  "shortcut_toggle_right_panel": "ಬಲ ಪ್ಯಾನೆಲ್ ಟಾಗಲ್ ಮಾಡಿ",
+  "shortcut_toggle_bottom_panel": "ಕೆಳಗಿನ ಪ್ಯಾನೆಲ್ ಟಾಗಲ್ ಮಾಡಿ",
+  "print_layout_flow": "ಓದುವ ಕ್ರಮ",
+  "print_layout_canvas": "ಕ್ಯಾನ್ವಾಸ್ 1:1",
+  "print_watermark": "ಜಲಚಿಹ್ನೆ",
+  "print_export_pdf": "PDF ಆಗಿ ರಫ್ತು ಮಾಡಿ",
+  "print_pdf_hint": "ಬ್ರೌಸರ್‌ನ ಮುದ್ರಣ ಸಂವಾದದಲ್ಲಿ “PDF ಆಗಿ ಉಳಿಸಿ” ಆಯ್ಕೆಮಾಡಿ.",
+  "untitled_diagram": "უსათაურო დიაგრამა"
 }

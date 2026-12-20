@@ -669,5 +669,17 @@
   "type_system_scope_application": "अनुप्रयोग",
   "type_system_scope_diagram": "डायग्राम",
   "type_system_scope_hint": "भित्री दायराहरू बाहिरी दायराहरूबाट उत्तराधिकार प्राप्त गर्छन्।",
-  "type_system_scope_workspace": "कार्यक्षेत्र"
+  "type_system_scope_workspace": "कार्यक्षेत्र",
+  "pref_font_size": "फन्टको आकार",
+  "pref_grid_size": "ग्रिडको आकार",
+  "pref_shortcuts_readonly": "सर्टकटहरू केवल सन्दर्भका लागि देखाइएका छन्; पुनः असाइन गर्ने सुविधा अझै उपलब्ध छैन।",
+  "shortcut_toggle_left_panel": "बायाँ प्यानल टगल गर्नुहोस्",
+  "shortcut_toggle_right_panel": "दायाँ प्यानल टगल गर्नुहोस्",
+  "shortcut_toggle_bottom_panel": "तल्लो प्यानल टगल गर्नुहोस्",
+  "print_layout_flow": "पठन क्रम",
+  "print_layout_canvas": "क्यानभास 1:1",
+  "print_watermark": "वाटरमार्क",
+  "print_export_pdf": "PDF को रूपमा एक्सपोर्ट गर्नुहोस्",
+  "print_pdf_hint": "ब्राउजरको प्रिन्ट संवादमा “PDF को रूपमा सुरक्षित गर्नुहोस्” छान्नुहोस्।",
+  "untitled_diagram": "शीर्षकविनाको आरेख"
 }

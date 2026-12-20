@@ -1,5 +1,13 @@
 import { useSettingsStore } from "../stores/settings.ts";
 import { useHotkeys } from "./use-hotkeys.ts";
+import { EDITOR_SHORTCUTS } from "./shortcut-reference.ts";
+
+type PanelSetting = "panelLeftCollapsed" | "panelRightCollapsed" | "panelBottomCollapsed";
+const TARGETS: Record<string, PanelSetting> = {
+  "toggle-left-panel": "panelLeftCollapsed",
+  "toggle-right-panel": "panelRightCollapsed",
+  "toggle-bottom-panel": "panelBottomCollapsed",
+};
 import type { HotkeyEvent } from "./use-hotkeys.ts";
 
 /**
@@ -15,22 +23,18 @@ export function usePanelHotkeys(): () => void {
   const settings = useSettingsStore();
   const hotkeys = useHotkeys();
 
-  function toggle(key: "panelLeftCollapsed" | "panelRightCollapsed" | "panelBottomCollapsed") {
+  function toggle(key: PanelSetting) {
     return (event: HotkeyEvent): void => {
       event.preventDefault?.();
       settings.update({ [key]: !settings.settings[key] });
     };
   }
 
-  hotkeys.register("mod+b", toggle("panelLeftCollapsed"), {
-    description: "Toggle the left panel",
-  });
-  hotkeys.register("mod+alt+b", toggle("panelRightCollapsed"), {
-    description: "Toggle the right panel",
-  });
-  hotkeys.register("mod+`", toggle("panelBottomCollapsed"), {
-    description: "Toggle the bottom panel",
-  });
+  for (const shortcut of EDITOR_SHORTCUTS) {
+    hotkeys.register(shortcut.binding, toggle(TARGETS[shortcut.id]), {
+      description: shortcut.description,
+    });
+  }
 
   const listener = (event: KeyboardEvent): void => {
     hotkeys.handle(event);
@@ -39,8 +43,8 @@ export function usePanelHotkeys(): () => void {
 
   return () => {
     window.removeEventListener("keydown", listener);
-    hotkeys.unregister("mod+b");
-    hotkeys.unregister("mod+alt+b");
-    hotkeys.unregister("mod+`");
+    for (const shortcut of EDITOR_SHORTCUTS) {
+      hotkeys.unregister(shortcut.binding);
+    }
   };
 }

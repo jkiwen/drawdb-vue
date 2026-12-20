@@ -669,5 +669,17 @@
   "type_system_scope_application": "एप्लिकेशन",
   "type_system_scope_diagram": "डायग्राम",
   "type_system_scope_hint": "आंतरिक दायरे बाहरी दायरों से विरासत में लेते हैं।",
-  "type_system_scope_workspace": "कार्यक्षेत्र"
+  "type_system_scope_workspace": "कार्यक्षेत्र",
+  "pref_font_size": "फ़ॉन्ट आकार",
+  "pref_grid_size": "ग्रिड आकार",
+  "pref_shortcuts_readonly": "शॉर्टकट केवल संदर्भ के लिए दिखाए गए हैं; पुनः निर्धारण अभी उपलब्ध नहीं है।",
+  "shortcut_toggle_left_panel": "बायाँ पैनल टॉगल करें",
+  "shortcut_toggle_right_panel": "दायाँ पैनल टॉगल करें",
+  "shortcut_toggle_bottom_panel": "निचला पैनल टॉगल करें",
+  "print_layout_flow": "पठन क्रम",
+  "print_layout_canvas": "कैनवास 1:1",
+  "print_watermark": "वॉटरमार्क",
+  "print_export_pdf": "PDF के रूप में एक्सपोर्ट करें",
+  "print_pdf_hint": "ब्राउज़र के प्रिंट संवाद में “PDF के रूप में सहेजें” चुनें।",
+  "untitled_diagram": "बिना शीर्षक का डायग्राम"
 }

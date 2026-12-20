@@ -669,5 +669,17 @@
   "type_system_scope_application": "Εφαρμογή",
   "type_system_scope_diagram": "Διάγραμμα",
   "type_system_scope_hint": "Τα εσωτερικά εύρη κληρονομούν από τα εξωτερικά.",
-  "type_system_scope_workspace": "Χώρος εργασίας"
+  "type_system_scope_workspace": "Χώρος εργασίας",
+  "pref_font_size": "Μέγεθος γραμματοσειράς",
+  "pref_grid_size": "Μέγεθος πλέγματος",
+  "pref_shortcuts_readonly": "Οι συντομεύσεις εμφανίζονται μόνο για αναφορά· η επαναπροσδιορισμός δεν είναι ακόμη διαθέσιμος.",
+  "shortcut_toggle_left_panel": "Εναλλαγή αριστερού πλαισίου",
+  "shortcut_toggle_right_panel": "Εναλλαγή δεξιού πλαισίου",
+  "shortcut_toggle_bottom_panel": "Εναλλαγή κάτω πλαισίου",
+  "print_layout_flow": "Σειρά ανάγνωσης",
+  "print_layout_canvas": "Καμβάς 1:1",
+  "print_watermark": "Υδατογράφημα",
+  "print_export_pdf": "Εξαγωγή ως PDF",
+  "print_pdf_hint": "Στο παράθυρο εκτύπωσης του προγράμματος περιήγησης επιλέξτε «Αποθήκευση ως PDF».",
+  "untitled_diagram": "Διάγραμμα χωρίς τίτλο"
 }

@@ -669,5 +669,17 @@
   "type_system_scope_application": "Հավելված",
   "type_system_scope_diagram": "Սխեմա",
   "type_system_scope_hint": "Ներքին շրջանակները ժառանգվում են արտաքին շրջանակներից։",
-  "type_system_scope_workspace": "Աշխատանքային տարածք"
+  "type_system_scope_workspace": "Աշխատանքային տարածք",
+  "pref_font_size": "Տառաչափ",
+  "pref_grid_size": "Ցանցի չափ",
+  "pref_shortcuts_readonly": "Դյուրանցումները ցուցադրվում են միայն տեղեկատվության համար. վերանշանակումը դեռ հասանելի չէ։",
+  "shortcut_toggle_left_panel": "Փոխել ձախ վահանակը",
+  "shortcut_toggle_right_panel": "Փոխել աջ վահանակը",
+  "shortcut_toggle_bottom_panel": "Փոխել ներքևի վահանակը",
+  "print_layout_flow": "Ընթերցման կարգ",
+  "print_layout_canvas": "Կտավ 1:1",
+  "print_watermark": "Ջրանիշ",
+  "print_export_pdf": "Արտահանել որպես PDF",
+  "print_pdf_hint": "Ընտրեք «Պահպանել որպես PDF» տարբերակը զննարկիչի տպման երկխոսության մեջ։",
+  "untitled_diagram": "Անվերնագիր դիագրամ"
 }

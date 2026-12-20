@@ -669,5 +669,17 @@
   "type_system_scope_application": "ਐਪਲੀਕੇਸ਼ਨ",
   "type_system_scope_diagram": "ਡਾਇਗ੍ਰਾਮ",
   "type_system_scope_hint": "ਅੰਦਰਲੇ ਦਾਇਰੇ ਬਾਹਰਲੇ ਦਾਇਰਿਆਂ ਤੋਂ ਵਿਰਾਸਤ ਪ੍ਰਾਪਤ ਕਰਦੇ ਹਨ।",
-  "type_system_scope_workspace": "ਵਰਕਸਪੇਸ"
+  "type_system_scope_workspace": "ਵਰਕਸਪੇਸ",
+  "pref_font_size": "ਫ਼ੌਂਟ ਦਾ ਆਕਾਰ",
+  "pref_grid_size": "ਗਰਿੱਡ ਦਾ ਆਕਾਰ",
+  "pref_shortcuts_readonly": "ਸ਼ਾਰਟਕੱਟ ਸਿਰਫ਼ ਹਵਾਲੇ ਲਈ ਦਿਖਾਏ ਗਏ ਹਨ; ਦੁਬਾਰਾ ਨਿਰਧਾਰਨ ਅਜੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+  "shortcut_toggle_left_panel": "ਖੱਬਾ ਪੈਨਲ ਟੌਗਲ ਕਰੋ",
+  "shortcut_toggle_right_panel": "ਸੱਜਾ ਪੈਨਲ ਟੌਗਲ ਕਰੋ",
+  "shortcut_toggle_bottom_panel": "ਹੇਠਲਾ ਪੈਨਲ ਟੌਗਲ ਕਰੋ",
+  "print_layout_flow": "ਪੜ੍ਹਨ ਦਾ ਕ੍ਰਮ",
+  "print_layout_canvas": "ਕੈਨਵਸ 1:1",
+  "print_watermark": "ਵਾਟਰਮਾਰਕ",
+  "print_export_pdf": "PDF ਵਜੋਂ ਐਕਸਪੋਰਟ ਕਰੋ",
+  "print_pdf_hint": "ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਪ੍ਰਿੰਟ ਸੰਵਾਦ ਵਿੱਚ “PDF ਵਜੋਂ ਸੰਭਾਲੋ” ਚੁਣੋ।",
+  "untitled_diagram": "ਬੇਨਾਮ ਡਾਇਗ੍ਰਾਮ"
 }

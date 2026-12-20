@@ -28,11 +28,13 @@ const props = withDefaults(
     width?: number;
     height?: number;
     gridSize?: number;
+    theme?: "light" | "dark";
   }>(),
   {
     width: DEFAULT_VIEWPORT_WIDTH,
     height: DEFAULT_VIEWPORT_HEIGHT,
     gridSize: DEFAULT_GRID_SIZE,
+    theme: "light",
   },
 );
 
@@ -203,9 +205,10 @@ onBeforeUnmount(() => {
 <template>
   <svg
     ref="svgRef"
-    class="ddb-canvas"
+    :class="['ddb-canvas', { 'ddb-canvas--dark': theme === 'dark', 'ddb-canvas--no-grid': !ui.showGrid }]"
     :width="width"
     :height="height"
+    :style="{ '--ddb-grid-size': `${ui.gridSize}px` }"
     data-testid="canvas"
     xmlns="http://www.w3.org/2000/svg"
     @pointerdown="onCanvasPointerDown"

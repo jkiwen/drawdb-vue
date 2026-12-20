@@ -3,6 +3,8 @@ import { defineStore } from "pinia";
 import { reactive } from "vue";
 
 export type ThemeMode = "light" | "dark" | "auto";
+/** How the print preview lays the diagram out on A4 pages. */
+export type PrintLayoutMode = "flow" | "canvas";
 
 /** The bounds and the defaults of the widths of the layout panels. */
 export const PANEL_LEFT_MIN_WIDTH = 240;
@@ -44,8 +46,16 @@ export interface DrawDBSettings {
   autoSave: boolean;
   autoSaveIntervalMs: number;
   showMinimap: boolean;
+  /** Whether the canvas paints its alignment dot grid. */
+  showGrid: boolean;
+  /** The distance between two grid dots and the snapping step, in pixels. */
+  gridSize: number;
   snapToGrid: boolean;
   showFieldTypes: boolean;
+  /** Reading order by default; `canvas` keeps canvas positions at 1:1. */
+  printLayout: PrintLayoutMode;
+  /** Text repeated diagonally on printed pages; empty means no watermark. */
+  printWatermark: string;
   /**
    * The width of the left panel of the layout, in pixels.
    *
@@ -67,16 +77,72 @@ export interface DrawDBSettings {
 
 export const SETTINGS_STORAGE_KEY = "drawdb:settings";
 
+/** The supported typography range of the application and the editor. */
+export const FONT_SIZE_MIN = 10;
+export const FONT_SIZE_MAX = 24;
+export const FONT_SIZE_DEFAULT = 14;
+export const FONT_SIZE_OPTIONS = [12, 14, 16, 18] as const;
+
+/** The supported grid spacing range, in screen pixels. */
+export const GRID_SIZE_MIN = 4;
+export const GRID_SIZE_MAX = 100;
+export const GRID_SIZE_DEFAULT = 10;
+export const GRID_SIZE_OPTIONS = [5, 10, 20, 40] as const;
+
+/** The supported automatic save interval, in milliseconds. */
+export const AUTO_SAVE_INTERVAL_MIN = 500;
+export const AUTO_SAVE_INTERVAL_MAX = 60_000;
+export const AUTO_SAVE_INTERVAL_DEFAULT = 5000;
+
+/** Clamps a persisted font size to a whole pixel value in the supported range. */
+export function normalizeFontSize(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return FONT_SIZE_DEFAULT;
+  }
+  return Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, Math.round(value)));
+}
+
+/** Clamps a persisted grid spacing to a whole pixel value in the supported range. */
+export function normalizeGridSize(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return GRID_SIZE_DEFAULT;
+  }
+  return Math.min(GRID_SIZE_MAX, Math.max(GRID_SIZE_MIN, Math.round(value)));
+}
+
+/**
+ * Normalizes an automatic save interval to whole milliseconds.
+ *
+ * Values outside the supported range (or not finite numbers) fall back to the
+ * default, so a malformed preference can never be persisted or start a
+ * high-frequency timer.
+ */
+export function normalizeAutoSaveInterval(value: unknown): number {
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value < AUTO_SAVE_INTERVAL_MIN ||
+    value > AUTO_SAVE_INTERVAL_MAX
+  ) {
+    return AUTO_SAVE_INTERVAL_DEFAULT;
+  }
+  return Math.round(value);
+}
+
 export const DEFAULT_SETTINGS: DrawDBSettings = {
   theme: "light",
   language: "en",
-  fontSize: 14,
+  fontSize: FONT_SIZE_DEFAULT,
   defaultDatabase: "generic",
   autoSave: true,
-  autoSaveIntervalMs: 5000,
+  autoSaveIntervalMs: AUTO_SAVE_INTERVAL_DEFAULT,
   showMinimap: false,
+  showGrid: true,
+  gridSize: GRID_SIZE_DEFAULT,
   snapToGrid: true,
   showFieldTypes: true,
+  printLayout: "flow",
+  printWatermark: "",
   panelLeftWidth: PANEL_LEFT_DEFAULT_WIDTH,
   panelRightWidth: PANEL_RIGHT_DEFAULT_WIDTH,
   panelLeftCollapsed: false,
@@ -123,10 +189,31 @@ export function readPersistedSettings(): Partial<DrawDBSettings> {
  * otherwise.
  */
 export const useSettingsStore = defineStore("settings", () => {
+  const persisted = readSettings();
+  const autoSaveIntervalMs = normalizeAutoSaveInterval(persisted.autoSaveIntervalMs);
   const settings = reactive<DrawDBSettings>({
     ...DEFAULT_SETTINGS,
-    ...readSettings(),
+    ...persisted,
+    fontSize: normalizeFontSize(persisted.fontSize),
+    gridSize: normalizeGridSize(persisted.gridSize),
+    autoSaveIntervalMs,
+    showGrid:
+      typeof persisted.showGrid === "boolean"
+        ? persisted.showGrid
+        : DEFAULT_SETTINGS.showGrid,
+    snapToGrid:
+      typeof persisted.snapToGrid === "boolean"
+        ? persisted.snapToGrid
+        : DEFAULT_SETTINGS.snapToGrid,
+    printLayout: persisted.printLayout === "canvas" ? "canvas" : "flow",
+    printWatermark:
+      typeof persisted.printWatermark === "string"
+        ? persisted.printWatermark.slice(0, 120)
+        : "",
   });
+  if (persisted.autoSaveIntervalMs !== undefined && persisted.autoSaveIntervalMs !== autoSaveIntervalMs) {
+    persist();
+  }
 
   function persist(): void {
     const store = storage();
@@ -141,6 +228,9 @@ export const useSettingsStore = defineStore("settings", () => {
 
   function update(partial: Partial<DrawDBSettings>): void {
     Object.assign(settings, partial);
+    if ("autoSaveIntervalMs" in partial) {
+      settings.autoSaveIntervalMs = normalizeAutoSaveInterval(settings.autoSaveIntervalMs);
+    }
     persist();
   }
 

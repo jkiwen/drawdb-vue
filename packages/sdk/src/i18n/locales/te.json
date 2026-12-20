@@ -669,5 +669,17 @@
   "type_system_scope_application": "అప్లికేషన్",
   "type_system_scope_diagram": "డయాగ్రామ్",
   "type_system_scope_hint": "లోపలి పరిధులు బయటి పరిధుల నుండి వారసత్వంగా పొందుతాయి.",
-  "type_system_scope_workspace": "కార్యస్థలం"
+  "type_system_scope_workspace": "కార్యస్థలం",
+  "pref_font_size": "ఫాంట్ పరిమాణం",
+  "pref_grid_size": "గ్రిడ్ పరిమాణం",
+  "pref_shortcuts_readonly": "షార్ట్‌కట్‌లు సూచన కోసం మాత్రమే చూపబడ్డాయి; తిరిగి కేటాయించడం ఇంకా అందుబాటులో లేదు.",
+  "shortcut_toggle_left_panel": "ఎడమ ప్యానెల్‌ను టోగుల్ చేయండి",
+  "shortcut_toggle_right_panel": "కుడి ప్యానెల్‌ను టోగుల్ చేయండి",
+  "shortcut_toggle_bottom_panel": "కింద ప్యానెల్‌ను టోగుల్ చేయండి",
+  "print_layout_flow": "పఠన క్రమం",
+  "print_layout_canvas": "క్యాన్వాస్ 1:1",
+  "print_watermark": "వాటర్‌మార్క్",
+  "print_export_pdf": "PDFగా ఎగుమతి చేయండి",
+  "print_pdf_hint": "బ్రౌజర్ ప్రింట్ డైలాగ్‌లో “PDFగా సేవ్ చేయండి” ఎంచుకోండి.",
+  "untitled_diagram": "పేరు లేని రేఖాచిత్రం"
 }

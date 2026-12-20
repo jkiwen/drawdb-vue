@@ -669,5 +669,17 @@
   "type_system_scope_application": "แอปพลิเคชัน",
   "type_system_scope_diagram": "ไดอะแกรม",
   "type_system_scope_hint": "ขอบเขตภายในสืบทอดจากขอบเขตภายนอก",
-  "type_system_scope_workspace": "พื้นที่ทำงาน"
+  "type_system_scope_workspace": "พื้นที่ทำงาน",
+  "pref_font_size": "ขนาดแบบอักษร",
+  "pref_grid_size": "ขนาดตาราง",
+  "pref_shortcuts_readonly": "ทางลัดแสดงไว้เพื่ออ้างอิงเท่านั้น ยังไม่สามารถกำหนดปุ่มใหม่ได้",
+  "shortcut_toggle_left_panel": "สลับแผงด้านซ้าย",
+  "shortcut_toggle_right_panel": "สลับแผงด้านขวา",
+  "shortcut_toggle_bottom_panel": "สลับแผงด้านล่าง",
+  "print_layout_flow": "ลำดับการอ่าน",
+  "print_layout_canvas": "แคนวาส 1:1",
+  "print_watermark": "ลายน้ำ",
+  "print_export_pdf": "ส่งออกเป็น PDF",
+  "print_pdf_hint": "ในกล่องโต้ตอบการพิมพ์ของเบราว์เซอร์ ให้เลือก “บันทึกเป็น PDF”",
+  "untitled_diagram": "ไดอะแกรมที่ไม่มีชื่อ"
 }

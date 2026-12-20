@@ -669,5 +669,17 @@
   "type_system_scope_application": "Приложение",
   "type_system_scope_diagram": "Диаграмма",
   "type_system_scope_hint": "Внутренние области наследуют от внешних.",
-  "type_system_scope_workspace": "Рабочая область"
+  "type_system_scope_workspace": "Рабочая область",
+  "pref_font_size": "Размер шрифта",
+  "pref_grid_size": "Размер сетки",
+  "pref_shortcuts_readonly": "Сочетания клавиш показаны только для справки; переназначение пока недоступно.",
+  "shortcut_toggle_left_panel": "Показать или скрыть левую панель",
+  "shortcut_toggle_right_panel": "Показать или скрыть правую панель",
+  "shortcut_toggle_bottom_panel": "Показать или скрыть нижнюю панель",
+  "print_layout_flow": "Порядок чтения",
+  "print_layout_canvas": "Холст 1:1",
+  "print_watermark": "Водяной знак",
+  "print_export_pdf": "Экспорт в PDF",
+  "print_pdf_hint": "В диалоге печати браузера выберите «Сохранить как PDF».",
+  "untitled_diagram": "Диаграмма без названия"
 }
