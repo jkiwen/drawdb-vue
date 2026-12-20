@@ -194,3 +194,101 @@ export function rewriteSqlSource(
   if (codeStart < sql.length) output += rewriteCode(sql.slice(codeStart));
   return output;
 }
+
+export interface SqlStandardStringBridge {
+  /** SQL with ordinary backslashes hidden in standard quoted literals. */
+  sql: string;
+  /** Restore the hidden characters in string values of a parsed AST. */
+  restore<T>(value: T): T;
+}
+
+function chooseBridgeMarker(sql: string): string {
+  for (let code = 0xe000; code <= 0xf8ff; code += 1) {
+    const marker = String.fromCharCode(code);
+    if (!sql.includes(marker)) return marker;
+  }
+  let marker = "__DRAWDB_BACKSLASH__";
+  while (sql.includes(marker)) marker += "_";
+  return marker;
+}
+
+function restoreBridgeMarker(
+  value: unknown,
+  marker: string,
+  seen: WeakSet<object>,
+): unknown {
+  if (typeof value === "string") {
+    return value.includes(marker)
+      ? value.replaceAll(marker, "\\")
+      : value;
+  }
+  if (value === null || typeof value !== "object" || seen.has(value)) {
+    return value;
+  }
+  seen.add(value);
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) {
+      value[index] = restoreBridgeMarker(value[index], marker, seen);
+    }
+  } else {
+    for (const key of Object.keys(value)) {
+      const record = value as Record<string, unknown>;
+      record[key] = restoreBridgeMarker(record[key], marker, seen);
+    }
+  }
+  return value;
+}
+
+/**
+ * node-sql-parser's PostgreSQL and SQLite lexers decode backslash sequences
+ * inside ordinary quoted literals as if they were MySQL strings. In those two
+ * dialects only doubled quotes delimit standard single-quoted strings and
+ * backslashes are ordinary characters. Hide the backslashes behind a
+ * collision-free, same-length marker before parsing, then restore the AST's
+ * string values. PostgreSQL E'...' strings retain their escape semantics.
+ *
+ * Other dialects are returned unchanged: MySQL/MariaDB genuinely use
+ * backslash escapes, while Oracle and T-SQL have separate parsing paths.
+ */
+export function bridgeStandardStringBackslashes(
+  sql: string,
+  database: DatabaseType,
+): SqlStandardStringBridge {
+  const unchanged: SqlStandardStringBridge = {
+    sql,
+    restore: <T>(value: T): T => value,
+  };
+  if (database !== "postgres" && database !== "sqlite") return unchanged;
+  if (!sql.includes("\\")) return unchanged;
+
+  const marker = chooseBridgeMarker(sql);
+  let output = "";
+  let last = 0;
+  let cursor = 0;
+  let changed = false;
+  while (cursor < sql.length) {
+    const token = readSqlProtectedToken(sql, cursor, database);
+    if (!token) {
+      cursor += 1;
+      continue;
+    }
+    const raw = sql.slice(cursor, token.end);
+    const standardQuotedToken =
+      token.kind === "double-quoted" ||
+      (token.kind === "single-quoted" &&
+        !isPostgresEscapeString(sql, cursor, database));
+    if (standardQuotedToken && raw.includes("\\")) {
+      output += sql.slice(last, cursor) + raw.replaceAll("\\", marker);
+      last = token.end;
+      changed = true;
+    }
+    cursor = token.end;
+  }
+  if (!changed) return unchanged;
+  output += sql.slice(last);
+  return {
+    sql: output,
+    restore: <T>(value: T): T =>
+      restoreBridgeMarker(value, marker, new WeakSet<object>()) as T,
+  };
+}

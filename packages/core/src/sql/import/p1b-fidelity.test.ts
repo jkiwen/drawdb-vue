@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import { exportSQL } from "../../export/index.ts";
+import { exportSQL, exportSQLWithDiagnostics } from "../../export/index.ts";
 import { importSQL } from "./index.ts";
 
 const POSTGRES_TABLE = `CREATE TABLE "orders" ("alpha" TEXT, "zeta" INTEGER);\n`;
@@ -125,6 +125,100 @@ describe("P1b parser fidelity repairs", () => {
       assert.equal(imported.tables[0].indices?.[0].where, predicate, database);
       assert.equal(imported.tables[0].indices?.[1].where, "zeta > 0", database);
       assert.equal(exportSQL(imported), exported, database);
+    }
+  });
+
+  it("imports real exporter output with two and three partial indexes after a trailing-backslash predicate", () => {
+    const first = `alpha <> 'C:${BACKSLASH}'`;
+    const second = "alpha = 'x'";
+    for (const database of ["postgres", "sqlite"] as const) {
+      for (const predicates of [[first, second], [first, second, "zeta > 1"]]) {
+        const diagram = importSQL(
+          `CREATE TABLE "orders" ("alpha" TEXT, "zeta" INTEGER);`,
+          database,
+        );
+        diagram.tables[0].indices = predicates.map((where, index) => ({
+          name: ["ix_first", "ix_second", "ix_third"][index],
+          unique: false,
+          columns: [{ fieldId: diagram.tables[0].fields[0].id }],
+          where,
+        }));
+
+        const { sql, diagnostics } = exportSQLWithDiagnostics(diagram);
+        const context = `${database} ${predicates.length} indexes`;
+        assert.deepEqual(diagnostics, [], context);
+        assert.ok(sql.includes(`WHERE ${first};`), context);
+        assert.equal(sql.match(/CREATE(?: UNIQUE)? INDEX/g)?.length, predicates.length, context);
+
+        const imported = importSQL(sql, database);
+        assert.deepEqual(
+          imported.tables[0].indices?.map(({ name, where }) => ({ name, where })),
+          predicates.map((where, index) => ({
+            name: ["ix_first", "ix_second", "ix_third"][index],
+            where,
+          })),
+          context,
+        );
+        assert.equal(exportSQL(imported), sql, context);
+      }
+    }
+  });
+
+  it("imports real exporter output for single partial indexes with apostrophes and terminal backslashes", () => {
+    for (const database of ["postgres", "sqlite"] as const) {
+      for (const predicate of [
+        `alpha <> 'it''s${BACKSLASH}'`,
+        `alpha <> 'C:${BACKSLASH}'`,
+      ]) {
+        const diagram = importSQL(
+          `CREATE TABLE "orders" ("alpha" TEXT);`,
+          database,
+        );
+        diagram.tables[0].indices = [
+          {
+            name: "ix_first",
+            unique: false,
+            columns: [{ fieldId: diagram.tables[0].fields[0].id }],
+            where: predicate,
+          },
+        ];
+
+        const { sql, diagnostics } = exportSQLWithDiagnostics(diagram);
+        const context = `${database}: ${predicate}`;
+        assert.deepEqual(diagnostics, [], context);
+        assert.ok(sql.includes(`WHERE ${predicate};`), context);
+
+        const imported = importSQL(sql, database);
+        assert.equal(imported.tables[0].indices?.length, 1, context);
+        assert.equal(imported.tables[0].indices?.[0].name, "ix_first", context);
+        assert.equal(imported.tables[0].indices?.[0].where, predicate, context);
+        assert.equal(exportSQL(imported), sql, context);
+      }
+    }
+  });
+
+  it("restores backed-up backslashes in parsed PostgreSQL and SQLite defaults", () => {
+    const values = [
+      `C:${BACKSLASH}`,
+      `C:${BACKSLASH}${BACKSLASH}`,
+      `private ${String.fromCharCode(0xe000)} ${BACKSLASH}`,
+    ];
+    for (const database of ["postgres", "sqlite"] as const) {
+      const diagram = importSQL(
+        `CREATE TABLE "notes" ("id" INTEGER, "body" TEXT);`,
+        database,
+      );
+      for (const value of values) {
+        diagram.tables[0].fields[1].default = value;
+        const { sql, diagnostics } = exportSQLWithDiagnostics(diagram);
+        assert.deepEqual(diagnostics, [], database);
+        const imported = importSQL(sql, database);
+        assert.equal(
+          imported.tables[0].fields[1].default,
+          value,
+          `${database}: ${JSON.stringify(value)}`,
+        );
+      }
     }
   });
 

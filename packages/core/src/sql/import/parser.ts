@@ -9,6 +9,7 @@ import {
 import type { ASTNode } from "./shared.ts";
 import { attachRawIndexClauses, bridgeSqliteILike } from "./raw-index.ts";
 import {
+  bridgeStandardStringBackslashes,
   readSqlProtectedToken,
   rewriteSqlSource,
 } from "./sql-lexical.ts";
@@ -282,20 +283,31 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
 
     const parser = new SqlParser();
     const normalized = normalizeParserSource(source, database);
+    // The third-party PostgreSQL/SQLite lexers treat backslashes as escapes
+    // inside ordinary quoted values. Protect those characters first, then
+    // restore string values (including AST-rendered predicates) afterwards.
+    const stringBridge = bridgeStandardStringBackslashes(
+      normalized,
+      database,
+    );
     // node-sql-parser's PostgreSQL grammar accepts GIN but not its sibling
     // BRIN access method. Read BRIN through GIN and restore the method on the
     // resulting AST so exporter output using the full capability matrix can
     // be imported again.
     const brinBridge =
-      database === "postgres" ? bridgePostgresBrin(normalized) : undefined;
+      database === "postgres"
+        ? bridgePostgresBrin(stringBridge.sql)
+        : undefined;
     const parserInput =
       database === "sqlite"
-        ? bridgeSqliteILike(brinBridge?.sql ?? normalized)
-        : (brinBridge?.sql ?? normalized);
+        ? bridgeSqliteILike(brinBridge?.sql ?? stringBridge.sql)
+        : (brinBridge?.sql ?? stringBridge.sql);
     const ast = parser.astify(parserInput, {
       database: PARSER_DIALECTS[database],
     });
-    const statements: ASTNode[] = Array.isArray(ast) ? ast : [ast];
+    const statements: ASTNode[] = stringBridge.restore(
+      (Array.isArray(ast) ? ast : [ast]) as ASTNode[],
+    );
     if (brinBridge) restorePostgresBrin(statements, brinBridge.flags);
     attachRawIndexClauses(statements, source, database);
     return statements;
