@@ -663,5 +663,11 @@
   "edit_panel_required": "Задължително",
   "edit_panel_values_hint": "Стойности, разделени със запетая",
   "edit_panel_source": "Източник",
-  "edit_panel_param_invalid": "Въведете неотрицателно цяло число в допустимите граници."
+  "edit_panel_param_invalid": "Въведете неотрицателно цяло число в допустимите граници.",
+  "type_system_origin_builtin": "Вграден",
+  "type_system_scope": "Обхват",
+  "type_system_scope_application": "Приложение",
+  "type_system_scope_diagram": "Диаграма",
+  "type_system_scope_hint": "Вътрешните обхвати наследяват от външните.",
+  "type_system_scope_workspace": "Работно пространство"
 }

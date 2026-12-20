@@ -231,3 +231,67 @@
 .number {
   width: 72px;
 }
+
+.scopeBar {
+  padding: 8px 14px 0;
+}
+.scopeRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scopeLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ddb-text-muted);
+}
+.scopeOptions {
+  display: inline-flex;
+  border: 1px solid var(--ddb-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.scopeButton {
+  padding: 4px 10px;
+  border: none;
+  background: transparent;
+  color: var(--ddb-text-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.scopeButton + .scopeButton {
+  border-left: 1px solid var(--ddb-border);
+}
+.scopeButtonOn {
+  background: var(--ddb-accent);
+  color: #fff;
+}
+.scopeRow .linkButton {
+  margin-left: auto;
+  font-size: 12px;
+}
+.scopeHint {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: var(--ddb-text-muted);
+}
+.sourceCell {
+  white-space: nowrap;
+}
+.originBadge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--ddb-border);
+  border-radius: 999px;
+  font-size: 10px;
+  color: var(--ddb-text-muted);
+}
+.originOverride {
+  border-color: var(--ddb-accent);
+  color: var(--ddb-accent);
+}

@@ -663,5 +663,11 @@
   "edit_panel_required": "Обов’язково",
   "edit_panel_values_hint": "Значення через кому",
   "edit_panel_source": "Джерело",
-  "edit_panel_param_invalid": "Введіть невід’ємне ціле число в межах допустимого діапазону."
+  "edit_panel_param_invalid": "Введіть невід’ємне ціле число в межах допустимого діапазону.",
+  "type_system_origin_builtin": "Вбудований",
+  "type_system_scope": "Область",
+  "type_system_scope_application": "Застосунок",
+  "type_system_scope_diagram": "Діаграма",
+  "type_system_scope_hint": "Внутрішні області успадковують від зовнішніх.",
+  "type_system_scope_workspace": "Робочий простір"
 }

@@ -663,5 +663,11 @@
   "edit_panel_required": "لازمی",
   "edit_panel_values_hint": "کاما نال وکھرے ویلیوز",
   "edit_panel_source": "سروت",
-  "edit_panel_param_invalid": "قابلِ اجازت حدوں کے اندر ایک غیر منفی صحیح عدد درج کریں۔"
+  "edit_panel_param_invalid": "قابلِ اجازت حدوں کے اندر ایک غیر منفی صحیح عدد درج کریں۔",
+  "type_system_origin_builtin": "بلٹ ان",
+  "type_system_scope": "دائرہ",
+  "type_system_scope_application": "ایپلیکیشن",
+  "type_system_scope_diagram": "ڈایاگرام",
+  "type_system_scope_hint": "اندرلے دائرے باہرلے دائریاں توں ورثہ لیندے نیں۔",
+  "type_system_scope_workspace": "ورک اسپیس"
 }

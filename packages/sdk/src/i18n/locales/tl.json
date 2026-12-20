@@ -663,5 +663,11 @@
   "edit_panel_required": "Kinakailangan",
   "edit_panel_values_hint": "Mga value na pinaghihiwalay ng kuwit",
   "edit_panel_source": "Pinagmulan",
-  "edit_panel_param_invalid": "Maglagay ng hindi negatibong integer sa loob ng mga pinapayagang limitasyon."
+  "edit_panel_param_invalid": "Maglagay ng hindi negatibong integer sa loob ng mga pinapayagang limitasyon.",
+  "type_system_origin_builtin": "Nakapaloob",
+  "type_system_scope": "Saklaw",
+  "type_system_scope_application": "Aplikasyon",
+  "type_system_scope_diagram": "Diagrama",
+  "type_system_scope_hint": "Ang mga panloob na saklaw ay nagmamana mula sa mga panlabas na saklaw.",
+  "type_system_scope_workspace": "Espasyo ng trabaho"
 }

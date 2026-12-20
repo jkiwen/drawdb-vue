@@ -663,5 +663,11 @@
   "edit_panel_required": "필수",
   "edit_panel_values_hint": "쉼표로 구분된 값",
   "edit_panel_source": "출처",
-  "edit_panel_param_invalid": "허용 범위 내의 음이 아닌 정수를 입력하세요."
+  "edit_panel_param_invalid": "허용 범위 내의 음이 아닌 정수를 입력하세요.",
+  "type_system_origin_builtin": "내장",
+  "type_system_scope": "범위",
+  "type_system_scope_application": "애플리케이션",
+  "type_system_scope_diagram": "다이어그램",
+  "type_system_scope_hint": "안쪽 범위는 바깥쪽 범위를 상속합니다.",
+  "type_system_scope_workspace": "작업 공간"
 }

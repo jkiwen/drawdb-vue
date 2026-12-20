@@ -663,5 +663,11 @@
   "edit_panel_required": "Påkrævet",
   "edit_panel_values_hint": "Kommaseparerede værdier",
   "edit_panel_source": "Kilde",
-  "edit_panel_param_invalid": "Indtast et ikke-negativt heltal inden for de tilladte grænser."
+  "edit_panel_param_invalid": "Indtast et ikke-negativt heltal inden for de tilladte grænser.",
+  "type_system_origin_builtin": "Indbygget",
+  "type_system_scope": "Omfang",
+  "type_system_scope_application": "Applikation",
+  "type_system_scope_diagram": "Diagram",
+  "type_system_scope_hint": "Indre omfang arver fra ydre omfang.",
+  "type_system_scope_workspace": "Arbejdsområde"
 }

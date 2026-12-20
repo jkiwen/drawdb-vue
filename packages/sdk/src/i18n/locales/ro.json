@@ -663,5 +663,11 @@
   "edit_panel_required": "Obligatoriu",
   "edit_panel_values_hint": "Valori separate prin virgule",
   "edit_panel_source": "Sursă",
-  "edit_panel_param_invalid": "Introduceți un număr întreg nenegativ în limitele permise."
+  "edit_panel_param_invalid": "Introduceți un număr întreg nenegativ în limitele permise.",
+  "type_system_origin_builtin": "Încorporat",
+  "type_system_scope": "Domeniu",
+  "type_system_scope_application": "Aplicație",
+  "type_system_scope_diagram": "Diagramă",
+  "type_system_scope_hint": "Domeniile interne moștenesc de la cele externe.",
+  "type_system_scope_workspace": "Spațiu de lucru"
 }

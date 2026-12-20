@@ -663,5 +663,11 @@
   "edit_panel_required": "നിർബന്ധമാണ്",
   "edit_panel_values_hint": "കോമയാൽ വേർതിരിച്ച മൂല്യങ്ങൾ",
   "edit_panel_source": "ഉറവിടം",
-  "edit_panel_param_invalid": "അനുവദനീയമായ പരിധിക്കുള്ളിൽ നെഗറ്റീവ് അല്ലാത്ത ഒരു പൂർണ്ണസംഖ്യ നൽകുക."
+  "edit_panel_param_invalid": "അനുവദനീയമായ പരിധിക്കുള്ളിൽ നെഗറ്റീവ് അല്ലാത്ത ഒരു പൂർണ്ണസംഖ്യ നൽകുക.",
+  "type_system_origin_builtin": "ബിൽറ്റ്-ഇൻ",
+  "type_system_scope": "പരിധി",
+  "type_system_scope_application": "ആപ്ലിക്കേഷൻ",
+  "type_system_scope_diagram": "ഡയഗ്രം",
+  "type_system_scope_hint": "ആന്തരിക പരിധികൾ ബാഹ്യ പരിധികളിൽ നിന്ന് പാരമ്പര്യമായി സ്വീകരിക്കുന്നു.",
+  "type_system_scope_workspace": "വർക്ക്‌സ്പേസ്"
 }

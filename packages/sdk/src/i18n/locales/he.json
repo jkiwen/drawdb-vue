@@ -663,5 +663,11 @@
   "edit_panel_required": "נדרש",
   "edit_panel_values_hint": "ערכים מופרדים בפסיקים",
   "edit_panel_source": "מקור",
-  "edit_panel_param_invalid": "יש להזין מספר שלם שאינו שלילי בטווח המותר."
+  "edit_panel_param_invalid": "יש להזין מספר שלם שאינו שלילי בטווח המותר.",
+  "type_system_origin_builtin": "מובנה",
+  "type_system_scope": "היקף",
+  "type_system_scope_application": "יישום",
+  "type_system_scope_diagram": "דיאגרמה",
+  "type_system_scope_hint": "היקפים פנימיים יורשים מהיקפים חיצוניים.",
+  "type_system_scope_workspace": "סביבת עבודה"
 }

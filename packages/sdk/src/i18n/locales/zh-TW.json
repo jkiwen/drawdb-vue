@@ -663,5 +663,11 @@
   "edit_panel_required": "必填",
   "edit_panel_values_hint": "以逗號分隔的值",
   "edit_panel_source": "來源",
-  "edit_panel_param_invalid": "請輸入允許範圍內的非負整數。"
+  "edit_panel_param_invalid": "請輸入允許範圍內的非負整數。",
+  "type_system_origin_builtin": "內建",
+  "type_system_scope": "作用域",
+  "type_system_scope_application": "應用程式",
+  "type_system_scope_diagram": "圖表",
+  "type_system_scope_hint": "內層作用域繼承外層作用域。",
+  "type_system_scope_workspace": "工作區"
 }

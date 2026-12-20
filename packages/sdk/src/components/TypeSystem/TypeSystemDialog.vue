@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DatabaseType } from "@drawdb/core";
+import type { DatabaseType, TypeScopeLevel } from "@drawdb/core";
 import { ref, watch } from "vue";
 
 import styles from "./type-system.module.css";
@@ -7,6 +7,7 @@ import { t } from "../../i18n/index.ts";
 import { useTypeScopeStore } from "../../stores/type-scope.ts";
 import DomainsPane from "./DomainsPane.vue";
 import FamiliesPane from "./FamiliesPane.vue";
+import ScopeBar from "./ScopeBar.vue";
 
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ close: [] }>();
@@ -14,6 +15,7 @@ const emit = defineEmits<{ close: [] }>();
 const scope = useTypeScopeStore();
 const tab = ref<"families" | "domains">("families");
 const selected = ref(scope.families[0]?.id ?? "string");
+const level = ref<TypeScopeLevel>("application");
 const diagnostic = ref("");
 
 watch(
@@ -29,8 +31,23 @@ function onMappingChange(database: DatabaseType, type: string, params: Record<st
   const outcome = scope.updateMapping(selected.value, database, {
     type,
     ...(Object.keys(params).length ? { params } : {}),
-  });
+  }, level.value);
   diagnostic.value = outcome.ok ? "" : outcome.diagnostic.message;
+}
+
+function onMappingClear(database: DatabaseType): void {
+  const outcome = scope.removeMappingOverride(selected.value, database, level.value);
+  diagnostic.value = outcome.ok ? "" : outcome.diagnostic.message;
+}
+
+function onSelectLevel(next: TypeScopeLevel): void {
+  level.value = next;
+  diagnostic.value = "";
+}
+
+function onResetLevel(): void {
+  scope.resetLayer(level.value);
+  diagnostic.value = "";
 }
 </script>
 
@@ -73,15 +90,20 @@ function onMappingChange(database: DatabaseType, type: string, params: Record<st
         </button>
       </nav>
 
+      <ScopeBar :level="level" @select="onSelectLevel" @reset="onResetLevel" />
+
       <div :class="styles.body">
         <FamiliesPane
           v-if="tab === 'families'"
-          :families="scope.families"
+          :families="scope.familiesAt(level)"
           :selected="selected"
+          :level="level"
+          :snapshot="scope.snapshot"
           @select="selected = $event"
           @change="onMappingChange"
+          @clear="onMappingClear"
         />
-        <DomainsPane v-else />
+        <DomainsPane v-else :level="level" />
       </div>
 
       <p v-if="diagnostic" :class="styles.diagnostic" data-testid="type-system-diagnostic">

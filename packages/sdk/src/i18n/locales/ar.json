@@ -663,5 +663,11 @@
   "edit_panel_required": "مطلوب",
   "edit_panel_values_hint": "قيم مفصولة بفواصل",
   "edit_panel_source": "المصدر",
-  "edit_panel_param_invalid": "أدخل عددًا صحيحًا غير سالب ضمن الحدود المسموح بها."
+  "edit_panel_param_invalid": "أدخل عددًا صحيحًا غير سالب ضمن الحدود المسموح بها.",
+  "type_system_origin_builtin": "مدمج",
+  "type_system_scope": "النطاق",
+  "type_system_scope_application": "التطبيق",
+  "type_system_scope_diagram": "المخطط",
+  "type_system_scope_hint": "ترث النطاقات الداخلية من النطاقات الخارجية.",
+  "type_system_scope_workspace": "مساحة العمل"
 }

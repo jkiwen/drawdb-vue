@@ -663,5 +663,11 @@
   "edit_panel_required": "Vereist",
   "edit_panel_values_hint": "Kommagescheiden waarden",
   "edit_panel_source": "Bron",
-  "edit_panel_param_invalid": "Voer een niet-negatief geheel getal binnen de toegestane grenzen in."
+  "edit_panel_param_invalid": "Voer een niet-negatief geheel getal binnen de toegestane grenzen in.",
+  "type_system_origin_builtin": "Ingebouwd",
+  "type_system_scope": "Bereik",
+  "type_system_scope_application": "Applicatie",
+  "type_system_scope_diagram": "Diagram",
+  "type_system_scope_hint": "Binnenste bereiken erven van buitenste bereiken.",
+  "type_system_scope_workspace": "Werkruimte"
 }

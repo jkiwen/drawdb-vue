@@ -663,5 +663,11 @@
   "edit_panel_required": "Påkrevet",
   "edit_panel_values_hint": "Kommaseparerte verdier",
   "edit_panel_source": "Kilde",
-  "edit_panel_param_invalid": "Skriv inn et ikke-negativt heltall innenfor de tillatte grensene."
+  "edit_panel_param_invalid": "Skriv inn et ikke-negativt heltall innenfor de tillatte grensene.",
+  "type_system_origin_builtin": "Innebygd",
+  "type_system_scope": "Område",
+  "type_system_scope_application": "Applikasjon",
+  "type_system_scope_diagram": "Diagram",
+  "type_system_scope_hint": "Indre områder arver fra ytre områder.",
+  "type_system_scope_workspace": "Arbeidsområde"
 }

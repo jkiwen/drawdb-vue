@@ -87,9 +87,10 @@ export const useDiagramStore = defineStore("diagram", () => {
 
   /** Replaces the whole diagram and resets the undo history. */
   function setDiagram(next: Diagram): void {
-    const empty = createEmptyDiagram();
     const target = diagram as unknown as Record<string, unknown>;
-    for (const key of Object.keys(empty)) {
+    // Clear every own key, including optional document fields (domains,
+    // imports, typeOverrides, ...) that createEmptyDiagram does not list.
+    for (const key of Object.keys(diagram)) {
       delete target[key];
     }
     Object.assign(diagram, next);

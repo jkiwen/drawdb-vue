@@ -663,5 +663,11 @@
   "edit_panel_required": "Обязательно",
   "edit_panel_values_hint": "Значения через запятую",
   "edit_panel_source": "Источник",
-  "edit_panel_param_invalid": "Введите неотрицательное целое число в допустимых пределах."
+  "edit_panel_param_invalid": "Введите неотрицательное целое число в допустимых пределах.",
+  "type_system_origin_builtin": "Встроенный",
+  "type_system_scope": "Область",
+  "type_system_scope_application": "Приложение",
+  "type_system_scope_diagram": "Диаграмма",
+  "type_system_scope_hint": "Внутренние области наследуют от внешних.",
+  "type_system_scope_workspace": "Рабочая область"
 }

@@ -755,6 +755,42 @@ describe("DSL reverse import and roundtrip", () => {
     assert.deepEqual(importDslWithScope(JSON.stringify(exportDsl(imported.diagram, { scope: imported.scope }))).scope, imported.scope);
   });
 
+  it("roundtrips document-owned diagram family overrides without leaking them outward", () => {
+    const source = richDiagram();
+    const overrides = {
+      families: {
+        string: {
+          defaultParams: { length: 77 },
+          mappings: { postgres: { type: "DIAGRAM_TEXT", params: { length: 77 } } },
+        },
+      },
+    };
+    source.typeOverrides = overrides;
+    const passed: TypeScopeSnapshot = {
+      application: {
+        families: { string: { mappings: { postgres: { type: "APP_TEXT" } } } },
+      },
+      workspace: {},
+      diagram: {
+        families: { string: { mappings: { postgres: { type: "STALE_TEXT" } } } },
+      },
+    };
+    const document = exportDsl(source, { scope: passed });
+    const wire = JSON.parse(JSON.stringify(document)) as DslDocument;
+    assert.equal(wire.scope.layers.diagram.families?.string?.mappings?.postgres?.type, "DIAGRAM_TEXT");
+    assert.equal(wire.scope.layers.application.families?.string?.mappings?.postgres?.type, "APP_TEXT");
+    assert.equal(wire.scope.layers.workspace.families, undefined);
+    assert.equal(wire.scope.layers.diagram.families?.string?.defaultParams?.length, 77);
+
+    const imported = importDslWithScope(wire);
+    assert.deepEqual(imported.diagram.typeOverrides, overrides);
+    assert.equal(imported.scope.diagram.families?.string?.mappings?.postgres?.type, "DIAGRAM_TEXT");
+    assert.equal(imported.scope.application.families?.string?.mappings?.postgres?.type, "APP_TEXT");
+    assert.deepEqual(exportDsl(imported.diagram, { scope: imported.scope }), document);
+    assert.equal(passed.diagram.families?.string?.mappings?.postgres?.type, "STALE_TEXT");
+    assert.equal(overrides.families.string.mappings.postgres.type, "DIAGRAM_TEXT");
+  });
+
   it("imports through JSON text and direct objects identically, without mutating input", () => {
     const document = exportDsl(richDiagram("mysql"));
     const snapshot = JSON.stringify(document);
@@ -770,6 +806,7 @@ describe("DSL reverse import and roundtrip", () => {
     delete (absent as Partial<Diagram>).domains;
     const absentDoc = exportDsl(absent);
     assert.equal("domains" in absentDoc.scope.layers.diagram, false);
+    assert.equal("families" in absentDoc.scope.layers.diagram, false);
     assert.equal("domains" in importDsl(absentDoc), false);
     const empty = { ...createEmptyDiagram(), domains: [] };
     const emptyDoc = exportDsl(empty);

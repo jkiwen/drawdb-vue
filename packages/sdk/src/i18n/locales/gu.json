@@ -663,5 +663,11 @@
   "edit_panel_required": "જરૂરી",
   "edit_panel_values_hint": "અલ્પવિરામથી અલગ કરેલા મૂલ્યો",
   "edit_panel_source": "સ્રોત",
-  "edit_panel_param_invalid": "માન્ય મર્યાદામાં બિન-ઋણ પૂર્ણાંક દાખલ કરો."
+  "edit_panel_param_invalid": "માન્ય મર્યાદામાં બિન-ઋણ પૂર્ણાંક દાખલ કરો.",
+  "type_system_origin_builtin": "બિલ્ટ-ઇન",
+  "type_system_scope": "અવકાશ",
+  "type_system_scope_application": "એપ્લિકેશન",
+  "type_system_scope_diagram": "ડાયાગ્રામ",
+  "type_system_scope_hint": "આંતરિક અવકાશો બાહ્ય અવકાશોમાંથી વારસો મેળવે છે.",
+  "type_system_scope_workspace": "કાર્યક્ષેત્ર"
 }

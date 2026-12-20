@@ -663,5 +663,11 @@
   "edit_panel_required": "आवश्यक",
   "edit_panel_values_hint": "अल्पविराम-विभाजित मान",
   "edit_panel_source": "स्रोत",
-  "edit_panel_param_invalid": "अनुमत सीमाओं के भीतर एक गैर-ऋणात्मक पूर्णांक दर्ज करें।"
+  "edit_panel_param_invalid": "अनुमत सीमाओं के भीतर एक गैर-ऋणात्मक पूर्णांक दर्ज करें।",
+  "type_system_origin_builtin": "बिल्ट-इन",
+  "type_system_scope": "दायरा",
+  "type_system_scope_application": "एप्लिकेशन",
+  "type_system_scope_diagram": "डायग्राम",
+  "type_system_scope_hint": "आंतरिक दायरे बाहरी दायरों से विरासत में लेते हैं।",
+  "type_system_scope_workspace": "कार्यक्षेत्र"
 }

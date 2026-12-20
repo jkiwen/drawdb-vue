@@ -663,5 +663,11 @@
   "edit_panel_required": "Απαιτείται",
   "edit_panel_values_hint": "Τιμές διαχωρισμένες με κόμμα",
   "edit_panel_source": "Πηγή",
-  "edit_panel_param_invalid": "Εισαγάγετε έναν μη αρνητικό ακέραιο εντός των επιτρεπτών ορίων."
+  "edit_panel_param_invalid": "Εισαγάγετε έναν μη αρνητικό ακέραιο εντός των επιτρεπτών ορίων.",
+  "type_system_origin_builtin": "Ενσωματωμένο",
+  "type_system_scope": "Εύρος",
+  "type_system_scope_application": "Εφαρμογή",
+  "type_system_scope_diagram": "Διάγραμμα",
+  "type_system_scope_hint": "Τα εσωτερικά εύρη κληρονομούν από τα εξωτερικά.",
+  "type_system_scope_workspace": "Χώρος εργασίας"
 }

@@ -663,5 +663,11 @@
   "edit_panel_required": "لازمي",
   "edit_panel_values_hint": "ڪاما سان الڳ ٿيل قدرون",
   "edit_panel_source": "ذريعو",
-  "edit_panel_param_invalid": "اجازت ڏنل حدن اندر هڪ غير منفي پورو انگ داخل ڪريو."
+  "edit_panel_param_invalid": "اجازت ڏنل حدن اندر هڪ غير منفي پورو انگ داخل ڪريو.",
+  "type_system_origin_builtin": "بلٽ-ان",
+  "type_system_scope": "دائري",
+  "type_system_scope_application": "ايپليڪيشن",
+  "type_system_scope_diagram": "ڊاياگرام",
+  "type_system_scope_hint": "اندروني دائرا ٻاهرين دائرن کان وراثت وٺن ٿا.",
+  "type_system_scope_workspace": "ڪم جي جاءِ"
 }

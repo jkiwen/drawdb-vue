@@ -663,5 +663,11 @@
   "edit_panel_required": "Required",
   "edit_panel_values_hint": "Comma-separated values",
   "edit_panel_source": "Source",
-  "edit_panel_param_invalid": "Enter a non-negative whole number within the allowed limits."
+  "edit_panel_param_invalid": "Enter a non-negative whole number within the allowed limits.",
+  "type_system_origin_builtin": "Built-in",
+  "type_system_scope": "Scope",
+  "type_system_scope_application": "Application",
+  "type_system_scope_diagram": "Diagram",
+  "type_system_scope_hint": "Inner scopes inherit from outer scopes.",
+  "type_system_scope_workspace": "Workspace"
 }

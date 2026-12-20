@@ -663,5 +663,11 @@
   "edit_panel_required": "Gerekli",
   "edit_panel_values_hint": "Virgülle ayrılmış değerler",
   "edit_panel_source": "Kaynak",
-  "edit_panel_param_invalid": "İzin verilen sınırlar içinde negatif olmayan bir tam sayı girin."
+  "edit_panel_param_invalid": "İzin verilen sınırlar içinde negatif olmayan bir tam sayı girin.",
+  "type_system_origin_builtin": "Yerleşik",
+  "type_system_scope": "Kapsam",
+  "type_system_scope_application": "Uygulama",
+  "type_system_scope_diagram": "Diyagram",
+  "type_system_scope_hint": "İç kapsamlar dış kapsamlardan devralır.",
+  "type_system_scope_workspace": "Çalışma alanı"
 }

@@ -663,5 +663,11 @@
   "edit_panel_required": "Kötelező",
   "edit_panel_values_hint": "Vesszővel elválasztott értékek",
   "edit_panel_source": "Forrás",
-  "edit_panel_param_invalid": "Adjon meg egy nemnegatív egész számot az engedélyezett tartományon belül."
+  "edit_panel_param_invalid": "Adjon meg egy nemnegatív egész számot az engedélyezett tartományon belül.",
+  "type_system_origin_builtin": "Beépített",
+  "type_system_scope": "Hatókör",
+  "type_system_scope_application": "Alkalmazás",
+  "type_system_scope_diagram": "Diagram",
+  "type_system_scope_hint": "A belső hatókörök a külső hatókörökből örökölnek.",
+  "type_system_scope_workspace": "Munkaterület"
 }

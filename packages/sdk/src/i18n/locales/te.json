@@ -663,5 +663,11 @@
   "edit_panel_required": "అవసరం",
   "edit_panel_values_hint": "కామాలతో వేరు చేసిన విలువలు",
   "edit_panel_source": "మూలం",
-  "edit_panel_param_invalid": "అనుమతించబడిన పరిమితుల్లో ప్రతికూలం కాని పూర్ణాంకాన్ని నమోదు చేయండి."
+  "edit_panel_param_invalid": "అనుమతించబడిన పరిమితుల్లో ప్రతికూలం కాని పూర్ణాంకాన్ని నమోదు చేయండి.",
+  "type_system_origin_builtin": "బిల్ట్-ఇన్",
+  "type_system_scope": "పరిధి",
+  "type_system_scope_application": "అప్లికేషన్",
+  "type_system_scope_diagram": "డయాగ్రామ్",
+  "type_system_scope_hint": "లోపలి పరిధులు బయటి పరిధుల నుండి వారసత్వంగా పొందుతాయి.",
+  "type_system_scope_workspace": "కార్యస్థలం"
 }

@@ -663,5 +663,11 @@
   "edit_panel_required": "Obligatorisk",
   "edit_panel_values_hint": "Kommaseparerade värden",
   "edit_panel_source": "Källa",
-  "edit_panel_param_invalid": "Ange ett icke-negativt heltal inom de tillåtna gränserna."
+  "edit_panel_param_invalid": "Ange ett icke-negativt heltal inom de tillåtna gränserna.",
+  "type_system_origin_builtin": "Inbyggd",
+  "type_system_scope": "Omfång",
+  "type_system_scope_application": "Applikation",
+  "type_system_scope_diagram": "Diagram",
+  "type_system_scope_hint": "Inre omfång ärver från yttre omfång.",
+  "type_system_scope_workspace": "Arbetsyta"
 }
