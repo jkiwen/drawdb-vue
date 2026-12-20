@@ -669,5 +669,16 @@
   "type_system_scope_application": "アプリケーション",
   "type_system_scope_diagram": "ダイアグラム",
   "type_system_scope_hint": "内側のスコープは外側のスコープを継承します。",
-  "type_system_scope_workspace": "ワークスペース"
+  "type_system_scope_workspace": "ワークスペース",
+  "pref_font_size": "フォントサイズ",
+  "pref_grid_size": "グリッドサイズ",
+  "pref_shortcuts_readonly": "ショートカットは参考用に表示されています。再割り当てはまだ利用できません。",
+  "shortcut_toggle_left_panel": "左パネルの表示を切り替え",
+  "shortcut_toggle_right_panel": "右パネルの表示を切り替え",
+  "shortcut_toggle_bottom_panel": "下パネルの表示を切り替え",
+  "print_layout_flow": "読み取り順",
+  "print_layout_canvas": "キャンバス 1:1",
+  "print_watermark": "透かし",
+  "print_export_pdf": "PDF としてエクスポート",
+  "print_pdf_hint": "ブラウザの印刷ダイアログで「PDF に保存」を選択してください。"
 }

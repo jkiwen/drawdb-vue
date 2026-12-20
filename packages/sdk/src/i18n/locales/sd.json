@@ -669,5 +669,16 @@
   "type_system_scope_application": "ايپليڪيشن",
   "type_system_scope_diagram": "ڊاياگرام",
   "type_system_scope_hint": "اندروني دائرا ٻاهرين دائرن کان وراثت وٺن ٿا.",
-  "type_system_scope_workspace": "ڪم جي جاءِ"
+  "type_system_scope_workspace": "ڪم جي جاءِ",
+  "pref_font_size": "فونٽ جو سائز",
+  "pref_grid_size": "گرڊ سائز",
+  "pref_shortcuts_readonly": "شارٽ ڪٽ صرف حواليز لاءِ ڏيکاريا ويا آهن؛ ٻيهر مقرر ڪرڻ اڃا دستياب ناهي.",
+  "shortcut_toggle_left_panel": "کاٻو پينل ٽوگل ڪريو",
+  "shortcut_toggle_right_panel": "ساڄو پينل ٽوگل ڪريو",
+  "shortcut_toggle_bottom_panel": "هيٺيون پينل ٽوگل ڪريو",
+  "print_layout_flow": "پڙهڻ جي ترتيب",
+  "print_layout_canvas": "ڪينواس 1:1",
+  "print_watermark": "واٽر مارڪ",
+  "print_export_pdf": "PDF طور برآمد ڪريو",
+  "print_pdf_hint": "براؤزر جي پرنٽ ڊائلاگ ۾ “PDF طور محفوظ ڪريو” چونڊيو."
 }

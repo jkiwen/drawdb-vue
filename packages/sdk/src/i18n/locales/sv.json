@@ -669,5 +669,16 @@
   "type_system_scope_application": "Applikation",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "Inre omfång ärver från yttre omfång.",
-  "type_system_scope_workspace": "Arbetsyta"
+  "type_system_scope_workspace": "Arbetsyta",
+  "pref_font_size": "Teckenstorlek",
+  "pref_grid_size": "Rutnätsstorlek",
+  "pref_shortcuts_readonly": "Kortkommandon visas endast som referens; ombindning är ännu inte tillgänglig.",
+  "shortcut_toggle_left_panel": "Växla vänster panel",
+  "shortcut_toggle_right_panel": "Växla höger panel",
+  "shortcut_toggle_bottom_panel": "Växla nedre panel",
+  "print_layout_flow": "Läsordning",
+  "print_layout_canvas": "Arbetsyta 1:1",
+  "print_watermark": "Vattenstämpel",
+  "print_export_pdf": "Exportera som PDF",
+  "print_pdf_hint": "Välj ”Spara som PDF” i webbläsarens utskriftsdialog."
 }

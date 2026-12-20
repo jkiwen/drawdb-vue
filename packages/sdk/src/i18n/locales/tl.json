@@ -669,5 +669,16 @@
   "type_system_scope_application": "Aplikasyon",
   "type_system_scope_diagram": "Diagrama",
   "type_system_scope_hint": "Ang mga panloob na saklaw ay nagmamana mula sa mga panlabas na saklaw.",
-  "type_system_scope_workspace": "Espasyo ng trabaho"
+  "type_system_scope_workspace": "Espasyo ng trabaho",
+  "pref_font_size": "Laki ng font",
+  "pref_grid_size": "Laki ng grid",
+  "pref_shortcuts_readonly": "Ang mga shortcut ay ipinapakita lamang bilang sanggunian; hindi pa available ang muling pagtatalaga.",
+  "shortcut_toggle_left_panel": "I-toggle ang kaliwang panel",
+  "shortcut_toggle_right_panel": "I-toggle ang kanang panel",
+  "shortcut_toggle_bottom_panel": "I-toggle ang ibabang panel",
+  "print_layout_flow": "Pagkakasunod-sunod ng pagbabasa",
+  "print_layout_canvas": "Canvas 1:1",
+  "print_watermark": "Tatak-tubig",
+  "print_export_pdf": "I-export bilang PDF",
+  "print_pdf_hint": "Sa dialog ng pag-print ng browser, piliin ang “I-save bilang PDF”."
 }

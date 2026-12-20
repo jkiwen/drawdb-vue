@@ -669,5 +669,16 @@
   "type_system_scope_application": "Ứng dụng",
   "type_system_scope_diagram": "Sơ đồ",
   "type_system_scope_hint": "Phạm vi bên trong kế thừa từ phạm vi bên ngoài.",
-  "type_system_scope_workspace": "Không gian làm việc"
+  "type_system_scope_workspace": "Không gian làm việc",
+  "pref_font_size": "Cỡ chữ",
+  "pref_grid_size": "Kích thước lưới",
+  "pref_shortcuts_readonly": "Phím tắt chỉ được hiển thị để tham khảo; chưa thể gán lại.",
+  "shortcut_toggle_left_panel": "Bật/tắt bảng bên trái",
+  "shortcut_toggle_right_panel": "Bật/tắt bảng bên phải",
+  "shortcut_toggle_bottom_panel": "Bật/tắt bảng bên dưới",
+  "print_layout_flow": "Thứ tự đọc",
+  "print_layout_canvas": "Khung vẽ 1:1",
+  "print_watermark": "Hình chìm",
+  "print_export_pdf": "Xuất dưới dạng PDF",
+  "print_pdf_hint": "Trong hộp thoại in của trình duyệt, hãy chọn “Lưu dưới dạng PDF”."
 }

@@ -669,5 +669,16 @@
   "type_system_scope_application": "अनुप्रयोग",
   "type_system_scope_diagram": "डायग्राम",
   "type_system_scope_hint": "आतील व्याप्ती बाहेरील व्याप्तीतून वारसा घेतात.",
-  "type_system_scope_workspace": "कार्यक्षेत्र"
+  "type_system_scope_workspace": "कार्यक्षेत्र",
+  "pref_font_size": "फॉन्ट आकार",
+  "pref_grid_size": "ग्रिड आकार",
+  "pref_shortcuts_readonly": "शॉर्टकट केवळ संदर्भासाठी दर्शविले आहेत; पुनर्नियोजन अद्याप उपलब्ध नाही.",
+  "shortcut_toggle_left_panel": "डावा पॅनेल टॉगल करा",
+  "shortcut_toggle_right_panel": "उजवा पॅनेल टॉगल करा",
+  "shortcut_toggle_bottom_panel": "खालचा पॅनेल टॉगल करा",
+  "print_layout_flow": "वाचन क्रम",
+  "print_layout_canvas": "कॅनव्हास 1:1",
+  "print_watermark": "वॉटरमार्क",
+  "print_export_pdf": "PDF म्हणून निर्यात करा",
+  "print_pdf_hint": "ब्राउझरच्या प्रिंट डायलॉगमध्ये “PDF म्हणून जतन करा” निवडा."
 }

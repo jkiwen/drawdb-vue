@@ -12,6 +12,7 @@ import { centerScroll } from "../composables/zoom-actions.ts";
 import { useFocusIssue } from "./selection-actions.ts";
 import { useSettingsStore } from "./settings.ts";
 import { useViewStateStore } from "./view-state.ts";
+import { useGridPreferences } from "./grid-preferences.ts";
 
 export type UiTab =
   | "tables"
@@ -63,10 +64,10 @@ export const useUIStore = defineStore("ui", () => {
   const scrollX = ref(0), scrollY = ref(0);
 
   const activeTab = ref<UiTab>("tables");
+  const settingsStore = useSettingsStore();
   // Q21: the panel collapse is the only mechanism, this flag mirrors it.
-  const sidebarOpen = computed(() => !useSettingsStore().settings.panelLeftCollapsed);
-  const showGrid = ref(true);
-  const snapToGrid = ref(true);
+  const sidebarOpen = computed(() => !settingsStore.settings.panelLeftCollapsed);
+  const { showGrid, snapToGrid, gridSize } = useGridPreferences(settingsStore);
   const showMinimap = ref(false);
   const searchTerm = ref("");
   // The layer lives in the document (section 9.2); this mirrors it.
@@ -196,11 +197,11 @@ export const useUIStore = defineStore("ui", () => {
   }
 
   function toggleGrid(value?: boolean): void {
-    showGrid.value = value ?? !showGrid.value;
+    settingsStore.update({ showGrid: value ?? !showGrid.value });
   }
 
   function toggleSnapToGrid(value?: boolean): void {
-    snapToGrid.value = value ?? !snapToGrid.value;
+    settingsStore.update({ snapToGrid: value ?? !snapToGrid.value });
   }
 
   function toggleMinimap(value?: boolean): void {
@@ -265,6 +266,7 @@ export const useUIStore = defineStore("ui", () => {
     sidebarOpen,
     showGrid,
     snapToGrid,
+    gridSize,
     showMinimap,
     searchTerm,
     viewMode,
@@ -294,5 +296,4 @@ export const useUIStore = defineStore("ui", () => {
     centerOn,
   };
 });
-
 export type UIStore = ReturnType<typeof useUIStore>;

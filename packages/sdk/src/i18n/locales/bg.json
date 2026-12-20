@@ -669,5 +669,16 @@
   "type_system_scope_application": "Приложение",
   "type_system_scope_diagram": "Диаграма",
   "type_system_scope_hint": "Вътрешните обхвати наследяват от външните.",
-  "type_system_scope_workspace": "Работно пространство"
+  "type_system_scope_workspace": "Работно пространство",
+  "pref_font_size": "Размер на шрифта",
+  "pref_grid_size": "Размер на мрежата",
+  "pref_shortcuts_readonly": "Прекините пътища са само за справка; преназначаването още не е достъпно.",
+  "shortcut_toggle_left_panel": "Превключване на левия панел",
+  "shortcut_toggle_right_panel": "Превключване на десния панел",
+  "shortcut_toggle_bottom_panel": "Превключване на долния панел",
+  "print_layout_flow": "Ред за четене",
+  "print_layout_canvas": "Платно 1:1",
+  "print_watermark": "Воден знак",
+  "print_export_pdf": "Експорт като PDF",
+  "print_pdf_hint": "В диалога за печат на браузъра изберете „Запазване като PDF“."
 }

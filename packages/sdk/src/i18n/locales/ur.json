@@ -669,5 +669,16 @@
   "type_system_scope_application": "ایپلیکیشن",
   "type_system_scope_diagram": "ڈایاگرام",
   "type_system_scope_hint": "اندرونی دائرے بیرونی دائروں سے وراثت لیتے ہیں۔",
-  "type_system_scope_workspace": "ورک اسپیس"
+  "type_system_scope_workspace": "ورک اسپیس",
+  "pref_font_size": "فونٹ کا سائز",
+  "pref_grid_size": "گرڈ کا سائز",
+  "pref_shortcuts_readonly": "شارٹ کٹس صرف حوالے کے لیے دکھائے گئے ہیں؛ دوبارہ تعین ابھی دستیاب نہیں ہے۔",
+  "shortcut_toggle_left_panel": "بائیں پینل کو ٹوگل کریں",
+  "shortcut_toggle_right_panel": "دائیں پینل کو ٹوگل کریں",
+  "shortcut_toggle_bottom_panel": "نچلے پینل کو ٹوگل کریں",
+  "print_layout_flow": "پڑھنے کی ترتیب",
+  "print_layout_canvas": "کینوس 1:1",
+  "print_watermark": "واٹر مارک",
+  "print_export_pdf": "PDF کے بطور برآمد کریں",
+  "print_pdf_hint": "براؤزر کے پرنٹ ڈائیلاگ میں “PDF کے بطور محفوظ کریں” منتخب کریں۔"
 }

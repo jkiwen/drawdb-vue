@@ -669,5 +669,16 @@
   "type_system_scope_application": "Anwendung",
   "type_system_scope_diagram": "Diagramm",
   "type_system_scope_hint": "Innere Bereiche erben von äußeren Bereichen.",
-  "type_system_scope_workspace": "Arbeitsbereich"
+  "type_system_scope_workspace": "Arbeitsbereich",
+  "pref_font_size": "Schriftgröße",
+  "pref_grid_size": "Rastergröße",
+  "pref_shortcuts_readonly": "Tastenkürzel werden nur als Referenz angezeigt; eine Neuzuordnung ist noch nicht verfügbar.",
+  "shortcut_toggle_left_panel": "Linkes Panel umschalten",
+  "shortcut_toggle_right_panel": "Rechtes Panel umschalten",
+  "shortcut_toggle_bottom_panel": "Unteres Panel umschalten",
+  "print_layout_flow": "Lesereihenfolge",
+  "print_layout_canvas": "Arbeitsfläche 1:1",
+  "print_watermark": "Wasserzeichen",
+  "print_export_pdf": "Als PDF exportieren",
+  "print_pdf_hint": "Wählen Sie im Druckdialog des Browsers „Als PDF speichern“."
 }

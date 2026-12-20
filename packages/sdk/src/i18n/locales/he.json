@@ -669,5 +669,16 @@
   "type_system_scope_application": "יישום",
   "type_system_scope_diagram": "דיאגרמה",
   "type_system_scope_hint": "היקפים פנימיים יורשים מהיקפים חיצוניים.",
-  "type_system_scope_workspace": "סביבת עבודה"
+  "type_system_scope_workspace": "סביבת עבודה",
+  "pref_font_size": "גודל גופן",
+  "pref_grid_size": "גודל רשת",
+  "pref_shortcuts_readonly": "קיצורי הדרך מוצגים לעיון בלבד; הקצאה מחדש עדיין אינה זמינה.",
+  "shortcut_toggle_left_panel": "הצג/הסתר את החלונית השמאלית",
+  "shortcut_toggle_right_panel": "הצג/הסתר את החלונית הימנית",
+  "shortcut_toggle_bottom_panel": "הצג/הסתר את החלונית התחתונה",
+  "print_layout_flow": "סדר קריאה",
+  "print_layout_canvas": "קנבס 1:1",
+  "print_watermark": "סימן מים",
+  "print_export_pdf": "ייצוא כ-PDF",
+  "print_pdf_hint": "בתיבת ההדפסה של הדפדפן בחרו «שמירה כ-PDF»."
 }

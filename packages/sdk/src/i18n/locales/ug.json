@@ -669,5 +669,16 @@
   "type_system_scope_application": "ئەپلىكېيشىن",
   "type_system_scope_diagram": "رەسم",
   "type_system_scope_hint": "ئىچكى دائىرىلەر تاشقى دائىرىلەردىن مىراس ئالىدۇ.",
-  "type_system_scope_workspace": "خىزمەت بوشلۇقى"
+  "type_system_scope_workspace": "خىزمەت بوشلۇقى",
+  "pref_font_size": "خەت نۇسخا چوڭلۇقى",
+  "pref_grid_size": "تور چوڭلۇقى",
+  "pref_shortcuts_readonly": "تېز كۇنۇپكىلار پەقەت پايدىلىنىش ئۈچۈن كۆرسىتىلدى؛ قايتا تەڭشەش تېخى ئىشلەتكىلى بولمايدۇ.",
+  "shortcut_toggle_left_panel": "سول تاختىنى ئالماشتۇرۇش",
+  "shortcut_toggle_right_panel": "ئوڭ تاختىنى ئالماشتۇرۇش",
+  "shortcut_toggle_bottom_panel": "ئاستى تاختىنى ئالماشتۇرۇش",
+  "print_layout_flow": "ئوقۇش تەرتىپى",
+  "print_layout_canvas": "كانۋاس 1:1",
+  "print_watermark": "سۇ بەلگىسى",
+  "print_export_pdf": "PDF قىلىپ ئېكسپورت قىلىش",
+  "print_pdf_hint": "توركۆرگۈنىڭ بېسىش سۆزلىشىش كۆزنىكىدە «PDF قىلىپ ساقلاش»نى تاللاڭ."
 }

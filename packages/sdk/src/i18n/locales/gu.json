@@ -669,5 +669,16 @@
   "type_system_scope_application": "એપ્લિકેશન",
   "type_system_scope_diagram": "ડાયાગ્રામ",
   "type_system_scope_hint": "આંતરિક અવકાશો બાહ્ય અવકાશોમાંથી વારસો મેળવે છે.",
-  "type_system_scope_workspace": "કાર્યક્ષેત્ર"
+  "type_system_scope_workspace": "કાર્યક્ષેત્ર",
+  "pref_font_size": "ફોન્ટનું કદ",
+  "pref_grid_size": "ગ્રિડનું કદ",
+  "pref_shortcuts_readonly": "શૉર્ટકટ ફક્ત સંદર્ભ માટે બતાવવામાં આવ્યા છે; ફરીથી નક્કી કરવું હજી ઉપલબ્ધ નથી.",
+  "shortcut_toggle_left_panel": "ડાબી પેનલ ટૉગલ કરો",
+  "shortcut_toggle_right_panel": "જમણી પેનલ ટૉગલ કરો",
+  "shortcut_toggle_bottom_panel": "નીચેની પેનલ ટૉગલ કરો",
+  "print_layout_flow": "વાંચન ક્રમ",
+  "print_layout_canvas": "કેનવાસ 1:1",
+  "print_watermark": "વોટરમાર્ક",
+  "print_export_pdf": "PDF તરીકે નિકાસ કરો",
+  "print_pdf_hint": "બ્રાઉઝરના પ્રિન્ટ સંવાદમાં “PDF તરીકે સાચવો” પસંદ કરો."
 }

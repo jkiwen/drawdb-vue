@@ -669,5 +669,16 @@
   "type_system_scope_application": "التطبيق",
   "type_system_scope_diagram": "المخطط",
   "type_system_scope_hint": "ترث النطاقات الداخلية من النطاقات الخارجية.",
-  "type_system_scope_workspace": "مساحة العمل"
+  "type_system_scope_workspace": "مساحة العمل",
+  "pref_font_size": "حجم الخط",
+  "pref_grid_size": "حجم الشبكة",
+  "pref_shortcuts_readonly": "تُعرض الاختصارات للمراجعة فقط؛ إعادة التعيين غير متاحة بعد.",
+  "shortcut_toggle_left_panel": "تبديل اللوحة اليسرى",
+  "shortcut_toggle_right_panel": "تبديل اللوحة اليمنى",
+  "shortcut_toggle_bottom_panel": "تبديل اللوحة السفلية",
+  "print_layout_flow": "ترتيب القراءة",
+  "print_layout_canvas": "لوحة الرسم 1:1",
+  "print_watermark": "العلامة المائية",
+  "print_export_pdf": "تصدير PDF",
+  "print_pdf_hint": "اختر «حفظ بتنسيق PDF» في مربع حوار الطباعة بالمتصفح."
 }

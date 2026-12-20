@@ -669,5 +669,16 @@
   "type_system_scope_application": "Application",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "Inner scopes inherit from outer scopes.",
-  "type_system_scope_workspace": "Workspace"
+  "type_system_scope_workspace": "Workspace",
+  "pref_font_size": "Font size",
+  "pref_grid_size": "Grid size",
+  "pref_shortcuts_readonly": "Shortcuts are shown for reference; rebinding is not available yet.",
+  "shortcut_toggle_left_panel": "Toggle left panel",
+  "shortcut_toggle_right_panel": "Toggle right panel",
+  "shortcut_toggle_bottom_panel": "Toggle bottom panel",
+  "print_layout_flow": "Reading order",
+  "print_layout_canvas": "Canvas 1:1",
+  "print_watermark": "Watermark",
+  "print_export_pdf": "Export PDF",
+  "print_pdf_hint": "Choose “Save as PDF” in the browser print dialog."
 }

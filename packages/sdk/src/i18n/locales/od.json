@@ -669,5 +669,16 @@
   "type_system_scope_application": "ଆପ୍ଲିକେସନ",
   "type_system_scope_diagram": "ଡାୟାଗ୍ରାମ୍",
   "type_system_scope_hint": "ଭିତରର ପରିସରଗୁଡ଼ିକ ବାହ୍ୟ ପରିସରରୁ ଉତ୍ତରାଧିକାରୀ ପାଇଥାଏ।",
-  "type_system_scope_workspace": "କାର୍ଯ୍ୟକ୍ଷେତ୍ର"
+  "type_system_scope_workspace": "କାର୍ଯ୍ୟକ୍ଷେତ୍ର",
+  "pref_font_size": "ଫଣ୍ଟ ଆକାର",
+  "pref_grid_size": "ଗ୍ରିଡ୍ ଆକାର",
+  "pref_shortcuts_readonly": "ସର୍ଟକଟ୍ ଗୁଡ଼ିକ କେବଳ ରେଫରେନ୍ସ ପାଇଁ ଦେଖାଯାଇଛି; ପୁନଃ ନିର୍ଦ୍ଦିଷ୍ଟକରଣ ଏବେ ବି ଉପଲବ୍ଧ ନାହିଁ।",
+  "shortcut_toggle_left_panel": "ବାମ ପ୍ୟାନେଲ୍ ଟୋଗଲ୍ କରନ୍ତୁ",
+  "shortcut_toggle_right_panel": "ଡାହାଣ ପ୍ୟାନେଲ୍ ଟୋଗଲ୍ କରନ୍ତୁ",
+  "shortcut_toggle_bottom_panel": "ତଳ ପ୍ୟାନେଲ୍ ଟୋଗଲ୍ କରନ୍ତୁ",
+  "print_layout_flow": "ପଠନ କ୍ରମ",
+  "print_layout_canvas": "କ୍ୟାନଭାସ୍ 1:1",
+  "print_watermark": "ୱାଟରମାର୍କ",
+  "print_export_pdf": "PDF ରୂପେ ରପ୍ତାନି କରନ୍ତୁ",
+  "print_pdf_hint": "ବ୍ରାଉଜରର ପ୍ରିଣ୍ଟ ସଂଳାପରେ “PDF ଭାବେ ସଞ୍ଚୟ କରନ୍ତୁ” ବାଛନ୍ତୁ।"
 }

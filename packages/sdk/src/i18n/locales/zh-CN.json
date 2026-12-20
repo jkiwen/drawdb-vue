@@ -669,5 +669,16 @@
   "type_system_scope_application": "应用",
   "type_system_scope_diagram": "图表",
   "type_system_scope_hint": "内层作用域继承外层作用域。",
-  "type_system_scope_workspace": "工作区"
+  "type_system_scope_workspace": "工作区",
+  "pref_font_size": "字号",
+  "pref_grid_size": "网格大小",
+  "pref_shortcuts_readonly": "快捷键仅供参考，暂不支持重新绑定。",
+  "shortcut_toggle_left_panel": "切换左侧面板",
+  "shortcut_toggle_right_panel": "切换右侧面板",
+  "shortcut_toggle_bottom_panel": "切换底部面板",
+  "print_layout_flow": "阅读顺序",
+  "print_layout_canvas": "画布 1:1",
+  "print_watermark": "水印",
+  "print_export_pdf": "导出为 PDF",
+  "print_pdf_hint": "在浏览器打印对话框中选择“另存为 PDF”。"
 }

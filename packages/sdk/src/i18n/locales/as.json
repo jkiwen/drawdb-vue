@@ -669,5 +669,16 @@
   "type_system_scope_application": "এপ্লিকেচন",
   "type_system_scope_diagram": "ডায়াগ্ৰাম",
   "type_system_scope_hint": "অভ্যন্তৰীণ পৰিসৰে বাহ্যিক পৰিসৰৰ পৰা উত্তৰাধিকাৰী লাভ কৰে।",
-  "type_system_scope_workspace": "কৰ্মক্ষেত্ৰ"
+  "type_system_scope_workspace": "কৰ্মক্ষেত্ৰ",
+  "pref_font_size": "ফন্টৰ আকাৰ",
+  "pref_grid_size": "গ্ৰিডৰ আকাৰ",
+  "pref_shortcuts_readonly": "চৰ্টকাটসমূহ কেৱল তথ্যৰ বাবে দেখুওৱা হৈছে; পুনৰ নিৰ্ধাৰণ এতিয়াও উপলব্ধ নহয়।",
+  "shortcut_toggle_left_panel": "বাওঁ পেনেল টগল কৰক",
+  "shortcut_toggle_right_panel": "সোঁ পেনেল টগল কৰক",
+  "shortcut_toggle_bottom_panel": "তলৰ পেনেল টগল কৰক",
+  "print_layout_flow": "পঢ়াৰ ক্ৰম",
+  "print_layout_canvas": "ক্যানভাছ 1:1",
+  "print_watermark": "ৱাটাৰমাৰ্ক",
+  "print_export_pdf": "PDF ৰূপে ৰপ্তানি কৰক",
+  "print_pdf_hint": "ব্ৰাউজাৰৰ প্ৰিন্ট সংলাপত “PDF হিচাপে সংৰক্ষণ কৰক” বাছনি কৰক।"
 }

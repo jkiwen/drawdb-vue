@@ -669,5 +669,16 @@
   "type_system_scope_application": "Aplikace",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "Vnitřní rozsahy dědí z vnějších rozsahů.",
-  "type_system_scope_workspace": "Pracovní prostor"
+  "type_system_scope_workspace": "Pracovní prostor",
+  "pref_font_size": "Velikost písma",
+  "pref_grid_size": "Velikost mřížky",
+  "pref_shortcuts_readonly": "Klávesové zkratky jsou jen pro přehled; jejich přemapování zatím není k dispozici.",
+  "shortcut_toggle_left_panel": "Přepnout levý panel",
+  "shortcut_toggle_right_panel": "Přepnout pravý panel",
+  "shortcut_toggle_bottom_panel": "Přepnout dolní panel",
+  "print_layout_flow": "Pořadí čtení",
+  "print_layout_canvas": "Plátno 1:1",
+  "print_watermark": "Vodoznak",
+  "print_export_pdf": "Exportovat jako PDF",
+  "print_pdf_hint": "V dialogu tisku prohlížeče zvolte „Uložit jako PDF“."
 }

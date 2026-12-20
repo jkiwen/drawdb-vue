@@ -669,5 +669,16 @@
   "type_system_scope_application": "برنامه",
   "type_system_scope_diagram": "نمودار",
   "type_system_scope_hint": "محدوده‌های درونی از محدوده‌های بیرونی به ارث می‌برند.",
-  "type_system_scope_workspace": "فضای کاری"
+  "type_system_scope_workspace": "فضای کاری",
+  "pref_font_size": "اندازه قلم",
+  "pref_grid_size": "اندازه شبکه",
+  "pref_shortcuts_readonly": "میانبرها فقط برای مرجع نمایش داده می‌شوند؛ تغییر کلیدها هنوز در دسترس نیست.",
+  "shortcut_toggle_left_panel": "تغییر نمایش پنل چپ",
+  "shortcut_toggle_right_panel": "تغییر نمایش پنل راست",
+  "shortcut_toggle_bottom_panel": "تغییر نمایش پنل پایین",
+  "print_layout_flow": "ترتیب مطالعه",
+  "print_layout_canvas": "بوم 1:1",
+  "print_watermark": "واترمارک",
+  "print_export_pdf": "صادر کردن به عنوان PDF",
+  "print_pdf_hint": "در پنجره چاپ مرورگر، «ذخیره به‌عنوان PDF» را انتخاب کنید."
 }

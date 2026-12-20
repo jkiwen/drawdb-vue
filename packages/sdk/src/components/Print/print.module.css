@@ -71,6 +71,44 @@
   color: var(--ddb-text-muted, #71717a);
 }
 
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ddb-text-muted, #71717a);
+}
+
+.select,
+.input {
+  height: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--ddb-border, #e4e4e7);
+  border-radius: 5px;
+  background: var(--ddb-surface, #ffffff);
+  color: var(--ddb-text, #18181b);
+  font: inherit;
+  font-size: 11px;
+}
+
+.input {
+  width: 160px;
+}
+
+.hint {
+  margin: -4px 0 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ddb-text-muted, #71717a);
+}
+
 .empty {
   margin: 0;
   padding: 24px;
@@ -88,7 +126,20 @@
 .page {
   position: relative;
   box-sizing: border-box;
+  overflow: hidden;
   background: #ffffff;
+}
+
+.pageInactive {
+  display: none;
+}
+
+/* The printable area is the clipping box for both layouts. A canvas table
+   crossing a tile boundary is repeated on the adjacent sheet; each copy is
+   positioned in canvas pixels relative to that sheet and clipped here. */
+.printArea {
+  position: absolute;
+  overflow: hidden;
 }
 
 .box {
@@ -116,4 +167,125 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Canvas 1:1: the header and each field use the real table measurements. */
+.canvasBox {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  outline: 1px solid #a1a1aa;
+  background: #ffffff;
+}
+
+.canvasTitle {
+  box-sizing: border-box;
+  height: 50px;
+  margin: 0;
+  padding: 12px 10px 0;
+  border-top: 7px solid #3b82f6;
+  border-radius: 5px 5px 0 0;
+  background: #f4f4f5;
+  font-size: 12px;
+  line-height: 30px;
+}
+
+.canvasLine {
+  box-sizing: border-box;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px;
+  border-top: 1px solid #e4e4e7;
+  font-size: 11px;
+  line-height: 35px;
+  color: #18181b;
+}
+
+.watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: space-around;
+  justify-content: space-around;
+  gap: 34px 10px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.watermarkMark {
+  transform: rotate(-28deg);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+  color: rgba(24, 24, 27, 0.13);
+  white-space: nowrap;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  :global(html),
+  :global(body) {
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  /* Only the teleported preview takes part in the printed document. */
+  :global(body > :not([data-ddb-print-root])) {
+    display: none !important;
+  }
+
+  .backdrop[data-ddb-print-root] {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .sheet {
+    display: block !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  .header,
+  .controls,
+  .hint,
+  .empty {
+    display: none !important;
+  }
+
+  .pages {
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .page,
+  .pageInactive {
+    display: block !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
 }

@@ -669,5 +669,16 @@
   "type_system_scope_application": "Aplikasi",
   "type_system_scope_diagram": "Rajah",
   "type_system_scope_hint": "Skop dalam mewarisi daripada skop luar.",
-  "type_system_scope_workspace": "Ruang kerja"
+  "type_system_scope_workspace": "Ruang kerja",
+  "pref_font_size": "Saiz fon",
+  "pref_grid_size": "Saiz grid",
+  "pref_shortcuts_readonly": "Pintasan dipaparkan sebagai rujukan; penetapan semula belum tersedia.",
+  "shortcut_toggle_left_panel": "Togol panel kiri",
+  "shortcut_toggle_right_panel": "Togol panel kanan",
+  "shortcut_toggle_bottom_panel": "Togol panel bawah",
+  "print_layout_flow": "Susunan bacaan",
+  "print_layout_canvas": "Kanvas 1:1",
+  "print_watermark": "Terap air",
+  "print_export_pdf": "Eksport sebagai PDF",
+  "print_pdf_hint": "Dalam dialog cetak pelayar, pilih “Simpan sebagai PDF”."
 }

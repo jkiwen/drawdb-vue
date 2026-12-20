@@ -18,10 +18,14 @@
   height: 100%;
   background-color: #ffffff;
   background-image: radial-gradient(rgb(118, 118, 209) 1px, #ffffff 1px);
-  background-size: 20px 20px;
+  background-size: var(--ddb-grid-size, 10px) var(--ddb-grid-size, 10px);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 13px;
   color: #27272a;
+}
+
+.ddb-canvas--no-grid {
+  background-image: none;
 }
 
 .ddb-canvas__content {

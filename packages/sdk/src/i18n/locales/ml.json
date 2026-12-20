@@ -669,5 +669,16 @@
   "type_system_scope_application": "ആപ്ലിക്കേഷൻ",
   "type_system_scope_diagram": "ഡയഗ്രം",
   "type_system_scope_hint": "ആന്തരിക പരിധികൾ ബാഹ്യ പരിധികളിൽ നിന്ന് പാരമ്പര്യമായി സ്വീകരിക്കുന്നു.",
-  "type_system_scope_workspace": "വർക്ക്‌സ്പേസ്"
+  "type_system_scope_workspace": "വർക്ക്‌സ്പേസ്",
+  "pref_font_size": "ഫോണ്ട് വലുപ്പം",
+  "pref_grid_size": "ഗ്രിഡ് വലുപ്പം",
+  "pref_shortcuts_readonly": "കുറുക്കുവഴികൾ റഫറൻസിനായി മാത്രം കാണിക്കുന്നു; പുനഃനിർണ്ണയം ഇപ്പോൾ ലഭ്യമല്ല.",
+  "shortcut_toggle_left_panel": "ഇടത് പാനൽ ടോഗിൾ ചെയ്യുക",
+  "shortcut_toggle_right_panel": "വലത് പാനൽ ടോഗിൾ ചെയ്യുക",
+  "shortcut_toggle_bottom_panel": "താഴത്തെ പാനൽ ടോഗിൾ ചെയ്യുക",
+  "print_layout_flow": "വായനക്രമം",
+  "print_layout_canvas": "ക്യാൻവാസ് 1:1",
+  "print_watermark": "വാട്ടർമാർക്ക്",
+  "print_export_pdf": "PDF ആയി എക്സ്പോർട്ട് ചെയ്യുക",
+  "print_pdf_hint": "ബ്രൗസർ പ്രിന്റ് ഡയലോഗിൽ “PDF ആയി സേവ് ചെയ്യുക” തിരഞ്ഞെടുക്കുക."
 }

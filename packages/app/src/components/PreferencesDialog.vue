@@ -1,15 +1,25 @@
 <script setup lang="ts">
-import { computed, reactive } from "vue";
+import { computed } from "vue";
 import { NSelect, NSwitch } from "naive-ui";
-import { useSettingsStore, type ThemeMode } from "@drawdb/vue-sdk";
-import { t } from "@drawdb/vue-sdk";
+import {
+  FONT_SIZE_OPTIONS,
+  GRID_SIZE_OPTIONS,
+  LANGUAGES,
+  setLocale,
+  t,
+  useSettingsStore,
+  type DrawDBSettings,
+  type ThemeMode,
+} from "@drawdb/vue-sdk";
+import ShortcutReference from "./ShortcutReference.vue";
 
 /**
  * The application-wide preferences (ruling Q7).
  *
  * Everything here is application level: the same choices apply to every
  * diagram, and the settings store persists them. A change is written as it is
- * made, so the dialog has no Save button to forget.
+ * made, so the dialog has no Save button to forget. The app shell watches the
+ * store to apply theme, typography and locale immediately.
  */
 const settings = useSettingsStore();
 
@@ -29,32 +39,56 @@ const databaseOptions = computed(() => [
   { label: "Generic", value: "generic" },
 ]);
 
-const draft = reactive({
-  theme: settings.settings.theme,
-  defaultDatabase: settings.settings.defaultDatabase,
-  autoSave: settings.settings.autoSave,
-  autoSaveIntervalMs: settings.settings.autoSaveIntervalMs,
-});
+const languageOptions = computed(() =>
+  LANGUAGES.map((language) => ({
+    value: language.code,
+    label:
+      language.nativeName === language.name
+        ? language.nativeName
+        : `${language.nativeName} · ${language.name}`,
+  })),
+);
+
+/** The standard choices plus a persisted custom value, sorted ascending. */
+function withCurrent(options: readonly number[], current: number): number[] {
+  return [...new Set([...options, current])].sort((a, b) => a - b);
+}
+const fontSizes = computed(() =>
+  withCurrent(FONT_SIZE_OPTIONS, settings.settings.fontSize),
+);
+const gridSizes = computed(() =>
+  withCurrent(GRID_SIZE_OPTIONS, settings.settings.gridSize),
+);
 
 function setTheme(value: ThemeMode): void {
-  draft.theme = value;
   settings.update({ theme: value });
 }
 
 function setDatabase(value: string): void {
-  draft.defaultDatabase = value as typeof draft.defaultDatabase;
-  settings.update({ defaultDatabase: draft.defaultDatabase });
+  settings.update({ defaultDatabase: value as DrawDBSettings["defaultDatabase"] });
 }
 
 function setAutoSave(value: boolean): void {
-  draft.autoSave = value;
   settings.update({ autoSave: value });
 }
 
 function setIntervalMs(value: number): void {
   const next = Number.isFinite(value) && value > 0 ? value : 5000;
-  draft.autoSaveIntervalMs = next;
   settings.update({ autoSaveIntervalMs: next });
+}
+
+function setLanguage(event: Event): void {
+  const language = (event.target as HTMLSelectElement).value;
+  settings.update({ language });
+  setLocale(language);
+}
+
+function setFontSize(event: Event): void {
+  settings.update({ fontSize: Number((event.target as HTMLSelectElement).value) });
+}
+
+function setGridSize(event: Event): void {
+  settings.update({ gridSize: Number((event.target as HTMLSelectElement).value) });
 }
 </script>
 
@@ -63,9 +97,9 @@ function setIntervalMs(value: number): void {
     <h2 class="preferences__title">{{ t("settings") }}</h2>
 
     <label class="preferences__row">
-      <span>{{ t("pref_theme") }}</span>
+      <span>{{ t("theme") }}</span>
       <NSelect
-        :value="draft.theme"
+        :value="settings.settings.theme"
         :options="themeOptions"
         data-testid="pref-theme"
         @update:value="(value: ThemeMode) => setTheme(value)"
@@ -73,9 +107,35 @@ function setIntervalMs(value: number): void {
     </label>
 
     <label class="preferences__row">
+      <span>{{ t("language") }}</span>
+      <select
+        class="preferences__select"
+        :value="settings.settings.language"
+        data-testid="pref-language"
+        @change="setLanguage"
+      >
+        <option v-for="language in languageOptions" :key="language.value" :value="language.value">
+          {{ language.label }}
+        </option>
+      </select>
+    </label>
+
+    <label class="preferences__row">
+      <span>{{ t("pref_font_size") }}</span>
+      <select
+        class="preferences__select"
+        :value="settings.settings.fontSize"
+        data-testid="pref-font-size"
+        @change="setFontSize"
+      >
+        <option v-for="size in fontSizes" :key="size" :value="size">{{ size }} px</option>
+      </select>
+    </label>
+
+    <label class="preferences__row">
       <span>{{ t("pref_default_database") }}</span>
       <NSelect
-        :value="draft.defaultDatabase"
+        :value="settings.settings.defaultDatabase"
         :options="databaseOptions"
         data-testid="pref-database"
         @update:value="setDatabase"
@@ -83,9 +143,39 @@ function setIntervalMs(value: number): void {
     </label>
 
     <label class="preferences__row">
+      <span>{{ t("show_grid") }}</span>
+      <NSwitch
+        :value="settings.settings.showGrid"
+        data-testid="pref-show-grid"
+        @update:value="(value: boolean) => settings.update({ showGrid: value })"
+      />
+    </label>
+
+    <label class="preferences__row">
+      <span>{{ t("snap_to_grid") }}</span>
+      <NSwitch
+        :value="settings.settings.snapToGrid"
+        data-testid="pref-snap-to-grid"
+        @update:value="(value: boolean) => settings.update({ snapToGrid: value })"
+      />
+    </label>
+
+    <label class="preferences__row">
+      <span>{{ t("pref_grid_size") }}</span>
+      <select
+        class="preferences__select"
+        :value="settings.settings.gridSize"
+        data-testid="pref-grid-size"
+        @change="setGridSize"
+      >
+        <option v-for="size in gridSizes" :key="size" :value="size">{{ size }} px</option>
+      </select>
+    </label>
+
+    <label class="preferences__row">
       <span>{{ t("autosave") }}</span>
       <NSwitch
-        :value="draft.autoSave"
+        :value="settings.settings.autoSave"
         data-testid="pref-auto-save"
         @update:value="setAutoSave"
       />
@@ -98,11 +188,13 @@ function setIntervalMs(value: number): void {
         type="number"
         min="500"
         step="500"
-        :value="draft.autoSaveIntervalMs"
+        :value="settings.settings.autoSaveIntervalMs"
         data-testid="pref-auto-save-interval"
         @change="setIntervalMs(Number(($event.target as HTMLInputElement).value))"
       />
     </label>
+
+    <ShortcutReference />
   </div>
 </template>
 
@@ -111,7 +203,8 @@ function setIntervalMs(value: number): void {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 320px;
+  width: min(420px, 86vw);
+  min-width: 0;
 }
 
 .preferences__title {
@@ -128,8 +221,9 @@ function setIntervalMs(value: number): void {
   color: var(--text);
 }
 
+.preferences__select,
 .preferences__number {
-  width: 96px;
+  min-height: 28px;
   padding: 3px 6px;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -137,4 +231,14 @@ function setIntervalMs(value: number): void {
   color: var(--text);
   font: inherit;
 }
+
+.preferences__select {
+  width: 180px;
+  max-width: 58%;
+}
+
+.preferences__number {
+  width: 96px;
+}
+
 </style>

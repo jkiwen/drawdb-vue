@@ -669,5 +669,16 @@
   "type_system_scope_application": "Applikasjon",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "Indre områder arver fra ytre områder.",
-  "type_system_scope_workspace": "Arbeidsområde"
+  "type_system_scope_workspace": "Arbeidsområde",
+  "pref_font_size": "Skriftstørrelse",
+  "pref_grid_size": "Rutenettstørrelse",
+  "pref_shortcuts_readonly": "Hurtigtaster vises kun som referanse; omtilordning er ikke tilgjengelig ennå.",
+  "shortcut_toggle_left_panel": "Veksle venstre panel",
+  "shortcut_toggle_right_panel": "Veksle høyre panel",
+  "shortcut_toggle_bottom_panel": "Veksle nederste panel",
+  "print_layout_flow": "Leserekkefølge",
+  "print_layout_canvas": "Lerret 1:1",
+  "print_watermark": "Vannmerke",
+  "print_export_pdf": "Eksporter som PDF",
+  "print_pdf_hint": "Velg «Lagre som PDF» i nettleserens utskriftsdialog."
 }

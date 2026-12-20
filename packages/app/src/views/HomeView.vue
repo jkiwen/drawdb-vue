@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { createId, type Diagram } from "@drawdb/core";
 import { downloadDiagramJson, readDiagramJsonFile } from "../services/diagram-io.ts";
@@ -56,19 +56,30 @@ function pickDiagram() {
   picker.value?.click();
 }
 
-onMounted(refresh);
+/** Closes the preferences sheet with Escape while it is open. */
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === "Escape" && preferencesOpen.value) {
+    preferencesOpen.value = false;
+  }
+}
+
+onMounted(() => {
+  void refresh();
+  window.addEventListener("keydown", onKeydown);
+});
+onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
   <section class="view" data-testid="home-view">
     <div class="view-header">
-      <h1>Diagrams</h1>
+      <h1>{{ t("diagrams") }}</h1>
       <div class="view-actions">
         <RouterLink class="button" :to="`/editor/${createId()}`" data-testid="new-diagram">
-          New diagram
+          {{ t("file_new") }}
         </RouterLink>
         <RouterLink class="button ghost" to="/templates" data-testid="link-templates">
-          Templates
+          {{ t("templates") }}
         </RouterLink>
         <RouterLink class="button ghost" to="/types" data-testid="link-types">
           {{ t("type_system_title") }}
@@ -77,7 +88,7 @@ onMounted(refresh);
           {{ t("settings") }}
         </button>
         <button class="button ghost" type="button" data-testid="import-json" @click="pickDiagram">
-          Import JSON
+          {{ t("import_diagram") }}
         </button>
         <input
           ref="picker"
@@ -90,10 +101,10 @@ onMounted(refresh);
       </div>
     </div>
 
-    <p v-if="loading" data-testid="home-loading">Loading…</p>
+    <p v-if="loading" data-testid="home-loading">{{ t("loading") }}</p>
     <p v-else-if="error" class="error" data-testid="home-error">{{ error }}</p>
     <p v-else-if="diagrams.length === 0" data-testid="home-empty">
-      No diagram yet. Create one to get started.
+      {{ t("no_saved_diagrams") }}
     </p>
 
     <ul v-else class="list" data-testid="diagram-list">
@@ -108,7 +119,7 @@ onMounted(refresh);
           data-testid="export-json"
           @click="downloadDiagramJson(diagram)"
         >
-          Export JSON
+          {{ t("file_export") }}
         </button>
         <button
           class="button ghost"
@@ -116,7 +127,7 @@ onMounted(refresh);
           data-testid="remove-diagram"
           @click="remove(String(diagram.id))"
         >
-          Delete
+          {{ t("delete") }}
         </button>
       </li>
     </ul>

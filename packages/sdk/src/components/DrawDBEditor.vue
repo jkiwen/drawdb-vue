@@ -277,6 +277,7 @@ defineExpose({
       :show-side-panel="showSidePanel"
       :custom-types="customTypes"
       :chrome="chrome"
+      :theme="theme === darkTheme ? 'dark' : 'light'"
       @save="commands.runSave"
       @menu="onMenu"
     />

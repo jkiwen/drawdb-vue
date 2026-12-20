@@ -669,5 +669,16 @@
   "type_system_scope_application": "Alkalmazás",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "A belső hatókörök a külső hatókörökből örökölnek.",
-  "type_system_scope_workspace": "Munkaterület"
+  "type_system_scope_workspace": "Munkaterület",
+  "pref_font_size": "Betűméret",
+  "pref_grid_size": "Rács mérete",
+  "pref_shortcuts_readonly": "A gyorsbillentyűk csak tájékoztatásul láthatók; az újbóli hozzárendelés még nem érhető el.",
+  "shortcut_toggle_left_panel": "Bal oldali panel ki-/bekapcsolása",
+  "shortcut_toggle_right_panel": "Jobb oldali panel ki-/bekapcsolása",
+  "shortcut_toggle_bottom_panel": "Alsó panel ki-/bekapcsolása",
+  "print_layout_flow": "Olvasási sorrend",
+  "print_layout_canvas": "Vászon 1:1",
+  "print_watermark": "Vízjel",
+  "print_export_pdf": "Exportálás PDF-ként",
+  "print_pdf_hint": "A böngésző nyomtatási párbeszédablakában válassza a „Mentés PDF-ként” lehetőséget."
 }

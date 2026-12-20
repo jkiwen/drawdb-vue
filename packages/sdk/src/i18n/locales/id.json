@@ -669,5 +669,16 @@
   "type_system_scope_application": "Aplikasi",
   "type_system_scope_diagram": "Diagram",
   "type_system_scope_hint": "Cakupan dalam mewarisi dari cakupan luar.",
-  "type_system_scope_workspace": "Ruang kerja"
+  "type_system_scope_workspace": "Ruang kerja",
+  "pref_font_size": "Ukuran huruf",
+  "pref_grid_size": "Ukuran kisi",
+  "pref_shortcuts_readonly": "Pintasan ditampilkan sebagai referensi; penetapan ulang belum tersedia.",
+  "shortcut_toggle_left_panel": "Alihkan panel kiri",
+  "shortcut_toggle_right_panel": "Alihkan panel kanan",
+  "shortcut_toggle_bottom_panel": "Alihkan panel bawah",
+  "print_layout_flow": "Urutan baca",
+  "print_layout_canvas": "Kanvas 1:1",
+  "print_watermark": "Tanda air",
+  "print_export_pdf": "Ekspor sebagai PDF",
+  "print_pdf_hint": "Di dialog cetak browser, pilih “Simpan sebagai PDF”."
 }

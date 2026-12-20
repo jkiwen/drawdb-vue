@@ -39,6 +39,8 @@ const props = defineProps({
   showSidePanel: { type: Boolean, default: true },
   /** The custom types of the properties of the editor. */
   customTypes: { type: Array as PropType<CustomType[]>, default: () => [] },
+  /** The resolved theme of the host, applied to the canvas as well. */
+  theme: { type: String as PropType<"light" | "dark">, default: "light" },
   /** Which parts of the chrome are shown (Q13). Everything defaults on. */
   chrome: { type: Object as PropType<EditorChromeOptions>, default: () => ({}) },
 });
@@ -177,7 +179,7 @@ defineExpose({ openDialog, closeDialog });
           @menu="emit('menu', $event)"
         />
         <div class="ddb-editor__canvas-body">
-          <Canvas />
+          <Canvas :theme="theme" :grid-size="settings.settings.gridSize" />
           <component
             v-for="(slot, name) in pluginSlots"
             :key="name"
