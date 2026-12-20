@@ -39,7 +39,7 @@ function bridgeOracleStringDefaults(sql: string): OracleDefaultBridge {
   let output = "";
   let cursor = 0;
   while (cursor < sql.length) {
-    const protectedToken = readSqlProtectedToken(sql, cursor);
+    const protectedToken = readSqlProtectedToken(sql, cursor, "oraclesql");
     if (protectedToken) {
       output += sql.slice(cursor, protectedToken.end);
       cursor = protectedToken.end;
@@ -62,7 +62,7 @@ function bridgeOracleStringDefaults(sql: string): OracleDefaultBridge {
 
     let valueStart = cursor;
     while (valueStart < sql.length && /\s/.test(sql[valueStart])) valueStart += 1;
-    const valueToken = readSqlProtectedToken(sql, valueStart);
+    const valueToken = readSqlProtectedToken(sql, valueStart, "oraclesql");
     if (valueToken?.kind !== "single-quoted") continue;
 
     const rawValue = sql.slice(valueStart, valueToken.end);
@@ -86,7 +86,7 @@ function stripOracleComments(sql: string): string {
   let output = "";
   let cursor = 0;
   while (cursor < sql.length) {
-    const token = readSqlProtectedToken(sql, cursor);
+    const token = readSqlProtectedToken(sql, cursor, "oraclesql");
     if (!token) {
       output += sql[cursor];
       cursor += 1;

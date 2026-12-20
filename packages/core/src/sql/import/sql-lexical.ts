@@ -4,6 +4,8 @@
  * comments verbatim: compatibility rewrites may only touch executable SQL.
  */
 
+import type { DatabaseType } from "../../models/diagram.ts";
+
 export type SqlProtectedKind =
   | "line-comment"
   | "block-comment"
@@ -18,10 +20,15 @@ export interface SqlProtectedToken {
   end: number;
 }
 
-function readDelimited(sql: string, start: number, close: string): number {
+function readDelimited(
+  sql: string,
+  start: number,
+  close: string,
+  backslashEscapes: boolean,
+): number {
   let index = start + 1;
   while (index < sql.length) {
-    if (sql[index] === "\\") {
+    if (backslashEscapes && sql[index] === "\\") {
       index += 2;
     } else if (sql[index] === close) {
       if (sql[index + 1] === close) index += 2;
@@ -33,14 +40,42 @@ function readDelimited(sql: string, start: number, close: string): number {
   return sql.length;
 }
 
+function supportsBackslashEscapes(database: DatabaseType): boolean {
+  return database === "mysql" || database === "mariadb";
+}
+
+/**
+ * PostgreSQL E'...' strings use backslash escapes even though ordinary quoted
+ * strings do not. The prefix must be a standalone word immediately before the
+ * opening quote.
+ */
+function isPostgresEscapeString(
+  sql: string,
+  index: number,
+  database: DatabaseType,
+): boolean {
+  if (database !== "postgres" || sql[index] !== "'") return false;
+  const prefix = sql[index - 1];
+  if (prefix !== "E" && prefix !== "e") return false;
+  return !/[A-Za-z0-9_$]/.test(sql[index - 2] ?? "");
+}
+
 /** Read one protected SQL token starting at `index`, if there is one. */
 export function readSqlProtectedToken(
   sql: string,
   index: number,
+  database: DatabaseType = "generic",
 ): SqlProtectedToken | undefined {
   const char = sql[index];
   if (sql.startsWith("--", index)) {
     const newline = sql.indexOf("\n", index + 2);
+    return {
+      kind: "line-comment",
+      end: newline === -1 ? sql.length : newline + 1,
+    };
+  }
+  if (char === "#" && supportsBackslashEscapes(database)) {
+    const newline = sql.indexOf("\n", index + 1);
     return {
       kind: "line-comment",
       end: newline === -1 ? sql.length : newline + 1,
@@ -51,16 +86,39 @@ export function readSqlProtectedToken(
     return { kind: "block-comment", end: close === -1 ? sql.length : close + 2 };
   }
   if (char === "'") {
-    return { kind: "single-quoted", end: readDelimited(sql, index, "'") };
+    return {
+      kind: "single-quoted",
+      end: readDelimited(
+        sql,
+        index,
+        "'",
+        supportsBackslashEscapes(database) ||
+          isPostgresEscapeString(sql, index, database),
+      ),
+    };
   }
   if (char === '"') {
-    return { kind: "double-quoted", end: readDelimited(sql, index, '"') };
+    return {
+      kind: "double-quoted",
+      end: readDelimited(
+        sql,
+        index,
+        '"',
+        supportsBackslashEscapes(database),
+      ),
+    };
   }
   if (char === "`") {
-    return { kind: "backtick-quoted", end: readDelimited(sql, index, "`") };
+    return {
+      kind: "backtick-quoted",
+      end: readDelimited(sql, index, "`", false),
+    };
   }
   if (char === "[") {
-    return { kind: "bracket-quoted", end: readDelimited(sql, index, "]") };
+    return {
+      kind: "bracket-quoted",
+      end: readDelimited(sql, index, "]", false),
+    };
   }
   if (char === "$" && !/[A-Za-z0-9_$]/.test(sql[index - 1] ?? "")) {
     const tag = /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(index));
@@ -75,6 +133,8 @@ export function readSqlProtectedToken(
 }
 
 export interface SqlSourceRewriteOptions {
+  /** Dialect whose literal and identifier quoting rules the lexer follows. */
+  database?: DatabaseType;
   /** Convert ANSI double-quoted identifiers to this delimiter ("" unquotes). */
   rewriteDoubleQuotedIdentifiers?: string;
 }
@@ -85,7 +145,6 @@ function rewriteDoubleQuoted(
 ): string {
   const content = token
     .slice(1, -1)
-    .replace(/\\"/g, '"')
     .replace(/""/g, '"');
   if (!delimiter) return content;
   return `${delimiter}${content.replaceAll(
@@ -107,8 +166,9 @@ export function rewriteSqlSource(
   let output = "";
   let codeStart = 0;
   let cursor = 0;
+  const database = options.database ?? "generic";
   while (cursor < sql.length) {
-    const token = readSqlProtectedToken(sql, cursor);
+    const token = readSqlProtectedToken(sql, cursor, database);
     if (!token) {
       cursor += 1;
       continue;

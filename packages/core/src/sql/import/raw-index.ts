@@ -23,12 +23,12 @@ function defineRaw(node: ASTNode, key: symbol, value: string): void {
   });
 }
 
-function splitStatements(sql: string): string[] {
+function splitStatements(sql: string, database: DatabaseType): string[] {
   const statements: string[] = [];
   let start = 0;
   let cursor = 0;
   while (cursor < sql.length) {
-    const token = readSqlProtectedToken(sql, cursor);
+    const token = readSqlProtectedToken(sql, cursor, database);
     if (token) {
       cursor = token.end;
     } else if (sql[cursor] === ";") {
@@ -43,14 +43,18 @@ function splitStatements(sql: string): string[] {
   return statements;
 }
 
-function skipTrivia(sql: string, from: number): number {
+function skipTrivia(
+  sql: string,
+  from: number,
+  database: DatabaseType,
+): number {
   let cursor = from;
   while (cursor < sql.length) {
     if (/\s/.test(sql[cursor])) {
       cursor += 1;
       continue;
     }
-    const token = readSqlProtectedToken(sql, cursor);
+    const token = readSqlProtectedToken(sql, cursor, database);
     if (
       token &&
       (token.kind === "line-comment" || token.kind === "block-comment")
@@ -63,11 +67,15 @@ function skipTrivia(sql: string, from: number): number {
   return cursor;
 }
 
-function findClosing(sql: string, open: number): number {
+function findClosing(
+  sql: string,
+  open: number,
+  database: DatabaseType,
+): number {
   let depth = 0;
   let cursor = open;
   while (cursor < sql.length) {
-    const token = readSqlProtectedToken(sql, cursor);
+    const token = readSqlProtectedToken(sql, cursor, database);
     if (token) {
       cursor = token.end;
       continue;
@@ -82,13 +90,13 @@ function findClosing(sql: string, open: number): number {
   return -1;
 }
 
-function splitKeys(inner: string): string[] {
+function splitKeys(inner: string, database: DatabaseType): string[] {
   const keys: string[] = [];
   let start = 0;
   let depth = 0;
   let cursor = 0;
   while (cursor < inner.length) {
-    const token = readSqlProtectedToken(inner, cursor);
+    const token = readSqlProtectedToken(inner, cursor, database);
     if (token) {
       cursor = token.end;
       continue;
@@ -109,11 +117,15 @@ function isWordChar(char: string | undefined): boolean {
   return char !== undefined && /[A-Za-z0-9_$]/.test(char);
 }
 
-function findTopLevelWhere(sql: string, from: number): number {
+function findTopLevelWhere(
+  sql: string,
+  from: number,
+  database: DatabaseType,
+): number {
   let depth = 0;
   let cursor = from;
   while (cursor < sql.length) {
-    const token = readSqlProtectedToken(sql, cursor);
+    const token = readSqlProtectedToken(sql, cursor, database);
     if (token) {
       cursor = token.end;
       continue;
@@ -133,8 +145,11 @@ function findTopLevelWhere(sql: string, from: number): number {
   return -1;
 }
 
-function readRawIndexClause(statement: string): RawIndexClause | undefined {
-  const start = skipTrivia(statement, 0);
+function readRawIndexClause(
+  statement: string,
+  database: DatabaseType,
+): RawIndexClause | undefined {
+  const start = skipTrivia(statement, 0, database);
   const header =
     /^CREATE\s+(?:(?:UNIQUE|FULLTEXT|SPATIAL)\s+)*INDEX\b/i.exec(
       statement.slice(start),
@@ -142,12 +157,12 @@ function readRawIndexClause(statement: string): RawIndexClause | undefined {
   if (!header) return undefined;
   const open = statement.indexOf("(", start + header[0].length);
   if (open === -1) return undefined;
-  const close = findClosing(statement, open);
+  const close = findClosing(statement, open, database);
   if (close === -1) return undefined;
-  const whereAt = findTopLevelWhere(statement, close + 1);
+  const whereAt = findTopLevelWhere(statement, close + 1, database);
   const where = whereAt === -1 ? undefined : statement.slice(whereAt + 5).trim();
   return {
-    keys: splitKeys(statement.slice(open + 1, close)),
+    keys: splitKeys(statement.slice(open + 1, close), database),
     ...(where ? { where } : {}),
   };
 }
@@ -179,7 +194,7 @@ function unwrapExporterGroup(raw: string, database: DatabaseType): string {
   ) {
     return trimmed;
   }
-  return findClosing(trimmed, 0) === trimmed.length - 1
+  return findClosing(trimmed, 0, database) === trimmed.length - 1
     ? trimmed.slice(1, -1).trim()
     : trimmed;
 }
@@ -194,8 +209,8 @@ export function attachRawIndexClauses(
   originalSql: string,
   database: DatabaseType,
 ): void {
-  const rawClauses = splitStatements(originalSql)
-    .map(readRawIndexClause)
+  const rawClauses = splitStatements(originalSql, database)
+    .map((statement) => readRawIndexClause(statement, database))
     .filter((clause): clause is RawIndexClause => clause !== undefined);
   const parsed = statements.filter(
     (statement) =>
@@ -230,7 +245,9 @@ export function attachRawIndexClauses(
  * the raw annotation above retains the original predicate text.
  */
 export function bridgeSqliteILike(sql: string): string {
-  return rewriteSqlSource(sql, (code) =>
-    code.replace(/\bILIKE\b/gi, "LIKE"),
+  return rewriteSqlSource(
+    sql,
+    (code) => code.replace(/\bILIKE\b/gi, "LIKE"),
+    { database: "sqlite" },
   );
 }

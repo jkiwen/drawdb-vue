@@ -8,7 +8,10 @@ import {
 } from "./oracle-defaults.ts";
 import type { ASTNode } from "./shared.ts";
 import { attachRawIndexClauses, bridgeSqliteILike } from "./raw-index.ts";
-import { rewriteSqlSource } from "./sql-lexical.ts";
+import {
+  readSqlProtectedToken,
+  rewriteSqlSource,
+} from "./sql-lexical.ts";
 
 const { Parser: SqlParser } = nodeSqlParser;
 const { Parser: OracleParser } = oracleSqlParser;
@@ -41,8 +44,11 @@ const SUPPORTED_DATABASES = Object.keys(PARSER_DIALECTS) as DatabaseType[];
  */
 function normalizeParserSource(sql: string, database: DatabaseType): string {
   if (database === "mariadb") {
-    return rewriteSqlSource(sql, (code) =>
-      code.replace(/\bCREATE\s+OR\s+REPLACE\s+TABLE\b/gi, "CREATE TABLE"),
+    return rewriteSqlSource(
+      sql,
+      (code) =>
+        code.replace(/\bCREATE\s+OR\s+REPLACE\s+TABLE\b/gi, "CREATE TABLE"),
+      { database },
     );
   }
   if (database === "generic") {
@@ -53,7 +59,7 @@ function normalizeParserSource(sql: string, database: DatabaseType): string {
           /\bGENERATED\s+(?:BY\s+DEFAULT|ALWAYS)\s+AS\s+IDENTITY\b/gi,
           "AUTO_INCREMENT",
         ),
-      { rewriteDoubleQuotedIdentifiers: "`" },
+      { database, rewriteDoubleQuotedIdentifiers: "`" },
     );
   }
   if (database === "oraclesql") {
@@ -69,7 +75,7 @@ function normalizeParserSource(sql: string, database: DatabaseType): string {
             /\bGENERATED\s+(?:BY\s+DEFAULT|ALWAYS)\s+AS\s+IDENTITY\b/gi,
             "GENERATED AS IDENTITY",
           ),
-      { rewriteDoubleQuotedIdentifiers: "" },
+      { database, rewriteDoubleQuotedIdentifiers: "" },
     );
   }
   return sql;
@@ -154,40 +160,10 @@ function bridgePostgresBrin(sql: string): { sql: string; flags: boolean[] } {
     char !== undefined && /[A-Za-z0-9_$]/.test(char);
 
   while (index < sql.length) {
-    const char = sql[index];
-    if (char === "'" || char === '"') {
-      let end = index + 1;
-      while (end < sql.length) {
-        if (sql[end] === char) {
-          if (sql[end + 1] === char) {
-            end += 2;
-            continue;
-          }
-          end += 1;
-          break;
-        }
-        end += 1;
-      }
-      index = end;
+    const token = readSqlProtectedToken(sql, index, "postgres");
+    if (token) {
+      index = token.end;
       continue;
-    }
-    if (sql.startsWith("--", index)) {
-      const end = sql.indexOf("\n", index);
-      index = end === -1 ? sql.length : end;
-      continue;
-    }
-    if (sql.startsWith("/*", index)) {
-      const end = sql.indexOf("*/", index + 2);
-      index = end === -1 ? sql.length : end + 2;
-      continue;
-    }
-    if (char === "$") {
-      const tag = /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(index));
-      if (tag) {
-        const end = sql.indexOf(tag[0], index + tag[0].length);
-        index = end === -1 ? sql.length : end + tag[0].length;
-        continue;
-      }
     }
 
     if (

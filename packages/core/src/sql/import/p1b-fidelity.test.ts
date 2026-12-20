@@ -1,9 +1,11 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
+import { exportSQL } from "../../export/index.ts";
 import { importSQL } from "./index.ts";
 
 const POSTGRES_TABLE = `CREATE TABLE "orders" ("alpha" TEXT, "zeta" INTEGER);\n`;
 const SQLITE_TABLE = `CREATE TABLE "orders" ("alpha" TEXT, "zeta" INTEGER);\n`;
+const BACKSLASH = "\\";
 
 describe("P1b parser fidelity repairs", () => {
   it("keeps PostgreSQL CAST, CASE and COLLATE index expressions and their order", () => {
@@ -101,5 +103,98 @@ describe("P1b parser fidelity repairs", () => {
     assert.equal(fields[0].increment, true);
     assert.equal(fields[1].increment, false);
     assert.equal(fields[1].default, phrase);
+  });
+
+  it("round-trips PostgreSQL and SQLite predicates ending in a backslash", () => {
+    const predicate = `alpha <> 'C:${BACKSLASH}'`;
+    for (const database of ["postgres", "sqlite"] as const) {
+      const diagram = importSQL(
+        `${database === "postgres" ? POSTGRES_TABLE : SQLITE_TABLE}
+        CREATE INDEX "ix_first" ON "orders" ("alpha");
+        CREATE INDEX "ix_second" ON "orders" ("zeta");`,
+        database,
+      );
+      const [first, second] = diagram.tables[0].indices ?? [];
+      first.where = predicate;
+      second.where = "zeta > 0";
+
+      const exported = exportSQL(diagram);
+      assert.ok(exported.includes(`WHERE ${predicate};`), database);
+
+      const imported = importSQL(exported, database);
+      assert.equal(imported.tables[0].indices?.[0].where, predicate, database);
+      assert.equal(imported.tables[0].indices?.[1].where, "zeta > 0", database);
+      assert.equal(exportSQL(imported), exported, database);
+    }
+  });
+
+  it("keeps a backslash before the statement terminator from swallowing the next index", () => {
+    for (const database of ["postgres", "sqlite"] as const) {
+      const predicate = `alpha <> 'C:${BACKSLASH}'`;
+      const sql = `${
+        database === "postgres" ? POSTGRES_TABLE : SQLITE_TABLE
+      }CREATE INDEX "ix_first" ON "orders" ("alpha") WHERE ${predicate};
+        CREATE INDEX "ix_second" ON "orders" ("zeta") WHERE zeta > 0;`;
+      const indices = importSQL(sql, database).tables[0].indices ?? [];
+
+      assert.equal(indices.length, 2, database);
+      assert.equal(indices[0].where, predicate, database);
+      assert.equal(indices[1].name, "ix_second", database);
+      assert.equal(indices[1].where, "zeta > 0", database);
+    }
+  });
+
+  it("keeps PostgreSQL E-string escapes in a predicate through export and import", () => {
+    const escaped = `E'it${BACKSLASH}'s'`;
+    const sql = `${POSTGRES_TABLE}
+      CREATE INDEX "ix_e" ON "orders" ("alpha") WHERE alpha = ${escaped};`;
+    const diagram = importSQL(sql, "postgres");
+    assert.equal(diagram.tables[0].indices?.[0].where, `alpha = ${escaped}`);
+
+    const exported = exportSQL(diagram);
+    assert.ok(exported.includes(`WHERE alpha = ${escaped};`));
+    assert.equal(
+      importSQL(exported, "postgres").tables[0].indices?.[0].where,
+      `alpha = ${escaped}`,
+    );
+  });
+
+  it("round-trips Oracle defaults ending in backslashes and containing apostrophes", () => {
+    const diagram = importSQL(
+      `CREATE TABLE "records" (
+        "id" NUMBER NOT NULL,
+        "a" VARCHAR2(80),
+        "b" VARCHAR2(80),
+        "c" VARCHAR2(80),
+        "d" VARCHAR2(80)
+      );`,
+      "oraclesql",
+    );
+    const values = [
+      `C:${BACKSLASH}`,
+      "it's ready",
+      `C:${BACKSLASH}'s`,
+      `C:${BACKSLASH}${BACKSLASH}`,
+    ];
+    values.forEach((value, position) => {
+      diagram.tables[0].fields[position + 1].default = value;
+    });
+
+    const exported = exportSQL(diagram);
+    for (const literal of [
+      `'C:${BACKSLASH}'`,
+      "'it''s ready'",
+      `'C:${BACKSLASH}''s'`,
+      `'C:${BACKSLASH}${BACKSLASH}'`,
+    ]) {
+      assert.ok(exported.includes(`DEFAULT ${literal}`), literal);
+    }
+
+    const imported = importSQL(exported, "oraclesql");
+    assert.deepEqual(
+      imported.tables[0].fields.slice(1).map((field) => field.default),
+      values,
+    );
+    assert.equal(exportSQL(imported), exported);
   });
 });
