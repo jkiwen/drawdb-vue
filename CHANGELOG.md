@@ -22,6 +22,11 @@ packages follow [semantic versioning](https://semver.org/).
   `snapshotOfErwinDocument`, `snapshotFromColumnRows`, `snapshotFromDescribeText`,
   `mergeSnapshots`, `compareSchemaSnapshots`, `canonicalType` and
   `formatSchemaComparison`, with type aliases and configurable name/type/key checks.
+- Schema snapshots now include relationship-backed foreign keys and normalize
+  Oracle aliases. The SQL readers restore exported quoted identifiers, supported
+  cross-dialect types, empty tables, Oracle foreign-key alterations and Generic
+  column comments, so authored models can be compared with their own re-imported
+  DDL without false drift.
 
 ### @drawdb/vue-sdk
 
@@ -29,7 +34,9 @@ packages follow [semantic versioning](https://semver.org/).
   erwin XML model with SQL DDL for the current dialect or a DBX table-description
   snapshot. It reports invalid inputs with stable messages, clears stale results when
   inputs or the mode change, never edits the diagram, and is localized in all 51
-  locales.
+  locales. Opening focuses the dialog (Escape works before any click), closing
+  restores focus to the menu trigger, and its Generic DDL path reads the editor's
+  own exported column comments.
 - The issues panel carries a third channel: the diagnostics of the last import
   are archived with the diagram, so a rejected or partly applied erwin import
   stays readable after the import wizard is closed. The subject of a message

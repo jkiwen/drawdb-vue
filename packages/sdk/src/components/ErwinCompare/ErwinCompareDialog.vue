@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { t } from "../../i18n/index.ts";
 import { useDiagramStore } from "../../stores/diagram.ts";
 import {
@@ -23,6 +23,8 @@ const mode = ref<DatabaseSnapshotInput>("describe");
 const tableName = ref("");
 const result = ref<ErwinComparisonResult | null>(null);
 const message = ref("");
+const panel = ref<HTMLElement | null>(null);
+let returnFocus: HTMLElement | null = null;
 let runId = 0;
 
 const ERROR_KEYS: Record<ErwinCompareErrorCode, string> = {
@@ -32,12 +34,29 @@ const ERROR_KEYS: Record<ErwinCompareErrorCode, string> = {
   table_required: "erwin_compare_table_required",
 };
 
+function restoreFocus(): void {
+  const target = returnFocus;
+  returnFocus = null;
+  if (target?.isConnected) target.focus({ preventScroll: true });
+}
+
 watch(
   () => props.open,
-  (open) => {
-    if (open) message.value = "";
+  async (open) => {
+    if (open) {
+      message.value = "";
+      const active = document.activeElement;
+      returnFocus = active instanceof HTMLElement ? active : null;
+      await nextTick();
+      if (props.open) (panel.value ?? null)?.focus({ preventScroll: true });
+    } else {
+      restoreFocus();
+    }
   },
+  { immediate: true, flush: "post" },
 );
+
+onBeforeUnmount(restoreFocus);
 
 // A report only describes the inputs it was produced from.
 for (const input of [xml, databaseText, mode, tableName]) {
@@ -103,7 +122,14 @@ async function chooseFile(event: Event): Promise<void> {
     data-testid="erwin-compare-dialog"
     @keydown.escape="close"
   >
-    <section :class="styles.panel" role="dialog" aria-modal="true" :aria-label="t('erwin_compare_title')">
+    <section
+      ref="panel"
+      :class="styles.panel"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="t('erwin_compare_title')"
+      tabindex="-1"
+    >
       <header :class="styles.header">
         <div>
           <h2 :class="styles.title">{{ t("erwin_compare_title") }}</h2>

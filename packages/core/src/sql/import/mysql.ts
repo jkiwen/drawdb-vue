@@ -6,7 +6,7 @@ import type {
   RelationshipFieldPair,
 } from "../../models/relationship.ts";
 import type { Table } from "../../models/table.ts";
-import { canonicalTypeName } from "../../types/registry.ts";
+import { canonicalDeclaredTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
 import {
   readImportedIndexColumn,
@@ -130,7 +130,7 @@ function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
     id: createId(),
     name: definition.column.column,
     fieldType: {
-      type: canonicalTypeName(diagramDb, definition.definition.dataType),
+      type: canonicalDeclaredTypeName(diagramDb, definition.definition.dataType),
     },
     fieldTypeSource: "imported",
     comment: definition.comment ? definition.comment.value.value : "",

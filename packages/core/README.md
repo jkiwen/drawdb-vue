@@ -113,6 +113,19 @@ nullability differences, plus primary, unique and foreign key drift.
 edits the diagram. Authored fixtures for the importer and snapshots live under
 `fixtures/erwin/` at the workspace root.
 
+`snapshotOfDiagram` reads foreign keys from both canonical `diagram.relationships`
+(as produced by SQL importers, including composite relationships) and explicit
+`table.foreignKeys`, without duplicating a declared key by relationship id. Oracle
+snapshots normalize the `INT` / `NUMERIC` / `DECIMAL` / `CHARACTER` aliases to the
+vocabulary returned by that importer.
+
+The SQL readers used for comparison preserve exported declarations they would not
+otherwise recognize: supported dialect types round-trip on the matching columns,
+Oracle quoted identifiers and foreign-key `ALTER` statements are restored,
+empty tables survive the grammar, and Generic `COMMENT ON COLUMN` statements are
+attached to their columns. The authored fixtures are re-exported and re-imported
+in all seven targets to check the snapshot against itself.
+
 ## DBML
 
 ```ts

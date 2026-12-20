@@ -581,6 +581,21 @@ export function canonicalTypeName(
   return affinity[raw] ?? FALLBACK_TYPE;
 }
 
+/**
+ * Canonical name for a type read from DDL. Unlike {@link canonicalTypeName},
+ * a declaration the registry does not know is kept as written instead of
+ * becoming the fallback type. That preserves cross-dialect declarations and
+ * SQLite's arbitrary type names; only real fallback spellings stay `BLOB`.
+ */
+export function canonicalDeclaredTypeName(
+  database: DatabaseType,
+  type: string,
+): string {
+  const raw = String(type ?? "").trim().replace(/\s+/g, " ").toUpperCase();
+  const canonical = canonicalTypeName(database, raw);
+  return canonical === FALLBACK_TYPE && raw !== FALLBACK_TYPE ? raw : canonical;
+}
+
 /** Capability metadata for a type in a dialect, or undefined when unknown. */
 export function getTypeMetadata(
   database: DatabaseType,

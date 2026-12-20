@@ -48,10 +48,13 @@ ERWin 7 / ERWin 5 风格样本，不是真实客户导出，覆盖 README 约定
 | `erwin5-legacy` | 5.1 | 1 / 2 / 0 / 1 | 0 | `<Column>` 别名与旧版 `ColumnProps` 名称归一化 |
 | `erwin7-large` | 7.3.1822 | 54 / 219 / 3 / 57 | 0 | 超过 50 张表，54 表 / 219 列 / 3 条父子关系，用于布局确认与性能回归 |
 
-`erwin-fixtures.test.ts` 断言这些场景的导入结果与 `.expected.json` 一致，覆盖
-物理命名、域继承、键组、类型边界、忽略项和规模。真实样本
+`erwin-fixtures.test.ts` 逐份读取这 9 个 `.expected.json`，先对实际投影做 JSON
+规范化（省略可选值 `undefined` 的键，与落盘 JSON 一致），再逐项深度断言版本、
+报告六个计数、表名清单和完整 schema 快照。它同时覆盖物理命名、域继承、键组、
+类型边界、忽略项和规模；`erwin7-baseline.expected.json` 的 `sales_orders` 注明
+导入器实际保留的物理注释 `One confirmed purchase`。真实样本
 `DEVSV_MessageCenter.xml` 仍由 `samples.test.ts` 回归，原有 22 / 139 / 26 / 37 /
-15 / skipped 3 不改。临时探针脚本仍在 `scripts/`，fixtures 测试不依赖它们。
+15 / skipped 3 不改。
 
 ## 目录约定
 

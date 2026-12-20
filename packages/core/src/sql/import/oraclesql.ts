@@ -6,7 +6,7 @@ import type {
   RelationshipFieldPair,
 } from "../../models/relationship.ts";
 import type { Table } from "../../models/table.ts";
-import { canonicalTypeName } from "../../types/registry.ts";
+import { canonicalDeclaredTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
 import {
   readImportedIndexKind,
@@ -112,8 +112,16 @@ export function fromOracleSQL(
 ): { tables: Table[]; relationships: Relationship[] } {
   const tables: Table[] = [];
   const relationships: Relationship[] = [];
+  const pendingAlters: Array<{ tableName: string; definition: OracleRelationalProperty }> = [];
 
   const parseSingleStatement = (statement: ASTNode) => {
+    if (statement.type === "alter" && statement.object === "table" && statement.add_constraint) {
+      pendingAlters.push({
+        tableName: String(statement.table?.name ?? ""),
+        definition: statement.add_constraint as OracleRelationalProperty,
+      });
+      return;
+    }
     if (statement.type === "create" && statement.keyword === "index") {
       const table = tables.find((entry) => entry.name === statement.table?.table);
       if (!table) return;
@@ -183,6 +191,10 @@ export function fromOracleSQL(
   } else {
     parseSingleStatement(ast);
   }
+  for (const pending of pendingAlters) {
+    const table = tables.find((entry) => entry.name === pending.tableName);
+    if (table) applyConstraint(pending.definition, table, tables, relationships);
+  }
 
   return { tables, relationships };
 }
@@ -198,7 +210,7 @@ function parseColumn(
     id: createId(),
     name: definition.name ?? "",
     fieldType: {
-      type: canonicalTypeName(diagramDb, ORACLE_TYPE_ALIASES[rawType] ?? rawType),
+      type: canonicalDeclaredTypeName(diagramDb, ORACLE_TYPE_ALIASES[rawType] ?? rawType),
     },
     fieldTypeSource: "imported",
     comment: "",
@@ -276,6 +288,15 @@ function applyConstraint(
   relationships: Relationship[],
 ) {
   const constraint = definition.constraint;
+
+  if (
+    constraint?.primary_key === "primary key" &&
+    !constraint.reference &&
+    Array.isArray(constraint.columns)
+  ) {
+    addPrimaryKeyColumns(table, fieldIdsOf(table, constraint.columns as string[]));
+    return;
+  }
 
   if (constraint?.unique === "unique" && Array.isArray(constraint.columns)) {
     const fieldIds = fieldIdsOf(table, constraint.columns as string[]);

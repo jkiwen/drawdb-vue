@@ -8,7 +8,7 @@ import type {
 } from "../../models/relationship.ts";
 import type { Table } from "../../models/table.ts";
 import type { CustomType, TypeField } from "../../models/type.ts";
-import { canonicalTypeName } from "../../types/registry.ts";
+import { canonicalDeclaredTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
 import {
   readImportedIndexColumn,
@@ -177,7 +177,7 @@ export function fromPostgres(
             const dataType = String(definition.definition?.dataType ?? "");
             const field: PostgresTypeField = {
               name: readColumnRefName(definition.column),
-              type: canonicalTypeName(diagramDb, dataType),
+              type: canonicalDeclaredTypeName(diagramDb, dataType),
             };
             pendingTypeFieldTypes.push({ field, dataType });
 
@@ -377,7 +377,7 @@ function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
     id: createId(),
     name: readColumnRefName(definition.column),
     fieldType: {
-      type: canonicalTypeName(diagramDb, String(definition.definition?.dataType ?? "")),
+      type: canonicalDeclaredTypeName(diagramDb, String(definition.definition?.dataType ?? "")),
     },
     fieldTypeSource: "imported",
     comment: definition.comment ? definition.comment.value.value : "",
@@ -431,7 +431,7 @@ function resolveColumnType(
   const enumType = enums.find((value) => matchesTypeName(dataType, value.name));
   if (enumType) return enumType.name;
 
-  return canonicalTypeName(diagramDb, dataType);
+  return canonicalDeclaredTypeName(diagramDb, dataType);
 }
 
 function matchesTypeName(dataType: string, name: string | undefined): boolean {

@@ -46,6 +46,7 @@
       {
         "name": "sales_orders",
         "logicalName": "Sales Order",
+        "comment": "One confirmed purchase",
         "columns": [
           {
             "name": "order_id",

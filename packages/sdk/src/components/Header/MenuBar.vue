@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { NButton, NDropdown } from "naive-ui";
-import type { PropType } from "vue";
+import { computed, ref, type PropType } from "vue";
+import { t } from "../../i18n/index.ts";
 import { DEFAULT_MENU_GROUPS } from "./types.ts";
 import type { MenuBarGroup } from "./types.ts";
 
@@ -21,15 +22,33 @@ const emit = defineEmits<{
   (event: "select", key: string): void;
 }>();
 
+const bar = ref<HTMLElement | null>(null);
+
+const localizedGroups = computed(() =>
+  props.groups.map((group) => ({
+    ...group,
+    items: group.items.map((item) =>
+      item.key === "compare-erwin"
+        ? { ...item, label: t("erwin_compare_title") }
+        : item,
+    ),
+  })),
+);
+
 function onSelect(groupKey: string, itemKey: string): void {
   emit("select", `${groupKey}:${itemKey}`);
+  // A dropdown item is removed with the menu. Hand focus back to the button
+  // that opened it before a dialog captures the return target.
+  bar.value
+    ?.querySelector<HTMLElement>(`[data-testid="menu-${groupKey}"]`)
+    ?.focus({ preventScroll: true });
 }
 </script>
 
 <template>
-  <nav data-testid="menu-bar" class="menu-bar">
+  <nav ref="bar" data-testid="menu-bar" class="menu-bar">
     <NDropdown
-      v-for="group in props.groups"
+      v-for="group in localizedGroups"
       :key="group.key"
       trigger="click"
       :options="group.items"

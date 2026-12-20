@@ -105,8 +105,34 @@ describe("the erwin comparison dialog", () => {
     await wrapper.find('[data-testid="erwin-compare-run"]').trigger("click");
     assert.equal(wrapper.find('[data-testid="erwin-compare-error"]').exists(), false);
     const report = wrapper.find('[data-testid="erwin-compare-report"]').text();
-    assert.match(report, /foreign_key\.missing/);
+    assert.match(report, /no drift/);
+    assert.doesNotMatch(report, /foreign_key\.missing/);
     assert.doesNotMatch(report, /type_mismatch/);
+  });
+
+  it("moves focus into the dialog on open, closes on Escape without a click, and restores focus", async () => {
+    const pinia = setup();
+    const opener = document.createElement("button");
+    opener.textContent = "Open comparison";
+    document.body.append(opener);
+    opener.focus();
+    const wrapper = mount(ErwinCompareDialog, {
+      props: { open: false },
+      attachTo: document.body,
+      global: { plugins: [pinia, naive] },
+    });
+    await wrapper.setProps({ open: true });
+    await nextTick();
+    await nextTick();
+    const dialog = wrapper.find('[role="dialog"]');
+    assert.equal(document.activeElement, dialog.element);
+    await dialog.trigger("keydown", { key: "Escape" });
+    assert.deepEqual(wrapper.emitted("update:open"), [[false]]);
+    await wrapper.setProps({ open: false });
+    await nextTick();
+    assert.equal(document.activeElement, opener);
+    wrapper.unmount();
+    opener.remove();
   });
 
   it("explains invalid XML and database snapshots and clears its inputs", async () => {

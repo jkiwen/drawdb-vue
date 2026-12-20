@@ -252,6 +252,15 @@ export function snapshotOfDiagram(
   options: { source?: string } = {},
 ): SchemaSnapshot {
   const byId = new Map<TableId, Table>(diagram.tables.map((table) => [table.id, table]));
+  // Oracle's importer resolves these documented type aliases to their native
+  // spelling. A diagram snapshot must use the same vocabulary on both sides of
+  // a round trip, otherwise a NUMERIC column looks changed to NUMBER.
+  const oracleAliases: Record<string, string> = {
+    INT: "INTEGER",
+    NUMERIC: "NUMBER",
+    DECIMAL: "NUMBER",
+    CHARACTER: "CHAR",
+  };
   const tables = diagram.tables.map((table): SchemaTable => {
     const snapshot: SchemaTable = {
       name: table.name,
@@ -261,6 +270,9 @@ export function snapshotOfDiagram(
       comment: firstText(table.comment, table.logical?.description),
       columns: table.fields.map((field, index) => {
         const spec = parseTypeSpec(field.fieldType?.type ?? "");
+        if (diagram.database === "oraclesql" && oracleAliases[spec.type]) {
+          spec.type = oracleAliases[spec.type];
+        }
         const length = field.fieldType?.length ?? spec.length;
         const precision = field.fieldType?.precision ?? spec.precision;
         const scale = field.fieldType?.scale ?? spec.scale;
@@ -291,7 +303,32 @@ export function snapshotOfDiagram(
     if (uniqueKeys.length > 0) snapshot.uniqueKeys = uniqueKeys;
 
     const foreignKeys: SchemaKey[] = [];
+    const relationshipIds = new Set<string>();
+    const declaredForeignKeys = new Map(
+      (table.foreignKeys ?? []).map((key) => [key.relationshipId, key]),
+    );
+    // SQL importers record foreign keys as relationships rather than duplicating
+    // them in `table.foreignKeys`. Read the canonical relationship list so an
+    // exported diagram does not look as if all of its foreign keys disappeared.
+    for (const relationship of diagram.relationships ?? []) {
+      if (relationship.startTableId !== table.id) continue;
+      const pairs = relationship.fields && relationship.fields.length > 0
+        ? relationship.fields
+        : [{ startFieldId: relationship.startFieldId, endFieldId: relationship.endFieldId }];
+      const parent = byId.get(relationship.endTableId);
+      relationshipIds.add(String(relationship.id));
+      const declared = declaredForeignKeys.get(String(relationship.id));
+      foreignKeys.push({
+        name: firstText(declared?.name, relationship.name),
+        columns: pairs.map((pair) => fieldName(table, pair.startFieldId)).filter((name): name is string => name !== undefined),
+        referencedTable: parent?.name,
+        referencedColumns: parent
+          ? pairs.map((pair) => fieldName(parent, pair.endFieldId)).filter((name): name is string => name !== undefined)
+          : [],
+      });
+    }
     for (const key of table.foreignKeys ?? []) {
+      if (relationshipIds.has(key.relationshipId)) continue;
       const relationship = diagram.relationships.find((entry) => entry.id === key.relationshipId);
       if (!relationship) continue;
       const pairs = relationship.fields && relationship.fields.length > 0

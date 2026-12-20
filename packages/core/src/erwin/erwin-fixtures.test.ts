@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { importErwinXml } from "./erwin-import.ts";
 import { readErwinDocument } from "./erwin-model.ts";
@@ -170,6 +170,34 @@ describe("the authored erwin scenarios", () => {
       assert.deepEqual(fromDiagram.tables, fromFile.tables, name);
       assert.equal(compareSchemaSnapshots(fromFile, fromDiagram).summary.clean, true, name);
       assert.match(formatSchemaComparison(compareSchemaSnapshots(fromFile, fromDiagram)), /no drift/);
+    }
+  });
+
+  it("matches every committed expected snapshot contract exactly after JSON normalization", () => {
+    const names = [
+      "erwin5-legacy", "erwin7-asymmetric", "erwin7-baseline", "erwin7-domains", "erwin7-keys",
+      "erwin7-large", "erwin7-types", "erwin7-unknown", "erwin7-unsupported",
+    ];
+    for (const name of names) {
+      const xml = xmlOf(name);
+      const { diagram, report } = imported(name);
+      const actual = JSON.parse(JSON.stringify({
+        scenario: name,
+        version: readErwinDocument(xml).version,
+        report: {
+          entities: report.entities,
+          attributes: report.attributes,
+          fields: report.fields,
+          relationships: report.relationships,
+          keys: report.keys,
+          skipped: report.skipped.length,
+        },
+        tables: diagram.tables.map((entry) => entry.name).sort(),
+        snapshot: snapshotOfDiagram(diagram, { source: basename(`${name}.xml`) }),
+      }));
+      const expected = JSON.parse(readFileSync(join(fixtures, `${name}.expected.json`), "utf8"));
+      assert.equal(expected.scenario, name);
+      assert.deepEqual(actual, expected, name);
     }
   });
 });

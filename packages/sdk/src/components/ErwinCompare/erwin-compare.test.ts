@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import { exportSQL, importErwinXml } from "@drawdb/core";
+import type { DatabaseType } from "@drawdb/core";
 import {
   compareErwinAndDatabase,
   ErwinCompareError,
@@ -23,16 +24,36 @@ function errorCode(run: () => unknown): string | undefined {
 }
 
 describe("the erwin-to-database comparison input", () => {
-  it("compares an erwin file with DDL through the existing SQL importer", () => {
+  it("compares an erwin file with exported DDL without a phantom foreign-key drift", () => {
     const ddl = exportSQL({ ...importErwinXml(baseline).diagram, database: "postgres" });
     const result = compareErwinAndDatabase({ xml: baseline, databaseText: ddl, mode: "ddl", dialect: "postgres" });
     assert.equal(result.comparison.matchedTables, 2);
     assert.deepEqual(result.report.entities, 2);
-    // The current SQL importer reads tables and columns of this DDL, but does
-    // not feed ALTER TABLE foreign keys back into the snapshot yet.
-    assert.deepEqual(result.comparison.drifts.map((drift) => drift.kind), ["foreign_key.missing"]);
-    assert.ok(!result.comparison.drifts.some((drift) => drift.kind === "column.type_mismatch"));
-    assert.match(result.formatted, /foreign_key\.missing/);
+    assert.deepEqual(result.comparison.drifts, []);
+    assert.equal(result.comparison.summary.clean, true);
+    assert.match(result.formatted, /no drift/);
+  });
+
+  it("imports its own exported DDL without drift in every supported dialect", () => {
+    const dialects: DatabaseType[] = [
+      "postgres", "mysql", "mariadb", "mssql", "sqlite", "oraclesql", "generic",
+    ];
+    for (const dialect of dialects) {
+      const diagram = { ...importErwinXml(baseline).diagram, database: dialect };
+      const result = compareErwinAndDatabase({
+        xml: baseline,
+        databaseText: exportSQL(diagram),
+        mode: "ddl",
+        dialect,
+      });
+      assert.deepEqual(
+        result.comparison.drifts.map((drift) => `${dialect}:${drift.table}.${drift.column ?? ""}:${drift.kind}`),
+        [],
+        dialect,
+      );
+      assert.equal(result.comparison.summary.clean, true, dialect);
+      assert.match(result.formatted, /no drift/, dialect);
+    }
   });
 
   it("reports a physical length drift against DDL", () => {
