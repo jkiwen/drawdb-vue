@@ -807,3 +807,19 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
 4. **其余 6 方言静默丢弃 `diagram.types` = §8/§9 验收项**：spec §8 明文禁止静默丢弃（「要么物化、要么 inline 展开 + 留痕」），但这是新体系的要求，不追溯 v0.2；现在给 6 个导出器打注释补丁会在 §9 重构时变成迁移债务，记为 §8/§9 的验收标准。
 
 `postgres.ts` 的悬置注释（原「the choice of the next phase」）已改为指向本裁决。
+
+## P0 测试门禁恢复（2026-12-20，分支 p0/test-gate）
+
+按 README 待办清单 P0 修复测试运行器对 `naive-ui` 的解析，并让性能 e2e 的 helper 适配已交付的大图布局确认交互。业务源码与既有断言未改。
+
+1. **复现与根因**：从 main `fc6b2e5` 切出 `p0/test-gate`。修复前 `pnpm test` 退出码 1：运行器已枚举 154 个 spec，但导入 `packages/sdk/src/components/Canvas/ContextMenu.vue` 时 Node 22.23.0 抛 `SyntaxError: The requested module 'naive-ui' does not provide an export named 'NDropdown'`，全量在 SDK 开始前中止（只有 core 的 60 个 spec 能完成）。`naive-ui` 的入口对 ESM 加载器没有可静态识别的命名导出；规格早已用 `scripts/naive-ui-mock.mjs` 挂载组件，但被测模块本身仍解析到真实库。
+2. **修复**：
+   - `scripts/ts-resolver.mjs`：注册的 resolve hook 把裸说明符 `naive-ui` 指向 `scripts/naive-ui-mock.mjs`（`format: "module"`），源码 SFC 与 `packages/sdk/dist` 的构建产物走同一解析；`@drawdb/core`、`@drawdb/vue-sdk` 的现有映射不动。
+   - `scripts/naive-ui-mock.mjs`：补齐 `DrawDBEditor.vue` 导入的 `darkTheme` / `lightTheme` 命名导出（两个互不相同的冻结主题占位对象；`NConfigProvider` / `NGlobalStyle` 及全部组件 mock 原有）；`scripts/naive-ui-mock.d.mts` 同步声明。核对 `packages/{sdk,app}/src`、`packages/{sdk,app}/dist`、`examples` 中所有 `naive-ui` 命名导入，运行时需要的导出均已提供（`DropdownOption` 是纯类型导入，编译时擦除）。
+   - 没有修改任何业务源码，没有跳过、删改或削弱任何测试。
+3. **实测**：
+   - `pnpm test`：**退出码 0**；`Running 154 spec file(s) in a single process.`；`# tests 1486`、`# suites 230`、`# pass 1485`、`# fail 0`、`# cancelled 0`、`# skipped 1`、`# todo 0`（duration 8392.4351 ms）。唯一 skip 是 core 既有的 `DEVSV_MessageCenter.xml matches DEVSV_MessageCenter.expected.json # SKIP`，与本次无关。`pnpm run build:packages` 之后重跑全量计数一致；`scripts/verify-artifacts.test.ts` 的 6 例全过，含「the built SDK exposes the editor component」与「the built SDK renders the editor」。修复前的 README 核查记录：只跑完 core 的 60 个 spec（569 pass / 1 skipped / 0 fail），全量失败。
+   - `pnpm typecheck`：**退出码 0**，core / SDK / app / examples(vue-embed) / e2e 五段无错误。
+   - `pnpm run build:packages`：**退出码 0**；core `tsc -p tsconfig.build.json` 成功，SDK `vue-tsc -p tsconfig.build.json --noCheck && node ../../scripts/build-sdk.mjs` 输出 `SDK build finished: 97 components, 51 locales, 14 stylesheets, index.js 1040 bytes`。
+   - `pnpm e2e`（适配后复跑）：**退出码 0，55 passed / 0 failed**（1.3m），Playwright chromium 全量 55 例通过。先前失败的两例 `draws a hundred tables` 与 `only draws the tables that lie inside of the viewport` 分别用时 4.6s / 4.6s 通过；定向 `e2e/performance.spec.ts` 也实测 3 passed（16.5s）。此前 P0 初次运行时为退出码 1、53 passed / 2 failed（5.5m）：两例均卡在 `addTables()` 的 `toolbar-zoom-reset` 点击（修复前第 35 行），因为添加 100 张表后点击 `toolbar-layout-grid` 会触发 >50 表的大图布局确认（`data-testid="layout-confirm"` 遮罩），而 helper 未处理。t29 在 `addTables()` 中显式等待 `layout-confirm` 可见，点击 `data-testid="layout-confirm-apply"`，并等待遮罩隐藏后再执行 zoom-reset；未减少 100 张表、未跳过断言、未放宽超时或性能预算，应用源码未改。
+   - t29 修复后复验：`pnpm typecheck` 退出码 0（五段）、`pnpm test` 退出码 0（1486 tests / 1485 pass / 0 fail / 1 skipped，构建前 8408.6 ms、`pnpm run build:packages` 后 8786.6 ms）、`pnpm run build:packages` 退出码 0（97 components、51 locales、14 stylesheets）、`pnpm e2e` 退出码 0（55/55）。
