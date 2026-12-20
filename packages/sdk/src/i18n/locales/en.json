@@ -680,5 +680,6 @@
   "print_layout_canvas": "Canvas 1:1",
   "print_watermark": "Watermark",
   "print_export_pdf": "Export PDF",
-  "print_pdf_hint": "Choose “Save as PDF” in the browser print dialog."
+  "print_pdf_hint": "Choose “Save as PDF” in the browser print dialog.",
+  "untitled_diagram": "Untitled diagram"
 }

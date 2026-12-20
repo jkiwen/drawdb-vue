@@ -9,6 +9,7 @@ import { useImportWizardStore } from "../stores/import-wizard.ts";
 import { useHistoryStore } from "../stores/history.ts";
 import { useLogStore } from "../stores/log.ts";
 import { useTraceStore } from "../stores/trace.ts";
+import { normalizeAutoSaveInterval } from "../stores/settings.ts";
 import { createEditorOperationRecorder } from "./editor-operation-log.ts";
 import { createArea, createNote, createTable, uniqueTableName } from "../utils/elements.ts";
 
@@ -270,7 +271,7 @@ export function useEditorCommands(
     }
     autoSaveTimer = setInterval(() => {
       void runSave();
-    }, Math.max(1, interval));
+    }, normalizeAutoSaveInterval(interval));
     // The timer must not keep a Node process alive when the editor is rendered
     // on the server. Browsers do not have `unref`, so the call is optional.
     (autoSaveTimer as unknown as { unref?: () => void }).unref?.();

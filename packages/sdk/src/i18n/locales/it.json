@@ -680,5 +680,6 @@
   "print_layout_canvas": "Tela 1:1",
   "print_watermark": "Filigrana",
   "print_export_pdf": "Esporta come PDF",
-  "print_pdf_hint": "Nella finestra di stampa del browser scegli «Salva come PDF»."
+  "print_pdf_hint": "Nella finestra di stampa del browser scegli «Salva come PDF».",
+  "untitled_diagram": "Diagramma senza titolo"
 }

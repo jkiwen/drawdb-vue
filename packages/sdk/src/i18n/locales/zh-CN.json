@@ -680,5 +680,6 @@
   "print_layout_canvas": "画布 1:1",
   "print_watermark": "水印",
   "print_export_pdf": "导出为 PDF",
-  "print_pdf_hint": "在浏览器打印对话框中选择“另存为 PDF”。"
+  "print_pdf_hint": "在浏览器打印对话框中选择“另存为 PDF”。",
+  "untitled_diagram": "未命名图表"
 }

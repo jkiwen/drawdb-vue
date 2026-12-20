@@ -65,6 +65,16 @@ describe("the translations of the SDK", () => {
     }
   });
 
+  it("translates the untitled diagram fallback in every locale", () => {
+    for (const locale of availableLocales) {
+      const text = (localeMessages[locale] as Record<string, string>).untitled_diagram;
+      assert.equal(typeof text, "string", locale);
+      assert.ok(text.trim().length > 0, locale);
+      assert.notEqual(text, "untitled_diagram", locale);
+      if (locale !== "en") assert.notEqual(text, "Untitled diagram", locale);
+    }
+  });
+
   it("translates with the shared instance", () => {
     assert.equal(t("table"), "Table");
     setLocale("zh-CN");

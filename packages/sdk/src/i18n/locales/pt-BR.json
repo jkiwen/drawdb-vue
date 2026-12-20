@@ -680,5 +680,6 @@
   "print_layout_canvas": "Canvas 1:1",
   "print_watermark": "Marca-d'água",
   "print_export_pdf": "Exportar como PDF",
-  "print_pdf_hint": "Na caixa de diálogo de impressão do navegador, escolha “Salvar como PDF”."
+  "print_pdf_hint": "Na caixa de diálogo de impressão do navegador, escolha “Salvar como PDF”.",
+  "untitled_diagram": "Diagrama sem título"
 }

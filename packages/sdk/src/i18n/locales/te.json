@@ -680,5 +680,6 @@
   "print_layout_canvas": "క్యాన్వాస్ 1:1",
   "print_watermark": "వాటర్‌మార్క్",
   "print_export_pdf": "PDFగా ఎగుమతి చేయండి",
-  "print_pdf_hint": "బ్రౌజర్ ప్రింట్ డైలాగ్‌లో “PDFగా సేవ్ చేయండి” ఎంచుకోండి."
+  "print_pdf_hint": "బ్రౌజర్ ప్రింట్ డైలాగ్‌లో “PDFగా సేవ్ చేయండి” ఎంచుకోండి.",
+  "untitled_diagram": "పేరు లేని రేఖాచిత్రం"
 }

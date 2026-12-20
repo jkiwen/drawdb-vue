@@ -680,5 +680,6 @@
   "print_layout_canvas": "Pânză 1:1",
   "print_watermark": "Filigran",
   "print_export_pdf": "Exportă ca PDF",
-  "print_pdf_hint": "În dialogul de imprimare al browserului, alegeți „Salvați ca PDF”."
+  "print_pdf_hint": "În dialogul de imprimare al browserului, alegeți „Salvați ca PDF”.",
+  "untitled_diagram": "Diagramă fără titlu"
 }

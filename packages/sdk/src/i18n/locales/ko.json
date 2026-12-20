@@ -680,5 +680,6 @@
   "print_layout_canvas": "캔버스 1:1",
   "print_watermark": "워터마크",
   "print_export_pdf": "PDF로 내보내기",
-  "print_pdf_hint": "브라우저 인쇄 대화상자에서 “PDF로 저장”을 선택하세요."
+  "print_pdf_hint": "브라우저 인쇄 대화상자에서 “PDF로 저장”을 선택하세요.",
+  "untitled_diagram": "제목 없는 다이어그램"
 }

@@ -680,5 +680,6 @@
   "print_layout_canvas": "Tekenveld 1:1",
   "print_watermark": "Watermerk",
   "print_export_pdf": "Exporteren als pdf",
-  "print_pdf_hint": "Kies ‘Opslaan als pdf’ in het afdrukvenster van de browser."
+  "print_pdf_hint": "Kies ‘Opslaan als pdf’ in het afdrukvenster van de browser.",
+  "untitled_diagram": "Diagram zonder titel"
 }

@@ -680,5 +680,6 @@
   "print_layout_canvas": "キャンバス 1:1",
   "print_watermark": "透かし",
   "print_export_pdf": "PDF としてエクスポート",
-  "print_pdf_hint": "ブラウザの印刷ダイアログで「PDF に保存」を選択してください。"
+  "print_pdf_hint": "ブラウザの印刷ダイアログで「PDF に保存」を選択してください。",
+  "untitled_diagram": "無題のダイアグラム"
 }

@@ -680,5 +680,6 @@
   "print_layout_canvas": "Canvas 1:1",
   "print_watermark": "Tatak-tubig",
   "print_export_pdf": "I-export bilang PDF",
-  "print_pdf_hint": "Sa dialog ng pag-print ng browser, piliin ang “I-save bilang PDF”."
+  "print_pdf_hint": "Sa dialog ng pag-print ng browser, piliin ang “I-save bilang PDF”.",
+  "untitled_diagram": "Diagram na walang pamagat"
 }

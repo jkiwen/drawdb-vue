@@ -680,5 +680,6 @@
   "print_layout_canvas": "קנבס 1:1",
   "print_watermark": "סימן מים",
   "print_export_pdf": "ייצוא כ-PDF",
-  "print_pdf_hint": "בתיבת ההדפסה של הדפדפן בחרו «שמירה כ-PDF»."
+  "print_pdf_hint": "בתיבת ההדפסה של הדפדפן בחרו «שמירה כ-PDF».",
+  "untitled_diagram": "תרשים ללא כותרת"
 }

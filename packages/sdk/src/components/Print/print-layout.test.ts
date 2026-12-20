@@ -32,6 +32,18 @@ describe("print layout", () => {
     assert.deepEqual(lines, ["a  INTEGER", "b  INTEGER"]);
   });
 
+  it("prints only the header of a collapsed table in reading order", () => {
+    const expanded = table("users", ["id", "email"]);
+    const collapsed = { ...expanded, collapsed: true };
+    assert.deepEqual(printFieldLines(collapsed), []);
+    const expandedBox = printPages([expanded])[0]!.boxes[0]!;
+    const collapsedBox = printPages([collapsed])[0]!.boxes[0]!;
+    assert.deepEqual(collapsedBox.lines, []);
+    assert.equal(collapsedBox.height, 34);
+    assert.equal(expandedBox.lines.length, 2);
+    assert.equal(expandedBox.height, 34 + 2 * 14);
+  });
+
   it("measures a box from its longest line, within limits", () => {
     const short = boxWidth(table("a", []), []);
     const long = boxWidth(table("a_table_with_a_rather_long_name", []), []);
@@ -103,6 +115,23 @@ describe("canvas 1:1 print layout", () => {
     assert.equal(box.width, 320);
     assert.equal(box.lines.length, 20);
     assert.equal(box.height, 50 + 20 * 36);
+  });
+
+  it("keeps collapsed tables header-only at canvas height on every crossing slice", () => {
+    const collapsed = {
+      ...table("collapsed", ["id", "email", "created_at"]),
+      collapsed: true,
+      x: 700,
+      y: 100,
+      width: 200,
+    };
+    const pages = printPages([collapsed], { layout: "canvas" });
+    assert.equal(pages.length, 2);
+    for (const box of pages.flatMap((sheet) => sheet.boxes)) {
+      assert.equal(box.height, 50);
+      assert.equal(box.width, 200);
+      assert.deepEqual(box.lines, []);
+    }
   });
 
   it("tiles a wide canvas onto A4-sized pages while keeping relative positions", () => {

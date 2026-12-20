@@ -680,5 +680,6 @@
   "print_layout_canvas": "કેનવાસ 1:1",
   "print_watermark": "વોટરમાર્ક",
   "print_export_pdf": "PDF તરીકે નિકાસ કરો",
-  "print_pdf_hint": "બ્રાઉઝરના પ્રિન્ટ સંવાદમાં “PDF તરીકે સાચવો” પસંદ કરો."
+  "print_pdf_hint": "બ્રાઉઝરના પ્રિન્ટ સંવાદમાં “PDF તરીકે સાચવો” પસંદ કરો.",
+  "untitled_diagram": "શીર્ષક વગરનું ડાયાગ્રામ"
 }

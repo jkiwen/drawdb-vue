@@ -110,6 +110,49 @@ describe("application preferences dialog", () => {
     assert.equal(settings.settings.autoSaveIntervalMs, 5000);
   });
 
+  it("bounds the auto-save interval and shows the effective value after invalid input", async () => {
+    const { wrapper, settings } = mountDialog();
+    const interval = wrapper.get('[data-testid="pref-auto-save-interval"]');
+    assert.equal(interval.attributes("min"), "500");
+    assert.equal(interval.attributes("max"), "60000");
+
+    await interval.setValue("500");
+    assert.equal(settings.settings.autoSaveIntervalMs, 500);
+    assert.equal(stored().autoSaveIntervalMs, 500);
+    assert.equal((interval.element as HTMLInputElement).value, "500");
+
+    await interval.setValue("60000");
+    assert.equal(settings.settings.autoSaveIntervalMs, 60000);
+    assert.equal(stored().autoSaveIntervalMs, 60000);
+
+    await interval.setValue("750.4");
+    assert.equal(settings.settings.autoSaveIntervalMs, 750);
+    assert.equal(stored().autoSaveIntervalMs, 750);
+    assert.equal((interval.element as HTMLInputElement).value, "750");
+
+    for (const invalid of ["1", "499", "60001", "0", ""]) {
+      await interval.setValue("2500");
+      assert.equal(settings.settings.autoSaveIntervalMs, 2500);
+      await interval.setValue(invalid);
+      assert.equal(settings.settings.autoSaveIntervalMs, 5000, `value ${invalid}`);
+      assert.equal(stored().autoSaveIntervalMs, 5000, `value ${invalid}`);
+      assert.equal((interval.element as HTMLInputElement).value, "5000", `value ${invalid}`);
+    }
+  });
+
+  it("restores the default auto-save interval on reset", async () => {
+    const { wrapper, settings } = mountDialog();
+    const interval = wrapper.get('[data-testid="pref-auto-save-interval"]');
+    await interval.setValue("60000");
+    assert.equal(settings.settings.autoSaveIntervalMs, 60000);
+
+    settings.reset();
+    await wrapper.vm.$nextTick();
+    assert.equal(settings.settings.autoSaveIntervalMs, 5000);
+    assert.equal(stored().autoSaveIntervalMs, 5000);
+    assert.equal((interval.element as HTMLInputElement).value, "5000");
+  });
+
   it("switches language through the SDK locale and persists it", async () => {
     const { wrapper, settings } = mountDialog();
     const other = LANGUAGES.find((language) => language.code !== "en");

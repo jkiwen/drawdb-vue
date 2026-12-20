@@ -680,5 +680,6 @@
   "print_layout_canvas": "Piirtoalusta 1:1",
   "print_watermark": "Vesileima",
   "print_export_pdf": "Vie PDF-muodossa",
-  "print_pdf_hint": "Valitse selaimen tulostusikkunasta ”Tallenna PDF-tiedostona”."
+  "print_pdf_hint": "Valitse selaimen tulostusikkunasta ”Tallenna PDF-tiedostona”.",
+  "untitled_diagram": "Nimetön kaavio"
 }

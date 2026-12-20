@@ -3,8 +3,14 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { createPinia } from "pinia";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { createMemoryHistory } from "vue-router";
-import { MemoryStorageAdapter } from "@drawdb/core";
-import { DrawDBEditor, SETTINGS_STORAGE_KEY, useSettingsStore } from "@drawdb/vue-sdk";
+import { MemoryStorageAdapter, createEmptyDiagram } from "@drawdb/core";
+import {
+  DrawDBEditor,
+  SETTINGS_STORAGE_KEY,
+  setLocale,
+  t,
+  useSettingsStore,
+} from "@drawdb/vue-sdk";
 import { naive } from "../../../scripts/naive-ui-mock.mjs";
 import App from "./App.vue";
 import { createAppRouter } from "./router/index.ts";
@@ -15,8 +21,13 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-async function mountApp(path = "/"): Promise<VueWrapper> {
-  setStorage(new MemoryStorageAdapter());
+async function mountApp(
+  path = "/",
+  prepare?: (storage: MemoryStorageAdapter) => Promise<void>,
+): Promise<VueWrapper> {
+  const storage = new MemoryStorageAdapter();
+  await prepare?.(storage);
+  setStorage(storage);
   const router = createAppRouter(createMemoryHistory());
   await router.push(path);
   await router.isReady();
@@ -32,12 +43,14 @@ let active: VueWrapper | undefined;
 
 beforeEach(() => {
   localStorage.clear();
+  setLocale("en");
 });
 
 afterEach(() => {
   active?.unmount();
   active = undefined;
   localStorage.clear();
+  setLocale("en");
 });
 
 describe("application-wide preferences", () => {
@@ -144,5 +157,27 @@ describe("application-wide preferences", () => {
     editor = active.findComponent(DrawDBEditor);
     assert.equal(editor.props("autoSave"), true);
     assert.equal(editor.props("autoSaveInterval"), 1000);
+  });
+
+  it("shows the untitled diagram fallback in the active language", async () => {
+    active = await mountApp("/", async (storage) => {
+      await storage.save(createEmptyDiagram({ id: "untitled-diagram", title: "" }));
+    });
+    const link = () => active!.get('[data-testid="diagram-link"]');
+    assert.equal(link().text(), "Untitled diagram");
+    assert.equal(t("untitled_diagram"), "Untitled diagram");
+
+    await active.get('[data-testid="open-preferences"]').trigger("click");
+    await active.get('[data-testid="pref-language"]').setValue("zh-CN");
+    await active.vm.$nextTick();
+    await settle();
+    assert.equal(link().text(), "未命名图表");
+    assert.equal(link().text(), t("untitled_diagram"));
+    assert.notEqual(link().text(), "Untitled");
+
+    await active.get('[data-testid="pref-language"]').setValue("de");
+    await active.vm.$nextTick();
+    await settle();
+    assert.equal(link().text(), "Diagramm ohne Titel");
   });
 });

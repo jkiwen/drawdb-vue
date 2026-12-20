@@ -680,5 +680,6 @@
   "print_layout_canvas": "Lienzo 1:1",
   "print_watermark": "Marca de agua",
   "print_export_pdf": "Exportar como PDF",
-  "print_pdf_hint": "En el cuadro de impresión del navegador, elige «Guardar como PDF»."
+  "print_pdf_hint": "En el cuadro de impresión del navegador, elige «Guardar como PDF».",
+  "untitled_diagram": "Diagrama sin título"
 }

@@ -680,5 +680,6 @@
   "print_layout_canvas": "Płótno 1:1",
   "print_watermark": "Znak wodny",
   "print_export_pdf": "Eksportuj jako PDF",
-  "print_pdf_hint": "W oknie drukowania przeglądarki wybierz „Zapisz jako PDF”."
+  "print_pdf_hint": "W oknie drukowania przeglądarki wybierz „Zapisz jako PDF”.",
+  "untitled_diagram": "Diagram bez tytułu"
 }

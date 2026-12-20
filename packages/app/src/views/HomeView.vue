@@ -110,7 +110,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
     <ul v-else class="list" data-testid="diagram-list">
       <li v-for="diagram in diagrams" :key="String(diagram.id)" class="list-item">
         <RouterLink :to="`/editor/${String(diagram.id)}`" data-testid="diagram-link">
-          {{ diagram.title || "Untitled" }}
+          {{ diagram.title || t("untitled_diagram") }}
         </RouterLink>
         <span class="muted">{{ diagram.database }}</span>
         <button

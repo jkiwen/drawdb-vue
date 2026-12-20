@@ -680,5 +680,6 @@
   "print_layout_canvas": "Kanvas 1:1",
   "print_watermark": "Terap air",
   "print_export_pdf": "Eksport sebagai PDF",
-  "print_pdf_hint": "Dalam dialog cetak pelayar, pilih “Simpan sebagai PDF”."
+  "print_pdf_hint": "Dalam dialog cetak pelayar, pilih “Simpan sebagai PDF”.",
+  "untitled_diagram": "Rajah tanpa tajuk"
 }

@@ -680,5 +680,6 @@
   "print_layout_canvas": "Канвас 1:1",
   "print_watermark": "Усан тэмдэг",
   "print_export_pdf": "PDF болгон экспортлох",
-  "print_pdf_hint": "Хөтчийн хэвлэх цонхонд “PDF болгон хадгалах” сонгоно уу."
+  "print_pdf_hint": "Хөтчийн хэвлэх цонхонд “PDF болгон хадгалах” сонгоно уу.",
+  "untitled_diagram": "Гарчиггүй диаграмм"
 }

@@ -2,9 +2,12 @@
 import { computed } from "vue";
 import { NSelect, NSwitch } from "naive-ui";
 import {
+  AUTO_SAVE_INTERVAL_MAX,
+  AUTO_SAVE_INTERVAL_MIN,
   FONT_SIZE_OPTIONS,
   GRID_SIZE_OPTIONS,
   LANGUAGES,
+  normalizeAutoSaveInterval,
   setLocale,
   t,
   useSettingsStore,
@@ -72,9 +75,13 @@ function setAutoSave(value: boolean): void {
   settings.update({ autoSave: value });
 }
 
-function setIntervalMs(value: number): void {
-  const next = Number.isFinite(value) && value > 0 ? value : 5000;
+function setIntervalMs(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const next = normalizeAutoSaveInterval(Number(input.value));
   settings.update({ autoSaveIntervalMs: next });
+  // The store may keep its previous value (already normalized), in which case
+  // Vue does not patch the DOM input. Show the effective interval explicitly.
+  input.value = String(next);
 }
 
 function setLanguage(event: Event): void {
@@ -186,11 +193,12 @@ function setGridSize(event: Event): void {
       <input
         class="preferences__number"
         type="number"
-        min="500"
+        :min="AUTO_SAVE_INTERVAL_MIN"
+        :max="AUTO_SAVE_INTERVAL_MAX"
         step="500"
         :value="settings.settings.autoSaveIntervalMs"
         data-testid="pref-auto-save-interval"
-        @change="setIntervalMs(Number(($event.target as HTMLInputElement).value))"
+        @change="setIntervalMs"
       />
     </label>
 

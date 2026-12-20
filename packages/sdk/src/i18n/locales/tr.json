@@ -680,5 +680,6 @@
   "print_layout_canvas": "Tuval 1:1",
   "print_watermark": "Filigran",
   "print_export_pdf": "PDF olarak dışa aktar",
-  "print_pdf_hint": "Tarayıcının yazdırma iletişim kutusunda “PDF olarak kaydet” seçeneğini seçin."
+  "print_pdf_hint": "Tarayıcının yazdırma iletişim kutusunda “PDF olarak kaydet” seçeneğini seçin.",
+  "untitled_diagram": "Adsız diyagram"
 }

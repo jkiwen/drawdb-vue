@@ -78,8 +78,14 @@ export function boxWidth(table: Table, lines: readonly string[]): number {
   return Math.max(MIN_BOX_WIDTH, Math.min(MAX_BOX_WIDTH, longest * 7 + 24));
 }
 
-/** The field lines a table prints: names and their physical types. */
+/**
+ * The field lines a table prints: names and their physical types.
+ *
+ * A collapsed table prints its header only, like it draws on the canvas.
+ * Both sheet layouts use this function so neither can leak hidden fields.
+ */
 export function printFieldLines(table: Table, maxFields = DEFAULT_MAX_FIELDS): string[] {
+  if (table.collapsed) return [];
   return table.fields.slice(0, maxFields).map((field) => {
     const type = field.fieldType.type;
     const length = field.fieldType.length;

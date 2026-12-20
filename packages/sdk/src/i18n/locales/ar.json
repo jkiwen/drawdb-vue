@@ -680,5 +680,6 @@
   "print_layout_canvas": "لوحة الرسم 1:1",
   "print_watermark": "العلامة المائية",
   "print_export_pdf": "تصدير PDF",
-  "print_pdf_hint": "اختر «حفظ بتنسيق PDF» في مربع حوار الطباعة بالمتصفح."
+  "print_pdf_hint": "اختر «حفظ بتنسيق PDF» في مربع حوار الطباعة بالمتصفح.",
+  "untitled_diagram": "مخطط بلا عنوان"
 }

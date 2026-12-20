@@ -680,5 +680,6 @@
   "print_layout_canvas": "Lærred 1:1",
   "print_watermark": "Vandmærke",
   "print_export_pdf": "Eksportér som PDF",
-  "print_pdf_hint": "Vælg „Gem som PDF“ i browserens udskriftsdialog."
+  "print_pdf_hint": "Vælg „Gem som PDF“ i browserens udskriftsdialog.",
+  "untitled_diagram": "Diagram uden titel"
 }

@@ -680,5 +680,6 @@
   "print_layout_canvas": "Kanvas 1:1",
   "print_watermark": "Tanda air",
   "print_export_pdf": "Ekspor sebagai PDF",
-  "print_pdf_hint": "Di dialog cetak browser, pilih “Simpan sebagai PDF”."
+  "print_pdf_hint": "Di dialog cetak browser, pilih “Simpan sebagai PDF”.",
+  "untitled_diagram": "Diagram tanpa judul"
 }

@@ -171,7 +171,7 @@
 
 /* Canvas 1:1: the header and each field use the real table measurements. */
 .canvasBox {
-  overflow: visible;
+  overflow: hidden;
   padding: 0;
   border: 0;
   border-radius: 6px;

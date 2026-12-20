@@ -680,5 +680,6 @@
   "print_layout_canvas": "ਕੈਨਵਸ 1:1",
   "print_watermark": "ਵਾਟਰਮਾਰਕ",
   "print_export_pdf": "PDF ਵਜੋਂ ਐਕਸਪੋਰਟ ਕਰੋ",
-  "print_pdf_hint": "ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਪ੍ਰਿੰਟ ਸੰਵਾਦ ਵਿੱਚ “PDF ਵਜੋਂ ਸੰਭਾਲੋ” ਚੁਣੋ।"
+  "print_pdf_hint": "ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਪ੍ਰਿੰਟ ਸੰਵਾਦ ਵਿੱਚ “PDF ਵਜੋਂ ਸੰਭਾਲੋ” ਚੁਣੋ।",
+  "untitled_diagram": "ਬੇਨਾਮ ਡਾਇਗ੍ਰਾਮ"
 }

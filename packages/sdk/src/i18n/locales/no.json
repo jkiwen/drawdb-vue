@@ -680,5 +680,6 @@
   "print_layout_canvas": "Lerret 1:1",
   "print_watermark": "Vannmerke",
   "print_export_pdf": "Eksporter som PDF",
-  "print_pdf_hint": "Velg «Lagre som PDF» i nettleserens utskriftsdialog."
+  "print_pdf_hint": "Velg «Lagre som PDF» i nettleserens utskriftsdialog.",
+  "untitled_diagram": "Diagram uten tittel"
 }

@@ -680,5 +680,6 @@
   "print_layout_canvas": "Khung vẽ 1:1",
   "print_watermark": "Hình chìm",
   "print_export_pdf": "Xuất dưới dạng PDF",
-  "print_pdf_hint": "Trong hộp thoại in của trình duyệt, hãy chọn “Lưu dưới dạng PDF”."
+  "print_pdf_hint": "Trong hộp thoại in của trình duyệt, hãy chọn “Lưu dưới dạng PDF”.",
+  "untitled_diagram": "Sơ đồ chưa có tiêu đề"
 }

@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 import { createPinia, setActivePinia } from "pinia";
 import {
+  AUTO_SAVE_INTERVAL_DEFAULT,
+  AUTO_SAVE_INTERVAL_MAX,
+  AUTO_SAVE_INTERVAL_MIN,
   DEFAULT_SETTINGS,
   SETTINGS_STORAGE_KEY,
+  normalizeAutoSaveInterval,
   readPersistedSettings,
   useSettingsStore,
 } from "./settings.ts";
@@ -110,5 +114,71 @@ describe("settings store grid preferences", () => {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ gridSize: 999 }));
     useSettingsStore();
     assert.equal(useUIStore().gridSize, 100);
+  });
+});
+
+describe("settings store automatic save interval", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setActivePinia(createPinia());
+  });
+
+  it("defaults to five seconds within the supported bounds", () => {
+    assert.equal(AUTO_SAVE_INTERVAL_MIN, 500);
+    assert.equal(AUTO_SAVE_INTERVAL_MAX, 60_000);
+    assert.equal(AUTO_SAVE_INTERVAL_DEFAULT, 5000);
+    assert.equal(DEFAULT_SETTINGS.autoSaveIntervalMs, AUTO_SAVE_INTERVAL_DEFAULT);
+    assert.equal(useSettingsStore().settings.autoSaveIntervalMs, 5000);
+  });
+
+  it("accepts whole-millisecond values at the bounds and rejects everything outside them", () => {
+    assert.equal(normalizeAutoSaveInterval(500), 500);
+    assert.equal(normalizeAutoSaveInterval(60_000), 60_000);
+    assert.equal(normalizeAutoSaveInterval(750.6), 751);
+    for (const invalid of [499, 60001, 0, -1, NaN, Infinity, -Infinity, "7500", null, undefined, {}]) {
+      assert.equal(
+        normalizeAutoSaveInterval(invalid),
+        AUTO_SAVE_INTERVAL_DEFAULT,
+        String(invalid),
+      );
+    }
+  });
+
+  it("normalizes explicit updates before persisting them", () => {
+    const store = useSettingsStore();
+    store.update({ autoSaveIntervalMs: 750.6 });
+    assert.equal(store.settings.autoSaveIntervalMs, 751);
+    assert.equal(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!).autoSaveIntervalMs, 751);
+    store.update({ autoSaveIntervalMs: 60_000 });
+    assert.equal(store.settings.autoSaveIntervalMs, 60_000);
+    assert.equal(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!).autoSaveIntervalMs, 60_000);
+
+    for (const invalid of [1, 499, 60001, 0, Number.NaN, Number.POSITIVE_INFINITY]) {
+      store.update({ autoSaveIntervalMs: invalid });
+      assert.equal(store.settings.autoSaveIntervalMs, 5000, String(invalid));
+      assert.equal(
+        JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!).autoSaveIntervalMs,
+        5000,
+        String(invalid),
+      );
+    }
+  });
+
+  it("normalizes a malformed stored interval on startup and heals the stored value", () => {
+    for (const invalid of [1, 499, 60001, 0, "7500", null]) {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ autoSaveIntervalMs: invalid }));
+      setActivePinia(createPinia());
+      const store = useSettingsStore();
+      assert.equal(store.settings.autoSaveIntervalMs, 5000, String(invalid));
+      assert.equal(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!).autoSaveIntervalMs, 5000);
+    }
+  });
+
+  it("restores the default interval on reset and persists it", () => {
+    const store = useSettingsStore();
+    store.update({ autoSaveIntervalMs: 60_000 });
+    store.reset();
+    assert.equal(store.settings.autoSaveIntervalMs, 5000);
+    assert.equal(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!).autoSaveIntervalMs, 5000);
   });
 });

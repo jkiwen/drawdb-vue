@@ -680,5 +680,6 @@
   "print_layout_canvas": "Платно 1:1",
   "print_watermark": "Воден знак",
   "print_export_pdf": "Експорт като PDF",
-  "print_pdf_hint": "В диалога за печат на браузъра изберете „Запазване като PDF“."
+  "print_pdf_hint": "В диалога за печат на браузъра изберете „Запазване като PDF“.",
+  "untitled_diagram": "Диаграма без заглавие"
 }

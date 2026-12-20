@@ -680,5 +680,6 @@
   "print_layout_canvas": "Arbeitsfläche 1:1",
   "print_watermark": "Wasserzeichen",
   "print_export_pdf": "Als PDF exportieren",
-  "print_pdf_hint": "Wählen Sie im Druckdialog des Browsers „Als PDF speichern“."
+  "print_pdf_hint": "Wählen Sie im Druckdialog des Browsers „Als PDF speichern“.",
+  "untitled_diagram": "Diagramm ohne Titel"
 }

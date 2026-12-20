@@ -151,4 +151,24 @@ describe("print preview", () => {
       assert.equal(copy.element.parentElement?.getAttribute("style"), `inset: ${PRINT_MARGIN}px;`);
     }
   });
+
+  it("draws only the header of collapsed tables in flow and on both canvas slices", async () => {
+    localStorage.removeItem("drawdb:settings");
+    const collapsed = { ...table("collapsed", ["id", "email"]), collapsed: true, x: 700, y: 100 };
+    const wrapper = mountDialog([collapsed]);
+    const flow = wrapper.get('[data-testid="print-box-collapsed"]');
+    assert.equal(flow.text(), "collapsed");
+    assert.equal(flow.findAll("p").length, 0);
+    assert.equal((flow.element as HTMLElement).style.height, "34px");
+
+    await wrapper.get('[data-testid="print-layout"]').setValue("canvas");
+    const copies = wrapper.findAll('[data-testid="print-box-collapsed"]');
+    assert.equal(copies.length, 2);
+    for (const copy of copies) {
+      assert.equal(copy.text(), "collapsed");
+      assert.equal(copy.findAll("p").length, 0);
+      assert.equal((copy.element as HTMLElement).style.height, "50px");
+      assert.equal((copy.element as HTMLElement).style.width, "220px");
+    }
+  });
 });

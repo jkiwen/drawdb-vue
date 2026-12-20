@@ -680,5 +680,6 @@
   "print_layout_canvas": "Vászon 1:1",
   "print_watermark": "Vízjel",
   "print_export_pdf": "Exportálás PDF-ként",
-  "print_pdf_hint": "A böngésző nyomtatási párbeszédablakában válassza a „Mentés PDF-ként” lehetőséget."
+  "print_pdf_hint": "A böngésző nyomtatási párbeszédablakában válassza a „Mentés PDF-ként” lehetőséget.",
+  "untitled_diagram": "Névtelen diagram"
 }

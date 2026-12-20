@@ -680,5 +680,6 @@
   "print_layout_canvas": "بوم 1:1",
   "print_watermark": "واترمارک",
   "print_export_pdf": "صادر کردن به عنوان PDF",
-  "print_pdf_hint": "در پنجره چاپ مرورگر، «ذخیره به‌عنوان PDF» را انتخاب کنید."
+  "print_pdf_hint": "در پنجره چاپ مرورگر، «ذخیره به‌عنوان PDF» را انتخاب کنید.",
+  "untitled_diagram": "نمودار بدون عنوان"
 }

@@ -680,5 +680,6 @@
   "print_layout_canvas": "Plátno 1:1",
   "print_watermark": "Vodoznak",
   "print_export_pdf": "Exportovat jako PDF",
-  "print_pdf_hint": "V dialogu tisku prohlížeče zvolte „Uložit jako PDF“."
+  "print_pdf_hint": "V dialogu tisku prohlížeče zvolte „Uložit jako PDF“.",
+  "untitled_diagram": "Diagram bez názvu"
 }

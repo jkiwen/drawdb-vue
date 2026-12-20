@@ -680,5 +680,6 @@
   "print_layout_canvas": "Arbetsyta 1:1",
   "print_watermark": "Vattenstämpel",
   "print_export_pdf": "Exportera som PDF",
-  "print_pdf_hint": "Välj ”Spara som PDF” i webbläsarens utskriftsdialog."
+  "print_pdf_hint": "Välj ”Spara som PDF” i webbläsarens utskriftsdialog.",
+  "untitled_diagram": "Diagram utan rubrik"
 }
