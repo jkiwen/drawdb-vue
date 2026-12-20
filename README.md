@@ -96,6 +96,57 @@ import {
 import { exportPng } from "@drawdb/vue-sdk";  // an element as a PNG data url
 ```
 
+## 待办清单（2026-12-20 核查）
+
+> 依据：源码、`docs/superpowers/plans/`、`docs/superpowers/specs/2026-10-26-erwin-type-system-design.md` 与本地门禁实测。
+> 已交付项（原 20 个计划任务、P2' 索引/约束、P6 DSM、P7 erwin 导入、P8 导入向导、P5 第二轮大部分）不重复列出。
+
+核查时的门禁实测：
+
+- `pnpm typecheck`：通过（core / SDK / app / example / e2e 五段）。
+- `pnpm run build:packages`：通过（`@drawdb/core` + `@drawdb/vue-sdk`）。
+- `node --experimental-strip-types scripts/run-tests.mjs packages/core`：60 个 spec，569 pass / 1 skipped / 0 fail。
+- `pnpm test` 全量：**失败**，见 P0 第 1 条；另外 `scripts` 批次 32/34 pass（2 例同因失败）。源文件行数约束测试通过。
+
+### P0 — 先恢复测试门禁
+
+- [ ] **修复测试运行器对 `naive-ui` 的解析**：Node 22.23.0 下 `pnpm test` 在加载 `packages/sdk/src/components/Canvas/ContextMenu.vue` 时抛出 `SyntaxError: The requested module 'naive-ui' does not provide an export named 'NDropdown'`，154 个 spec 只跑完 core 的 60 个；`scripts/verify-artifacts.test.ts` 的「built SDK exposes/renders the editor」两例同因失败。`scripts/naive-ui-mock.mjs` 已存在，但 `scripts/ts-resolver.mjs` / `scripts/run-tests.mjs` 未把 `naive-ui` 指到 mock；mock 也缺 `DrawDBEditor.vue` 使用的 `darkTheme` / `lightTheme`。修好后重跑全量，并把通过数写回 `progress.md`。
+- [ ] 复跑 `pnpm e2e`（55 例）并记录结果；本次未验证。
+
+### P1 — 类型系统与导出器收口（erwin 类型系统 spec §8 / §9）
+
+- [ ] **§8 物化/内联策略落地**：`inline` 为默认、`materialize` 为选配，来源标记同批定义；目标方言不支持时 lint 报 `MATERIALIZATION_UNSUPPORTED` 并自动回落。现状：`packages/core/src/validation/dialect-lint.ts:225` 已有该诊断码，但 `packages/core/src/export/postgres.ts` 仍无条件把 `diagram.types` 写成 `CREATE TYPE`（v0.2 grandfathered 行为），其余 6 个导出器不读 `diagram.types`（枚举也只有 Postgres 与 DBML 读写）——仍是静默丢弃。
+- [ ] **§9 第二步：方言 SQL 适配层**：把约束 / 自增 / 注释 / 引号 / 索引渲染从 7 个导出器的重复实现收拢。`Index` 模型已有 `type` / `where` / `include` 与按字段 id 的 `columns[].order`（`packages/core/src/models/keys.ts:16-49`），但导出器目前只用 `order`（`packages/core/src/export/shared.ts:138`），未渲染索引类型、部分索引、包含列，也没有「不支持则降级并提示」。
+- [ ] **§9 第三步 / P8 DSL**：元数据导出器 → DSL → 方言生成器。
+- [ ] **类型作用域的图级层**：`packages/sdk/src/stores/type-scope.ts` 里 `diagram` 恒为 `{}`，DSM 只编辑 application / workspace 两层；图级覆盖的数据与界面待补。
+
+### P1 — 编辑器 UI 遗留（P5 计划「第二轮补齐后的剩余缺口」）
+
+- [ ] R15 整表折叠物理列（EditPanel 成对字段表，默认展开、用户可整表折叠）。
+- [ ] 字段级独立详情面板（当前仅行高亮定位）。
+- [ ] 底部面板 max 态高度上限取 50% 视口（现为固定 `PANEL_BOTTOM_MAX_HEIGHT`，见 `packages/sdk/src/components/BottomPanel/use-bottom-panel.ts`）。
+- [ ] Trace 页签真实性能计数（当前仍是 `PlaceholderTab`，`packages/sdk/src/components/BottomPanel/BottomPanel.vue:190`）。
+- [ ] Log 页签记录导入 / 导出 / 保存等事件（当前只镜像 undo 栈，`packages/sdk/src/components/BottomPanel/LogTab.vue`）。
+- [ ] Q4 侧栏 36px 窄栏 + 类别图标浮层。
+
+### P2 — App 首选项与打印（P6 计划遗留）
+
+- [ ] `packages/app/src/components/PreferencesDialog.vue` 现有主题、默认数据库、自动保存开关与间隔；缺计划 Task 3 的语言、字号、网格 / 吸附设置与快捷键只读展示（快捷键自定义明确留待后续）。
+- [ ] PDF 导出（Q8 留后续）、打印水印、画布 1:1 缩放打印保真；现有 `packages/sdk/src/components/Print/PrintPreviewDialog.vue` 仅做按阅读顺序分页 + 浏览器打印。
+
+### P2 — erwin 导入、样本与比对
+
+- [ ] **漂移比对接入产品**：`compareSchemaSnapshots` / `formatSchemaComparison` / `snapshotOfErwinDocument` / `snapshotOfDiagram` / `snapshotFromColumnRows` / `snapshotFromDescribeText` 已在 `@drawdb/core` 导出并由 core 单测覆盖（2026-12-01 提交 `11db598`）；但 SDK / app 尚无消费入口（无任何非测试引用），README、CHANGELOG、`packages/core/README.md` 也未记录。
+- [ ] **补齐场景 fixtures**：`fixtures/erwin/` 目前只有真实样本 `DEVSV_MessageCenter.xml`；其 README 列出的手工场景（baseline / domains / keys / unsupported / unknown / asymmetric / types / legacy / large）尚未提供。
+- [ ] spec §16.4 明确不支持 / 待定项：二进制 `.erwin`、UDP、Business Terms / Glossary、导出回 erwin。
+- [ ] P8b（低优先）：`importSql(sql)` 仍直接替换整图、不走向导（有意保留兼容，见 `docs/import-and-merge-design.md` §9.3）；宿主拖拽需自行 `stopPropagation`，目前只有文档示例。
+
+### P3 — 文档同步
+
+- [ ] README 文档索引仍停在 task-35 / 0.2.0：未列 `docs/superpowers/plans/*`（type-system、P5–P8）、`docs/import-and-merge-design.md`、`docs/erwin-analysis.md`、`docs/superpowers/specs/2026-10-26-erwin-type-system-design.md`；能力清单未覆盖类型系统、erwin 导入与 P6–P8。
+- [ ] `packages/core/README.md` 未说明 erwin 解析、类型系统、快照比对 API；`CHANGELOG.md` 的 Unreleased 段未记录 2026-12-01 的 compare / schema。
+- [ ] 历史计划状态漂移：`docs/superpowers/plans/2026-10-28-sdk-ui-redesign-p5.md:234` 仍把「P6 的 DSM 与首选项」整体列为未做（DSM 已交付，仅图级层与首选项子项缺）；P6 计划标「已交付」但 Task 3 有缺项，建议统一标注。
+
 ## The development
 
 | Command | Description |
