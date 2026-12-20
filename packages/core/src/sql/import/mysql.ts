@@ -8,6 +8,7 @@ import type {
 import type { Table } from "../../models/table.ts";
 import { canonicalDeclaredTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
+import { isRestoredGenericComment } from "./generic-comments.ts";
 import {
   readImportedIndexColumn,
   readImportedIndexKind,
@@ -134,6 +135,7 @@ export function fromMySQL(
 }
 
 function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
+  const commentNode = definition.comment;
   const field: Field = {
     id: createId(),
     name: definition.column.column,
@@ -141,7 +143,9 @@ function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
       type: canonicalDeclaredTypeName(diagramDb, definition.definition.dataType),
     },
     fieldTypeSource: "imported",
-    comment: decodeSqlComment(definition.comment?.value?.value, true),
+    comment: isRestoredGenericComment(commentNode)
+      ? String(commentNode?.value?.value ?? "")
+      : decodeSqlComment(commentNode?.value?.value, true),
     unique: Boolean(definition.unique),
     increment: Boolean(definition.auto_increment),
     notNull: Boolean(definition.nullable),

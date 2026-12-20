@@ -12,6 +12,16 @@ interface GenericComment {
   value: string;
 }
 
+const restoredComments = new WeakSet<object>();
+
+/**
+ * Generic's `COMMENT ON` value has already been decoded while it was lifted
+ * out of SQL. Downstream grammar importers must not decode that literal again.
+ */
+export function isRestoredGenericComment(node: unknown): boolean {
+  return typeof node === "object" && node !== null && restoredComments.has(node);
+}
+
 const IDENT = `(?:"(?:[^"]|"")*"|\`(?:[^\`]|\`\`)*\`|[A-Za-z_][A-Za-z0-9_$]*)`;
 const COMMENT_STATEMENT = new RegExp(
   `^[ \\t]*COMMENT\\s+ON\\s+(?:TABLE\\s+(${IDENT})|COLUMN\\s+(${IDENT})\\s*\\.\\s*(${IDENT}))\\s+IS\\s+'((?:[^']|'')*)';[ \\t]*(?:\\r?\\n|$)`,
@@ -96,7 +106,14 @@ export function bridgeGenericComments(source: string): {
           const comment = comments.find(
             (entry) => entry.table === tableName && entry.column === columnName,
           );
-          if (comment) definition.comment = { type: "comment", value: { value: comment.value } };
+          if (comment) {
+            const restored: ASTNode = {
+              type: "comment",
+              value: { value: comment.value },
+            };
+            restoredComments.add(restored);
+            definition.comment = restored;
+          }
         }
       }
     },

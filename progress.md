@@ -1024,3 +1024,19 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
    - `pnpm run build:packages` 退出码 0：`SDK build finished: 104 components, 51 locales, 17 stylesheets, index.js 1040 bytes`。
    - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build` 退出码 0：4 successful / 4 total，0 cached，1m10.421s（core、SDK、App、embed example）。
    - 构建后 `pnpm test` 退出码 0、计数一致（1774 tests / 262 suites / 1773 pass / 1 skipped，10696.5854 ms）；`git diff --check` 退出码 0（仅既有 CRLF 工作副本提示，无空白错误）。提交与干净工作树状态以最终提交记录为准；等待独立复审，不合并 main、不推送。
+
+### P2b 三次修复（t53，2026-12-21，分支 `p2b/erwin-compare`）
+
+修复复审 P2B-R3-01 / 02 / 03；仅改动 core 注释桥接、导出转义、测试与文档，仍提交在既有分支，不合并 main、不推送。以下记录同时校正此前把七方言注释能力概括得过宽的文档措辞。
+
+1. **P2B-R3-01 Generic 列注释只解码一次**：`packages/core/src/sql/import/generic-comments.ts` 在从 `COMMENT ON ... IS '…'` 还原列注释时创建节点并登记到模块内 `WeakSet`，导出 `isRestoredGenericComment`；`packages/core/src/sql/import/mysql.ts` 的 `parseColumn` 对已登记的桥接节点直接读取已解码值，普通 MySQL/MariaDB 内联注释仍按原规则解码一次。结果：连续单引号不会每轮塌缩一层，`C:\data\keys`、`\\server\share`、字面量 `\n` / `\t` 及其与引号相邻组合均原样往返。新增回归用 Generic 自导出再导入直接断言表注释与多行列注释数组精确相等。
+2. **P2B-R3-02 SQLite 表/列注释可逆转义**：`packages/core/src/export/shared.ts` 新增 `escapeSqliteBlockComment` 与 `escapeSqliteCommentLine`，表注释先转义反斜线再把 `*/` 写成 `*\/`；列标记逐行转义反斜线并把真实回车写成 `\r`，保留真实 LF 作为行分隔。`packages/core/src/export/dialect-adapter.ts` 的 SQLite 表块注释使用转义函数；`packages/core/src/sql/import/sqlite-comments.ts` 对称解码表注释与列行，不再用会吞尾随空白的整行 `trim()`（只在识别标记时去掉缩进、按协议移除一个分隔空格），并将物理 CRLF 与注释内容中的 CR 区分。含 `*/`、`/*`、连续/尾部反斜线、字面量 `\r` 与真实 CRLF、尾随空格、空注释行及多行的表/列注释现在生成有效 SQLite DDL 并精确回读；普通 MySQL/MariaDB/其它方言及已支持的注释行为未改。新增两条 SQLite 回归覆盖表与列，另以 400 轮确定性随机串验证 SQLite 双字段与 Generic LF 列注释的可逆性（临时脚本已删除）。
+3. **P2B-R3-03 文档对齐真实边界**：更新 `README.md` 的 P2b 交付项、`CHANGELOG.md` 与 `packages/core/README.md`：明确保留范围为单引号（含连续引号）、LF 换行、反斜线/Windows 路径与 Unicode；MSSQL、Oracle、Generic 将 CRLF 归一为 LF；SQLite 对非空白注释额外保留 CRLF、尾随空白和块注释分隔符文本；仅含空白的注释沿用既有省略或逻辑描述回退；Generic 的 `COMMENT ON` 列值只解码一次。不宣称其它方言也保留 CRLF 或任意空白注释。
+4. **实测门禁（最终代码与文档工作树）**：
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - 定向 `comment-roundtrip.test.ts`、`erwin/ddl-roundtrip.test.ts`、`types/domains.test.ts`：退出码 0，22 tests / 3 suites / 22 pass / 0 fail / 0 skipped；其中注释往返由 8 例扩至 11 例全过。
+   - 构建前 `pnpm test` 退出码 0：177 spec files，`tests 1786` / `suites 263` / `pass 1785` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10830.8329 ms；唯一 skip 仍是既有真实样本缺 expected 项）。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build --force` 退出码 0：4 successful / 4 total，0 cached，1m9.856s。
+   - 构建后 `pnpm test` 退出码 0、计数一致（1786 tests / 263 suites / 1785 pass / 1 skipped，10664.4175 ms）。
+   - `pnpm e2e` 退出码 0：Chromium 57 passed（1.3m），无 failed / flaky / skipped。
+   - `git diff --check` 退出码 0（仅有 `mysql.ts` 既有 CRLF 工作副本提示，无空白错误）；临时探针已删除。等待独立复审，不合并 main、不推送。

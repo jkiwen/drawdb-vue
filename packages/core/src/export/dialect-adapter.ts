@@ -6,6 +6,7 @@ import type { TypeMetadata } from "./dialect-meta.ts";
 import { getTypeMetadata } from "./dialect-meta.ts";
 import { createDeclaredTypeRenderer } from "./declared-types.ts";
 import {
+  escapeSqliteBlockComment,
   escapeQuotes,
   escapeSqlString,
   exportFieldComment,
@@ -711,7 +712,9 @@ function renderSqlite(diagram: Diagram, report: ReportIndex): string {
         )
         .join("\n");
       return `${
-        description?.trim() ? `/* ${description} */\n` : ""
+        description?.trim()
+          ? `/* ${escapeSqliteBlockComment(description)} */\n`
+          : ""
       }CREATE TABLE IF NOT EXISTS ${quote(table.name)} (\n${fields}${primaryKeyFragment(table, quote)}${inlineFK !== "" ? ",\n" : ""}${inlineFK}${uniqueConstraintClause(table, quote)}\n);\n${indices}`;
     })
     .join("\n");

@@ -27,12 +27,17 @@ packages follow [semantic versioning](https://semver.org/).
   cross-dialect types, empty tables, Oracle foreign-key alterations and Generic
   table/column comments, so authored models can be compared with their own
   re-imported DDL without false drift.
-- Table and column comments now round-trip through all seven SQL dialects,
-  preserving doubled quotes, newlines, backslashes and Unicode (native comment
-  syntax, SQLite markers, MSSQL extended properties, or Oracle/Generic
-  `COMMENT ON`). Declared primary, unique and foreign key names survive export
+- Table and column comments round-trip through all seven SQL dialects, preserving
+  apostrophes (including adjacent quotes), LF newlines, literal backslashes,
+  Windows paths and Unicode. Native syntax covers MySQL, MariaDB and PostgreSQL;
+  MSSQL uses extended properties, Oracle/Generic use `COMMENT ON`, and SQLite
+  markers reversibly escape backslashes, carriage returns and block-comment
+  delimiters; non-blank comments retain trailing whitespace. MSSQL, Oracle and Generic
+  normalize CRLF input to LF. Generic restores each `COMMENT ON` column value
+  exactly once. Declared primary, unique and foreign key names survive export
   and import, and the authored erwin DDL round-trip tests assert these metadata
   fields directly rather than relying only on schema diffs.
+  Comments containing only whitespace keep their existing omission/fallback behavior.
 - `resolveType` restores the documented parameter priority: attribute overrides
   domain, which overrides family defaults, which overrides parameters carried
   by a physical mapping or a domain's dialect-specific physical shape.

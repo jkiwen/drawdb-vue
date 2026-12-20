@@ -18,6 +18,38 @@ function unquote(raw: string): string {
   return value;
 }
 
+/** Reverse the block-comment escaping used by the SQLite exporter. */
+function decodeSqliteBlockComment(raw: string): string {
+  let value = "";
+  for (let index = 0; index < raw.length; index += 1) {
+    const char = raw[index];
+    const next = raw[index + 1];
+    if (char === "\\" && (next === "\\" || next === "/")) {
+      value += next;
+      index += 1;
+    } else {
+      value += char;
+    }
+  }
+  return value;
+}
+
+/** Reverse both backslash escaping and the encoded carriage return. */
+function decodeSqliteCommentLine(raw: string): string {
+  let value = "";
+  for (let index = 0; index < raw.length; index += 1) {
+    const char = raw[index];
+    const next = raw[index + 1];
+    if (char === "\\" && (next === "\\" || next === "r")) {
+      value += next === "r" ? "\r" : "\\";
+      index += 1;
+    } else {
+      value += char;
+    }
+  }
+  return value;
+}
+
 export function bridgeSqliteComments(source: string): {
   sql: string;
   restore: (statements: ASTNode[]) => void;
@@ -26,15 +58,16 @@ export function bridgeSqliteComments(source: string): {
   const tableBlock =
     /\/\* ([\s\S]*?) \*\/\s*CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]+\]|[A-Za-z_][A-Za-z0-9_$]*)\s*\(/gi;
   for (const match of source.matchAll(tableBlock)) {
-    tableComments.set(unquote(match[2]), match[1]);
+    tableComments.set(unquote(match[2]), decodeSqliteBlockComment(match[1]));
   }
 
   const fieldComments = new Map<string, Map<string, string>>();
   let current:
     | { name: string; pending: string[]; fields: Map<string, string> }
     | undefined;
-  for (const line of source.split(/\r?\n/)) {
-    const trimmed = line.trim();
+  for (const rawLine of source.split(/\r?\n/)) {
+    const line = rawLine.trimStart();
+    const trimmed = line.trimEnd();
     if (!current) {
       const create = new RegExp(
         `^CREATE\\s+TABLE(?:\\s+IF\\s+NOT\\s+EXISTS)?\\s+(${IDENT})\\s*\\($`,
@@ -54,9 +87,10 @@ export function bridgeSqliteComments(source: string): {
       continue;
     }
     const marker = "-- drawdb:comment:";
-    if (trimmed.startsWith(marker)) {
-      const value = trimmed.slice(marker.length);
-      current.pending.push(value.startsWith(" ") ? value.slice(1) : value);
+    if (line.startsWith(marker)) {
+      const value = line.slice(marker.length);
+      const encoded = value.startsWith(" ") ? value.slice(1) : value;
+      current.pending.push(decodeSqliteCommentLine(encoded));
       continue;
     }
     if (trimmed === "" || trimmed.startsWith("--")) continue;

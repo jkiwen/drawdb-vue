@@ -123,10 +123,22 @@ The SQL readers used for comparison preserve exported declarations they would no
 otherwise recognize: supported dialect types round-trip on the matching columns,
 Oracle quoted identifiers and foreign-key `ALTER` statements are restored,
 empty tables survive the grammar, and table/column comments round-trip in all seven
-targets, including apostrophes, newlines, backslashes and Unicode. MySQL, MariaDB,
-PostgreSQL and SQLite keep their native comment forms (SQLite uses an explicit
-`-- drawdb:comment:` marker), MSSQL restores `MS_Description` extended properties,
-and Oracle and Generic restore `COMMENT ON TABLE` / `COMMENT ON COLUMN` statements.
+targets, including apostrophes (also when adjacent), LF newlines, literal
+backslashes, Windows paths and Unicode. MySQL, MariaDB and PostgreSQL keep their
+native comment forms, MSSQL restores `MS_Description` extended properties, and
+Oracle and Generic restore `COMMENT ON TABLE` / `COMMENT ON COLUMN` statements.
+Generic decodes each lifted column comment exactly once, so doubled backslashes
+and literal `\n` / `\t` sequences are not decoded a second time. MSSQL, Oracle and
+Generic normalize CRLF input to LF. Comments containing only whitespace keep
+their existing omission/fallback behavior.
+
+SQLite emits an explicit `-- drawdb:comment:` marker per column-comment line and
+a block comment before the table. Both forms use reversible backslash escaping:
+literal backslashes, carriage returns, trailing whitespace, empty comment lines
+and text such as `*/` or `/*` in non-blank comments survive export and re-import
+without terminating a block comment early or being trimmed. MySQL, MariaDB, PostgreSQL and SQLite
+preserve CRLF where the dialect's literal/comment syntax carries it.
+
 Declared primary-key, unique-key and foreign-key names are carried through import,
 and the authored fixtures are re-exported and re-imported in all seven targets to
 check both the snapshot against itself and these metadata fields directly.

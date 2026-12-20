@@ -139,8 +139,25 @@ export function exportSqliteFieldComment(comment: string): string {
   if (comment === "") return "";
   return comment
     .split("\n")
-    .map((line) => `\t-- drawdb:comment: ${line}\n`)
+    .map((line) => `\t-- drawdb:comment: ${escapeSqliteCommentLine(line)}\n`)
     .join("");
+}
+
+/**
+ * A line comment cannot contain a line break. Escape backslashes first so the
+ * decoder can distinguish a literal `\r` from an encoded carriage return.
+ */
+export function escapeSqliteCommentLine(line: string): string {
+  return line.replace(/\\/g, "\\\\").replace(/\r/g, "\\r");
+}
+
+/**
+ * SQLite table descriptions are block comments: an embedded star-slash pair
+ * would end the comment early. Escape it with a backslash before the slash;
+ * literal backslashes are doubled so the escape remains reversible.
+ */
+export function escapeSqliteBlockComment(comment: string): string {
+  return comment.replace(/\\/g, "\\\\").replace(/\*\//g, "*\\/");
 }
 
 /**

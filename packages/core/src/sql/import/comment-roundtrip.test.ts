@@ -90,4 +90,120 @@ describe("portable comment round trips", () => {
     );
     assert.equal((untouched as { tableComment?: string }).tableComment, undefined);
   });
+
+  it("generic decodes exported column comments exactly once", () => {
+    const tableComment = String.raw`Owner''s \\server\share keeps literal \n`;
+    const comments = [
+      "a''b",
+      "a'''b",
+      String.raw`literal \n and \t`,
+      String.raw`C:\data\keys and \\server\share`,
+      "quote's path \\",
+      "第一行 ' and \\\\ and C:\\keys\n第二行",
+    ];
+    const diagram = createEmptyDiagram({ database: "generic" });
+    diagram.tables.push({
+      id: "t_comments",
+      name: "comments",
+      x: 0,
+      y: 0,
+      comment: tableComment,
+      logical: { id: "l_comments", name: "comments", attributes: [] },
+      fields: comments.map((comment, index) => ({
+        id: `f_${index}`,
+        name: `comment_${index}`,
+        fieldType: { type: "VARCHAR", length: 255 },
+        fieldTypeSource: "explicit",
+        comment,
+      })),
+    });
+
+    const reimported = importSQL(exportSQL(diagram), "generic");
+    const table = reimported.tables[0];
+
+    assert.equal(table?.comment, tableComment);
+    assert.deepEqual(
+      table?.fields.map((field) => field.comment),
+      comments,
+    );
+  });
+
+  it("sqlite safely round-trips table comments with block delimiters and escapes", () => {
+    const comments = [
+      "before */ after",
+      "/* open */\nline2 'q' C:\\x",
+      "two */ and /* */ delimiters",
+      "*/",
+      "/*",
+      "already escaped-looking *\\/ and backslashes \\\\ and \\ endpoint",
+      "trailing slash \\",
+      "line with CRLF\r\nnext",
+      "ends with trailing space ",
+    ];
+    const diagram = createEmptyDiagram({ database: "sqlite" });
+    comments.forEach((comment, index) => {
+      diagram.tables.push({
+        id: `t_${index}`,
+        name: `notes_${index}`,
+        x: 0,
+        y: 0,
+        comment,
+        logical: { id: `l_${index}`, name: `notes_${index}`, attributes: [] },
+        fields: [
+          {
+            id: `f_${index}`,
+            name: "body",
+            fieldType: { type: "TEXT" },
+            fieldTypeSource: "explicit",
+          },
+        ],
+      });
+    });
+
+    const exported = exportSQL(diagram);
+    const reimported = importSQL(exported, "sqlite");
+
+    assert.deepEqual(
+      reimported.tables.map((table) => [table.name, table.comment]),
+      comments.map((comment, index) => [`notes_${index}`, comment]),
+    );
+  });
+
+  it("sqlite safely round-trips field comments with escapes, CRLF and whitespace", () => {
+    const comments = [
+      "before */ after and /* open */\nsecond line 'quoted' C:\\data\\keys",
+      "literal \\n and \\t and \\r and \\\\server\\share",
+      "line with CRLF\r\nnext line with trailing space ",
+      "leading and trailing spaces  ",
+      "ends with backslash \\",
+      "already escaped-looking *\\/ and \\r and \\\\",
+      "a''b and a'''b",
+      "paragraph one\n\nparagraph three",
+      "\tleading tab preserved ",
+    ];
+    const diagram = createEmptyDiagram({ database: "sqlite" });
+    diagram.tables.push({
+      id: "t_field_comments",
+      name: "field_comments",
+      x: 0,
+      y: 0,
+      comment: "field comment fixture",
+      logical: { id: "l_field_comments", name: "field_comments", attributes: [] },
+      fields: comments.map((comment, index) => ({
+        id: `f_${index}`,
+        name: `comment_${index}`,
+        fieldType: { type: "TEXT" },
+        fieldTypeSource: "explicit",
+        comment,
+      })),
+    });
+
+    const exported = exportSQL(diagram);
+    const reimported = importSQL(exported, "sqlite");
+
+    assert.deepEqual(
+      reimported.tables[0]?.fields.map((field) => field.comment),
+      comments,
+    );
+  });
 });
