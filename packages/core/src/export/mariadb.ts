@@ -3,7 +3,7 @@ import type { Field } from "../models/field.ts";
 import type { TypeMetadata } from "./dialect-meta.ts";
 import { createDeclaredTypeRenderer } from "./declared-types.ts";
 import {
-  escapeQuotes,
+  escapeSqlString,
   exportLogicalNameComment,
   fieldSizeSuffix,
   getFkColumnNames,
@@ -56,7 +56,7 @@ function parseType(field: Field): string {
   let res = field.fieldType.type;
 
   if (field.fieldType.type === "SET" || field.fieldType.type === "ENUM") {
-    res += `${field.values ? "(" + field.values.map((value) => "'" + escapeQuotes(String(value)) + "'").join(", ") + ")" : ""}`;
+    res += `${field.values ? "(" + field.values.map((value) => "'" + escapeSqlString(String(value), "mariadb") + "'").join(", ") + ")" : ""}`;
   }
 
   const meta = getMariadbTypeMetadata(field.fieldType.type);
@@ -90,11 +90,11 @@ function tablesToMariaDB(diagram: Diagram): string {
                 !getMariadbTypeMetadata(field.fieldType.type)?.hasCheck
                   ? ""
                   : ` CHECK(${field.check})`
-              }${field.comment ? ` COMMENT '${escapeQuotes(field.comment)}'` : ""}`;
+              }${field.comment ? ` COMMENT '${escapeSqlString(field.comment, "mariadb")}'` : ""}`;
             },
           )
           .join(",\n");
-        return `CREATE OR REPLACE TABLE ${quoteIdentifier(table.name)} (\n${fields}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n)${table.comment ? ` COMMENT='${escapeQuotes(table.comment)}'` : ""};\n${table.indices?.length ? `\n${table.indices
+        return `CREATE OR REPLACE TABLE ${quoteIdentifier(table.name)} (\n${fields}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n)${table.comment ? ` COMMENT='${escapeSqlString(table.comment, "mariadb")}'` : ""};\n${table.indices?.length ? `\n${table.indices
           .map(
             (i) =>
               `\nCREATE ${i.unique ? "UNIQUE " : ""}INDEX ${quoteIdentifier(

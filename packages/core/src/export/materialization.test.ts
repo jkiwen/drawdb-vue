@@ -374,4 +374,284 @@ describe("declared types in every SQL exporter", () => {
     assert.match(inline, /"location" JSONB\[\]/);
     assert.match(inline, /"email" VARCHAR\(18\) ARRAY/);
   });
+
+  it("F1: a PostgreSQL composite round-trip keeps nested references and type arguments", () => {
+    const source = [
+      `CREATE TYPE "person" AS (`,
+      `  "m" "mood",`,
+      `  "tags" VARCHAR(50),`,
+      `  "score" NUMERIC(10,2),`,
+      `  "home" "address"`,
+      `);`,
+      `CREATE TYPE "address" AS ("city" VARCHAR(40));`,
+      `CREATE TYPE "mood" AS ENUM ('calm', 'focused');`,
+      `CREATE TABLE "people" ("who" "person");`,
+    ].join("\n");
+    const imported = importSQL(source, "postgres");
+    const person = imported.types.find((type) => type.name === "person");
+    assert.ok(person);
+    const [moodField, tags, score, home] = person.fields;
+    assert.equal(moodField.type, "mood");
+    assert.equal(tags.type, "VARCHAR");
+    assert.equal(tags.length, 50);
+    assert.equal((tags as { size?: unknown }).size, 50);
+    assert.equal(score.type, "NUMERIC");
+    assert.equal(score.precision, 10);
+    assert.equal(score.scale, 2);
+    assert.equal((score as { size?: unknown }).size, "10,2");
+    assert.equal(home.type, "address");
+
+    const native = toPostgres(imported);
+    // Person was declared before both of its dependencies.
+    assert.ok(native.indexOf('CREATE TYPE "address" AS (') >= 0);
+    assert.ok(
+      native.indexOf('CREATE TYPE "address" AS (') <
+        native.indexOf('CREATE TYPE "person" AS ('),
+    );
+    assert.ok(
+      native.includes(
+        'CREATE TYPE "person" AS (\n\t"m" "mood",\n\t"tags" VARCHAR(50),\n\t"score" NUMERIC(10,2),\n\t"home" "address"\n);',
+      ),
+    );
+    assert.ok(native.includes('"city" VARCHAR(40)'));
+    assert.ok(native.includes('"who" "person"'));
+
+    const mixed = importSQL(source, "postgres");
+    for (const definition of mixed.enums) definition.materialization = "inline";
+    const mixedSql = toPostgres(mixed);
+    assert.ok(mixedSql.includes('"m" VARCHAR(7) /* inline enum mood */'));
+    assert.ok(mixedSql.includes('"tags" VARCHAR(50)'));
+    assert.ok(mixedSql.includes('"score" NUMERIC(10,2)'));
+
+    for (const definition of [...imported.types, ...imported.enums]) {
+      definition.materialization = "inline";
+    }
+    const inline = toPostgres(imported);
+    assert.doesNotMatch(inline, /CREATE TYPE/);
+    assert.doesNotMatch(inline, /\bBLOB\b/);
+    assert.ok(
+      inline.includes(
+        'inline composite "person" [source: imported/postgres, strategy: inline] -> JSONB; fields: m mood, tags VARCHAR(50), score NUMERIC(10,2), home address',
+      ),
+    );
+  });
+
+  it("F1: every target dialect keeps nested names and type arguments in inline rendering", () => {
+    const source = [
+      `CREATE TYPE "person" AS (`,
+      `  "m" "mood",`,
+      `  "tags" VARCHAR(50),`,
+      `  "score" NUMERIC(10,2),`,
+      `  "home" "address"`,
+      `);`,
+      `CREATE TYPE "address" AS ("city" VARCHAR(40));`,
+      `CREATE TYPE "mood" AS ENUM ('calm', 'focused');`,
+      `CREATE TABLE "people" ("who" "person");`,
+    ].join("\n");
+    for (const target of TARGETS) {
+      const diagram = importSQL(source, "postgres", { targetDatabase: target.db });
+      for (const definition of [...diagram.types, ...diagram.enums]) {
+        definition.materialization = "inline";
+      }
+      const sql = target.export(diagram);
+      assert.ok(
+        sql.includes("fields: m mood, tags "),
+        `${target.db} lost a nested reference:\n${sql}`,
+      );
+      assert.match(
+        sql,
+        /fields: m mood, tags \S+\(50\), score \S+\(10,2\), home address/,
+        `${target.db} lost a nested reference or type argument:\n${sql}`,
+      );
+      if (target.db === "postgres") {
+        // Oracle's canonical affinity for VARCHAR is a BLOB; PostgreSQL has no
+        // such fallback and must never turn a nested reference into one.
+        assert.doesNotMatch(sql, /\bBLOB\b/);
+      }
+    }
+  });
+
+  it("F2: PostgreSQL emits materialized composites after all transitive dependencies", () => {
+    const diagram = createEmptyDiagram({ database: "postgres" });
+    diagram.types.push(
+      {
+        id: "type_person",
+        name: "Person",
+        materialization: "materialize",
+        fields: [{ id: "home", name: "home", type: "Address" }],
+      },
+      {
+        id: "type_address",
+        name: "Address",
+        materialization: "materialize",
+        fields: [
+          { id: "street", name: "street", type: "VARCHAR", length: 40 },
+          { id: "geo", name: "geo", type: "Geo" },
+        ],
+      },
+      {
+        id: "type_geo",
+        name: "Geo",
+        materialization: "materialize",
+        fields: [{ id: "lat", name: "lat", type: "NUMERIC", precision: 9, scale: 6 }],
+      },
+      {
+        id: "type_unrelated",
+        name: "Unrelated",
+        materialization: "materialize",
+        fields: [{ id: "x", name: "x", type: "INTEGER" }],
+      },
+    );
+    const sql = toPostgres(diagram);
+    const positions = ["Geo", "Address", "Person", "Unrelated"].map((name) =>
+      sql.indexOf(`CREATE TYPE "${name}" AS (`),
+    );
+    assert.ok(positions.every((position) => position >= 0));
+    assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+    assert.ok(sql.includes('\t"geo" "Geo"'));
+    assert.ok(sql.includes('\t"street" VARCHAR(40)'));
+    assert.ok(sql.includes('\t"lat" NUMERIC(9,6)'));
+  });
+
+  it("F2: a circular composite dependency reports the cycle instead of emitting invalid DDL", () => {
+    const diagram = createEmptyDiagram({ database: "postgres" });
+    diagram.types.push(
+      {
+        id: "type_person",
+        name: "Person",
+        materialization: "materialize",
+        fields: [{ id: "home", name: "home", type: "Address" }],
+      },
+      {
+        id: "type_address",
+        name: "Address",
+        materialization: "materialize",
+        fields: [{ id: "owner", name: "owner", type: "Person" }],
+      },
+    );
+    assert.throws(
+      () => toPostgres(diagram),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /circular dependency/i);
+        assert.ok(
+          error.message.includes('"Person" -> "Address" -> "Person"'),
+          error.message,
+        );
+        return true;
+      },
+    );
+
+    const selfReferential = createEmptyDiagram({ database: "postgres" });
+    selfReferential.types.push({
+      id: "type_node",
+      name: "Node",
+      materialization: "materialize",
+      fields: [{ id: "next", name: "next", type: "Node" }],
+    });
+    assert.throws(
+      () => toPostgres(selfReferential),
+      /circular dependency: "Node" -> "Node"/i,
+    );
+  });
+
+  it("F3: MySQL and MariaDB escape backslashes, quotes and newlines in enum literals", () => {
+    const values = ["plain", "C:\\temp", "it's", "line1\nline2", "trail\\"];
+    for (const target of TARGETS) {
+      const diagram = createEmptyDiagram({ database: target.db });
+      diagram.enums.push({ id: "state_enum", name: "state_enum", values });
+      diagram.tables.push({
+        id: "events",
+        name: "events",
+        x: 0,
+        y: 0,
+        logical: { id: "l_events", name: "events", attributes: [] },
+        fields: [
+          {
+            id: "state",
+            name: "state",
+            fieldType: { type: "state_enum" },
+            fieldTypeSource: "explicit",
+          },
+        ],
+      });
+      const sql = target.export(diagram);
+      const mysqlFamily = target.db === "mysql" || target.db === "mariadb";
+      const expected = values
+        .map((value) => {
+          const standard = value.replace(/[']/g, "''");
+          return `'${mysqlFamily ? standard.replace(/\\/g, "\\\\") : standard}'`;
+        })
+        .join(", ");
+      assert.ok(
+        sql.includes(mysqlFamily ? `ENUM(${expected})` : `IN (${expected})`),
+        `${target.db} enum literal escaping mismatch:\n${sql}`,
+      );
+    }
+  });
+
+  it("F3: legacy MySQL/MariaDB ENUM values, defaults and comments use dialect escaping", () => {
+    const values = ["plain", "C:\\temp", "it's", "line1\nline2", "trail\\"];
+    for (const database of ["mysql", "mariadb"] as const) {
+      const diagram = createEmptyDiagram({ database });
+      const defaultValue = "C:\\temp\\it's\nnext";
+      const fieldComment = "path C:\\tmp and it's fine";
+      const tableComment = "It's on C:\\data\nnext";
+      diagram.tables.push({
+        id: "events",
+        name: "events",
+        x: 0,
+        y: 0,
+        logical: { id: "l_events", name: "events", attributes: [] },
+        fields: [
+          {
+            id: "state",
+            name: "state",
+            fieldType: { type: "ENUM" },
+            fieldTypeSource: "explicit",
+            values,
+          },
+          {
+            id: "note",
+            name: "note",
+            fieldType: { type: "VARCHAR", length: 120 },
+            fieldTypeSource: "explicit",
+            default: defaultValue,
+            comment: fieldComment,
+          },
+        ],
+        comment: tableComment,
+      });
+      const sql = database === "mysql" ? toMySQL(diagram) : toMariadb(diagram);
+      const literal = (value: string) =>
+        `'${value.replace(/'/g, "''").replace(/\\/g, "\\\\")}'`;
+      const expectedValues = values.map(literal).join(", ");
+      assert.ok(sql.includes(`\`state\` ENUM(${expectedValues})`), sql);
+      assert.ok(sql.includes(`DEFAULT ${literal(defaultValue)}`), sql);
+      assert.ok(sql.includes(`COMMENT ${literal(fieldComment)}`), sql);
+      assert.ok(sql.includes(`COMMENT=${literal(tableComment)}`), sql);
+      // The emitted bytes contain two backslashes for each literal backslash.
+      assert.ok(sql.includes("'C:\\\\temp\\\\it''s\nnext'"), sql);
+    }
+  });
+
+  it("F3: PostgreSQL native ENUM keeps backslashes literal and doubles quotes", () => {
+    const diagram = createEmptyDiagram({ database: "postgres" });
+    const values = ["plain", "C:\\temp", "it's", "line1\nline2", "trail\\"];
+    diagram.enums.push({
+      id: "state_enum",
+      name: "state_enum",
+      values,
+      materialization: "materialize",
+    });
+    const sql = toPostgres(diagram);
+    const expected = values
+      .map((value) => `'${value.replace(/'/g, "''")}'`)
+      .join(",\n\t");
+    assert.ok(
+      sql.includes(`CREATE TYPE "state_enum" AS ENUM (\n\t${expected}\n);`),
+      sql,
+    );
+    assert.ok(sql.includes("'C:\\temp'" ), sql);
+  });
 });

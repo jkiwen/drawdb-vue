@@ -1,10 +1,10 @@
-import type { CustomType } from "../models/type.ts";
+import type { CustomType, TypeField } from "../models/type.ts";
 import type { DatabaseType, Diagram } from "../models/diagram.ts";
 import type { Enum } from "../models/enum.ts";
 import type { LogicalDomain } from "../models/domain.ts";
 import type { PhysicalField } from "../models/physical.ts";
 import type { Table } from "../models/table.ts";
-import { escapeQuotes, fieldSizeSuffix } from "./shared.ts";
+import { escapeSqlString, fieldSizeSuffix } from "./shared.ts";
 import { isKnownTypeName } from "../types/registry.ts";
 import {
   domainMaterialization,
@@ -112,8 +112,26 @@ function fallbackSuffix(decision: MaterializationDecision): string {
     : "";
 }
 
-function escapedValues(values: readonly unknown[]): string {
-  return values.map((value) => `'${escapeQuotes(String(value))}'`).join(", ");
+function escapedValues(values: readonly unknown[], database: DatabaseType): string {
+  return values
+    .map((value) => `'${escapeSqlString(String(value), database)}'`)
+    .join(", ");
+}
+
+/** Type arguments of a composite attribute, including the legacy `size`. */
+function typeFieldSizeSuffix(field: TypeField): string {
+  if (field.length !== undefined && field.length !== null) {
+    return `(${field.length})`;
+  }
+  if (field.precision !== undefined && field.precision !== null) {
+    return field.scale !== undefined && field.scale !== null
+      ? `(${field.precision},${field.scale})`
+      : `(${field.precision})`;
+  }
+  const legacy = (field as TypeField & { size?: string | number }).size;
+  return legacy !== undefined && legacy !== null && String(legacy).trim() !== ""
+    ? `(${legacy})`
+    : "";
 }
 
 /**
@@ -139,6 +157,44 @@ export function createDeclaredTypeRenderer(
   const findComposite = (name: string): CustomType | undefined =>
     composites.find((item) => sameName(item.name, name));
 
+  /**
+   * Order every declared composite after the composites it refers to. This is
+   * needed for PostgreSQL `CREATE TYPE` (attributes are resolved when the
+   * statement runs, not when the table using them is created), and it also
+   * gives inline traces a deterministic dependency-first order.
+   */
+  const orderedComposites = (): CustomType[] => {
+    const ordered: CustomType[] = [];
+    const state = new Map<CustomType, "visiting" | "visited">();
+    const stack: CustomType[] = [];
+    const visit = (definition: CustomType): void => {
+      const status = state.get(definition);
+      if (status === "visited") return;
+      if (status === "visiting") {
+        const start = Math.max(0, stack.indexOf(definition));
+        const cycle = [...stack.slice(start), definition]
+          .map((item) => `"${item.name}"`)
+          .join(" -> ");
+        throw new Error(
+          `Cannot export composite types with a circular dependency: ${cycle}. Break the cycle or remove the nested reference.`,
+        );
+      }
+      state.set(definition, "visiting");
+      stack.push(definition);
+      for (const field of definition.fields ?? []) {
+        const raw = field.type ?? "";
+        if (isKnownTypeName(database, raw)) continue;
+        const dependency = findComposite(raw);
+        if (dependency) visit(dependency);
+      }
+      stack.pop();
+      state.set(definition, "visited");
+      ordered.push(definition);
+    };
+    for (const definition of composites) visit(definition);
+    return ordered;
+  };
+
   const domainFor = (table: Table, field: PhysicalField): LogicalDomain | undefined => {
     const attribute = table.logical?.attributes?.find(
       (item) => item.fieldId === field.id && item.logicalType?.domainId !== undefined,
@@ -160,8 +216,41 @@ export function createDeclaredTypeRenderer(
 
   const compositeLayout = (type: CustomType): string =>
     type.fields
-      .map((field) => `${safeTrace(field.name)} ${safeTrace(field.type)}`)
+      .map(
+        (field) =>
+          `${safeTrace(field.name)} ${safeTrace(field.type)}${typeFieldSizeSuffix(field)}`,
+      )
       .join(", ");
+
+  /**
+   * Native PostgreSQL composite attributes need real SQL types, not source
+   * type names. Resolve nested declared types through their own strategy and
+   * retain built-in type arguments. The call is only reached for PostgreSQL
+   * materialized composites.
+   */
+  const nativeAttributeType = (field: TypeField): string => {
+    const raw = field.type ?? "";
+    if (isKnownTypeName(database, raw)) {
+      return `${raw}${typeFieldSizeSuffix(field)}`;
+    }
+    const enumDefinition = findEnum(raw);
+    if (enumDefinition) {
+      if (resolveMaterialization(enumDefinition, database).effective === "materialize") {
+        return quote(enumDefinition.name);
+      }
+      const values = enumDefinition.values ?? [];
+      const length = Math.max(1, ...values.map((value) => [...String(value)].length));
+      return `${ENUM_SCALAR[database](length)} /* inline enum ${safeTrace(enumDefinition.name)} */`;
+    }
+    const nested = findComposite(raw);
+    if (nested) {
+      if (resolveMaterialization(nested, database).effective === "materialize") {
+        return quote(nested.name);
+      }
+      return `${COMPOSITE_SCALAR[database]} /* inline composite ${safeTrace(nested.name)} */`;
+    }
+    return `${raw}${typeFieldSizeSuffix(field)}`;
+  };
 
   const nativeTrace = (
     kind: "domain" | "enum" | "composite",
@@ -182,16 +271,16 @@ export function createDeclaredTypeRenderer(
     const values = definition.values ?? [];
     const nativeEnum = (database === "mysql" || database === "mariadb") && values.length > 0;
     const length = Math.max(1, ...values.map((value) => [...String(value)].length));
-    const scalar = nativeEnum ? `ENUM(${escapedValues(values)})` : ENUM_SCALAR[database](length);
+    const scalar = nativeEnum ? `ENUM(${escapedValues(values, database)})` : ENUM_SCALAR[database](length);
     const sql = isArray && !nativeEnum ? `${scalar}[]` : scalar;
     const arrayCheck = values.length > 0
-      ? `${quote(field.name)} <@ ARRAY[${escapedValues(values)}]::VARCHAR(${length})[]`
+      ? `${quote(field.name)} <@ ARRAY[${escapedValues(values, database)}]::VARCHAR(${length})[]`
       : `cardinality(${quote(field.name)}) = 0`;
     const checks = nativeEnum
       ? []
       : [isArray
           ? arrayCheck
-          : values.length > 0 ? `${quote(field.name)} IN (${escapedValues(values)})` : "1 = 0"];
+          : values.length > 0 ? `${quote(field.name)} IN (${escapedValues(values, database)})` : "1 = 0"];
     const storage = checks.length > 0 ? `${sql} CHECK(${checks[0]})` : sql;
     return {
       intercepts: true,
@@ -310,7 +399,7 @@ export function createDeclaredTypeRenderer(
       if (decision.effective === "materialize" && database === "postgres") {
         units.push(
           `${header("enum", definition.name, policy)}\nCREATE TYPE ${quote(definition.name)} AS ENUM (\n${(definition.values ?? [])
-            .map((value) => `\t'${escapeQuotes(String(value))}'`)
+            .map((value) => `\t'${escapeSqlString(String(value), database)}'`)
             .join(",\n")}\n);`,
         );
       } else {
@@ -320,8 +409,8 @@ export function createDeclaredTypeRenderer(
           Math.max(1, ...values.map((value) => [...String(value)].length)),
         );
         const storage = nativeEnum
-          ? `ENUM(${escapedValues(values)})`
-          : `${scalar} CHECK(<column> ${values.length > 0 ? `IN (${escapedValues(values)})` : "-> 1 = 0"})`;
+          ? `ENUM(${escapedValues(values, database)})`
+          : `${scalar} CHECK(<column> ${values.length > 0 ? `IN (${escapedValues(values, database)})` : "-> 1 = 0"})`;
         units.push(
           inlineTrace(
             `inline enum "${safeTrace(definition.name)}" [source: ${sourceLabel(policy)}, strategy: ${decision.requested}]${fallbackSuffix(decision)} -> ${storage}`,
@@ -330,30 +419,16 @@ export function createDeclaredTypeRenderer(
       }
     }
 
-    for (const definition of composites) {
+    for (const definition of orderedComposites()) {
       const policy = policyOf(definition);
       const decision = resolveMaterialization(policy, database);
       if (decision.effective === "materialize" && database === "postgres") {
-        const attributes = definition.fields.map((field) => {
-          const raw = field.type ?? "";
-          const enumDefinition = !isKnownTypeName(database, raw) ? findEnum(raw) : undefined;
-          const nested = !isKnownTypeName(database, raw) ? findComposite(raw) : undefined;
-          let sql = raw;
-          if (enumDefinition && resolveMaterialization(enumDefinition, database).effective === "materialize") {
-            sql = quote(enumDefinition.name);
-          } else if (enumDefinition) {
-            const length = Math.max(1, ...(enumDefinition.values ?? []).map((v) => [...String(v)].length));
-            sql = `${ENUM_SCALAR[database](length)} /* inline enum ${safeTrace(enumDefinition.name)} */`;
-          } else if (nested && resolveMaterialization(nested, database).effective === "materialize") {
-            sql = quote(nested.name);
-          } else if (nested) {
-            sql = `${COMPOSITE_SCALAR[database]} /* inline composite ${safeTrace(nested.name)} */`;
-          }
-          return `\t${quote(field.name)} ${sql}`;
-        });
+        const attributes = definition.fields.map(
+          (field) => `\t${quote(field.name)} ${nativeAttributeType(field)}`,
+        );
         const declaration = `CREATE TYPE ${quote(definition.name)} AS (\n${attributes.join(",\n")}\n);`;
         const comment = definition.comment?.trim()
-          ? `\nCOMMENT ON TYPE ${quote(definition.name)} IS '${escapeQuotes(definition.comment)}';`
+          ? `\nCOMMENT ON TYPE ${quote(definition.name)} IS '${escapeSqlString(definition.comment, database)}';`
           : "";
         units.push(`${header("composite", definition.name, policy)}\n${declaration}${comment}`);
       } else {

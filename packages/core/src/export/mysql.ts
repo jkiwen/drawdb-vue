@@ -3,7 +3,7 @@ import type { Field } from "../models/field.ts";
 import { getTypeMetadata } from "./dialect-meta.ts";
 import { createDeclaredTypeRenderer } from "./declared-types.ts";
 import {
-  escapeQuotes,
+  escapeSqlString,
   exportLogicalNameComment,
   fieldSizeSuffix,
   getFkColumnNames,
@@ -22,7 +22,7 @@ function parseType(field: Field): string {
   let res = field.fieldType.type;
 
   if (field.fieldType.type === "SET" || field.fieldType.type === "ENUM") {
-    res += `${field.values ? "(" + field.values.map((value) => "'" + escapeQuotes(String(value)) + "'").join(", ") + ")" : ""}`;
+    res += `${field.values ? "(" + field.values.map((value) => "'" + escapeSqlString(String(value), "mysql") + "'").join(", ") + ")" : ""}`;
   }
 
   const meta = getTypeMetadata("mysql", field.fieldType.type);
@@ -58,11 +58,11 @@ function tablesToMySQL(diagram: Diagram): string {
                 !getTypeMetadata("mysql", field.fieldType.type)?.hasCheck
                   ? ""
                   : ` CHECK(${field.check})`
-              }${field.comment ? ` COMMENT '${escapeQuotes(field.comment)}'` : ""}`;
+              }${field.comment ? ` COMMENT '${escapeSqlString(field.comment, "mysql")}'` : ""}`;
             },
           )
           .join(",\n");
-        return `CREATE TABLE IF NOT EXISTS ${quoteIdentifier(table.name)} (\n${fields}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n)${table.comment ? ` COMMENT='${escapeQuotes(table.comment)}'` : ""};\n${table.indices?.length ? `\n${table.indices
+        return `CREATE TABLE IF NOT EXISTS ${quoteIdentifier(table.name)} (\n${fields}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n)${table.comment ? ` COMMENT='${escapeSqlString(table.comment, "mysql")}'` : ""};\n${table.indices?.length ? `\n${table.indices
           .map(
             (i) =>
               `\nCREATE ${i.unique ? "UNIQUE " : ""}INDEX ${quoteIdentifier(

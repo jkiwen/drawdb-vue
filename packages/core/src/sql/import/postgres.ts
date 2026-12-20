@@ -22,12 +22,9 @@ import {
   readDefaultValue,
 } from "./shared.ts";
 
-/**
- * A field of a PostgreSQL composite type.
- *
- * The SDK type model has no `size` for type fields, the React importer kept it.
- */
+/** A field of a PostgreSQL composite type, including the legacy `size` alias. */
 export interface PostgresTypeField extends TypeField {
+  /** Legacy combined length/scale spelling, retained for existing readers. */
   size?: string | number;
 }
 
@@ -85,6 +82,10 @@ export function fromPostgres(
   const types: PostgresCustomType[] = [];
   const pendingForeignKeys: PendingForeignKey[] = [];
   const pendingColumnTypes: PendingColumnType[] = [];
+  const pendingTypeFieldTypes: Array<{
+    field: PostgresTypeField;
+    dataType: string;
+  }> = [];
 
   const parseSingleStatement = (statement: ASTNode) => {
     if (statement.type === "create") {
@@ -163,19 +164,24 @@ export function fromPostgres(
           statement.create_definitions.forEach((definition: ASTNode) => {
             if (definition.resource !== "column") return;
 
+            const dataType = String(definition.definition?.dataType ?? "");
             const field: PostgresTypeField = {
               name: readColumnRefName(definition.column),
-              type: canonicalTypeName(
-                diagramDb,
-                String(definition.definition?.dataType ?? ""),
-              ),
+              type: canonicalTypeName(diagramDb, dataType),
             };
+            pendingTypeFieldTypes.push({ field, dataType });
 
             const length = definition.definition?.["length"];
             if (length !== undefined && length !== null) {
-              field.size = definition.definition?.scale
-                ? `${length},${definition.definition.scale}`
-                : length;
+              const scale = definition.definition?.scale;
+              if (scale !== undefined && scale !== null) {
+                field.precision = Number(length);
+                field.scale = Number(scale);
+                field.size = `${length},${scale}`;
+              } else {
+                field.length = Number(length);
+                field.size = length;
+              }
             }
 
             fields.push(field);
@@ -240,6 +246,18 @@ export function fromPostgres(
   // User defined types may be declared after the tables that use them.
   pendingColumnTypes.forEach((pending) => {
     pending.field.fieldType.type = resolveColumnType(
+      pending.dataType,
+      diagramDb,
+      types,
+      enums,
+    );
+  });
+
+  // Composite attributes follow the same rule: a nested enum/composite keeps
+  // its declared reference instead of falling through to the BLOB affinity.
+  // This runs after all statements, so the referenced type may come later.
+  pendingTypeFieldTypes.forEach((pending) => {
+    pending.field.type = resolveColumnType(
       pending.dataType,
       diagramDb,
       types,
