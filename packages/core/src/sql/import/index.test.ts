@@ -59,7 +59,7 @@ describe("importSQL", () => {
     const diagram = importSQL(sql, "mysql");
 
     assert.equal(diagram.relationships.length, 1);
-    assert.equal(diagram.relationships[0].name, "fk_posts_user_id_users");
+    assert.equal(diagram.relationships[0].name, "fk_posts_user");
   });
 
   it("imports indices and unique constraints", () => {

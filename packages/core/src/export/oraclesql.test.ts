@@ -146,8 +146,9 @@ describe("toOracleSql", () => {
 
   it("exports table and field comments", () => {
     const sql = toOracleSql(makeDiagram());
-    assert.match(sql, /\/\* User accounts \*\/\nCREATE TABLE "users"/);
-    assert.match(sql, /\t-- primary identifier\n\t"id"/);
+    assert.match(sql, /COMMENT ON TABLE "users" IS 'User accounts';/);
+    assert.match(sql, /COMMENT ON COLUMN "users"\."id" IS 'primary identifier';/);
+    assert.doesNotMatch(sql, /\/\* User accounts \*\/|\t-- primary identifier/);
   });
 
   it("exports indices and unique constraints", () => {

@@ -11,6 +11,7 @@ import {
   snapshotOfDiagram,
   type DatabaseType,
 } from "../index.ts";
+import type { SchemaColumn } from "./schema.ts";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../../../../fixtures/erwin");
 const scenarios = [
@@ -53,6 +54,42 @@ describe("authored erwin scenarios exported as self-readable dialect DDL", () =>
           `${scenario} / ${dialect}`,
         );
         assert.equal(comparison.summary.clean, true, `${scenario} / ${dialect}`);
+
+        // The generic snapshot diff describes type and constraint shape; comments
+        // and declared key names are metadata the database views do not expose.
+        // Assert those explicitly so a clean diff cannot hide their loss.
+        for (const table of before.tables) {
+          const restored = after.tables.find((entry) => entry.name === table.name);
+          const label = `${scenario} / ${dialect} / ${table.name}`;
+          assert.ok(restored, `${label}: table is missing after re-import`);
+          assert.equal(restored.comment, table.comment, `${label}: table comment`);
+          assert.equal(
+            restored.primaryKey?.name,
+            table.primaryKey?.name,
+            `${label}: primary key name`,
+          );
+          assert.deepEqual(
+            restored.uniqueKeys?.map((key) => key.name) ?? [],
+            table.uniqueKeys?.map((key) => key.name) ?? [],
+            `${label}: unique key names`,
+          );
+          assert.deepEqual(
+            restored.foreignKeys?.map((key) => key.name) ?? [],
+            table.foreignKeys?.map((key) => key.name) ?? [],
+            `${label}: foreign key names`,
+          );
+          for (const column of table.columns) {
+            const restoredColumn: SchemaColumn | undefined = restored.columns.find(
+              (entry) => entry.name === column.name,
+            );
+            assert.ok(restoredColumn, `${label}.${column.name}: column is missing after re-import`);
+            assert.equal(
+              restoredColumn.comment,
+              column.comment,
+              `${label}.${column.name}: column comment`,
+            );
+          }
+        }
       }
     });
   }

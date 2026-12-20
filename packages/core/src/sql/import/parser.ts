@@ -11,6 +11,8 @@ import { attachRawIndexClauses, bridgeSqliteILike } from "./raw-index.ts";
 import { bridgeDeclaredTypes } from "./type-bridge.ts";
 import { bridgeEmptyTables } from "./empty-tables.ts";
 import { bridgeGenericComments } from "./generic-comments.ts";
+import { bridgeMSSQLComments } from "./mssql-comments.ts";
+import { bridgeSqliteComments } from "./sqlite-comments.ts";
 import { bridgeOracleQuotedIdentifiers } from "./oracle-identifiers.ts";
 import {
   bridgeStandardStringBackslashes,
@@ -286,7 +288,10 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
     if (database === "oraclesql") {
       const parser = new OracleParser();
       const ast: ASTNode[] = [];
-      const identifierBridge = bridgeOracleQuotedIdentifiers(source);
+      const oracleComments = bridgeGenericComments(source);
+      const identifierBridge = bridgeOracleQuotedIdentifiers(
+        oracleComments.sql,
+      );
       const emptyTables = bridgeEmptyTables(
         normalizeParserSource(identifierBridge.sql, database),
       );
@@ -324,17 +329,23 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
       typeBridge.restore(ast);
       emptyTables.restore(ast);
       identifierBridge.restore(ast);
+      oracleComments.restore(ast);
       return ast;
     }
 
     // The `transactsql` grammar of node-sql-parser cannot express foreign
     // keys, so SQL Server scripts are parsed by the dedicated T-SQL parser.
     if (database === "mssql") {
-      return parseMSSQL(source);
+      const mssqlComments = bridgeMSSQLComments(source);
+      const statement = parseMSSQL(mssqlComments.sql);
+      mssqlComments.restore(statement);
+      return statement;
     }
 
     const parser = new SqlParser();
     const normalized = normalizeParserSource(source, database);
+    const sqliteComments =
+      database === "sqlite" ? bridgeSqliteComments(source) : undefined;
     const comments =
       database === "generic"
         ? bridgeGenericComments(normalized)
@@ -370,6 +381,7 @@ export function parseSQL(sql: string, database: DatabaseType): ASTNode[] {
     emptyTables.restore(statements);
     comments.restore(statements);
     if (brinBridge) restorePostgresBrin(statements, brinBridge.flags);
+    sqliteComments?.restore(statements);
     attachRawIndexClauses(statements, source, database);
     return statements;
   } catch (error) {

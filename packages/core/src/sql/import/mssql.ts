@@ -19,6 +19,7 @@ import {
   addPrimaryKeyColumns,
   addUniqueKey,
   capitalize,
+  constraintNameOf,
   fieldIdsOf,
   findFieldByName,
   findReferencedTable,
@@ -29,6 +30,7 @@ const MSSQL_TABLE_COLOR = "#175e7a";
 
 /** A foreign key that still has to be linked to its target table. */
 interface PendingForeignKey {
+  name?: string;
   startTable: Table;
   startFieldNames: string[];
   endTableName: string;
@@ -65,7 +67,10 @@ export function fromMSSQL(
           },
           x: 0,
           y: 0,
-          comment: "",
+          comment:
+            typeof statement.tableComment === "string"
+              ? statement.tableComment
+              : "",
           color: MSSQL_TABLE_COLOR,
           fields: [],
           indices: [],
@@ -136,6 +141,7 @@ export function fromMSSQL(
             startTable,
             (definition.definition ?? []).map((column: ASTNode) => column.column),
             definition.reference_definition,
+            constraintNameOf(definition.constraint),
           ),
         );
       });
@@ -165,7 +171,7 @@ function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
       type: canonicalDeclaredTypeName(diagramDb, definition.definition.dataType),
     },
     fieldTypeSource: "imported",
-    comment: "",
+    comment: definition.comment?.value?.value ?? "",
     unique: Boolean(definition.unique),
     increment: Boolean(definition.auto_increment),
     notNull: definition.nullable?.type === "not null",
@@ -206,7 +212,11 @@ function applyConstraint(
     const names = (definition.definition ?? []).map(
       (column: ASTNode) => column.column,
     );
-    addPrimaryKeyColumns(table, fieldIdsOf(table, names));
+    addPrimaryKeyColumns(
+      table,
+      fieldIdsOf(table, names),
+      constraintNameOf(definition.constraint),
+    );
     return;
   }
 
@@ -216,6 +226,7 @@ function applyConstraint(
         table,
         (definition.definition ?? []).map((column: ASTNode) => column.column),
         definition.reference_definition,
+        constraintNameOf(definition.constraint),
       ),
     );
     return;
@@ -227,7 +238,7 @@ function applyConstraint(
     );
     const fieldIds = fieldIdsOf(table, names);
     const name =
-      definition.constraint ||
+      constraintNameOf(definition.constraint) ||
       `${table.name}_unique_${(table.uniqueKeys ?? []).length}`;
     addUniqueKey(table, name, fieldIds);
   }
@@ -238,6 +249,7 @@ function buildPendingForeignKey(
   startTable: Table,
   startFieldNames: string[],
   reference: ASTNode | undefined,
+  name?: string,
 ): PendingForeignKey {
   let updateConstraint = "No action";
   let deleteConstraint = "No action";
@@ -251,6 +263,7 @@ function buildPendingForeignKey(
   });
 
   return {
+    name,
     startTable,
     startFieldNames,
     endTableName: reference?.table?.[0]?.table ?? "",
@@ -307,7 +320,9 @@ function resolveForeignKey(
 
   return {
     id: createId(),
-    name: `fk_${startTable.name}_${startFieldName}_${endTable.name}`,
+    name:
+      foreignKey.name ??
+      `fk_${startTable.name}_${startFieldName}_${endTable.name}`,
     startTableId: startTable.id,
     endTableId: endTable.id,
     startFieldId: fieldPairs[0].startFieldId,

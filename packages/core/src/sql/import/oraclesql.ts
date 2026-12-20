@@ -163,7 +163,10 @@ export function fromOracleSQL(
       },
       x: 0,
       y: 0,
-      comment: "",
+      comment:
+        typeof (statement as ASTNode).tableComment === "string"
+          ? (statement as ASTNode).tableComment
+          : "",
       color: ORACLE_TABLE_COLOR,
       fields: [],
       indices: [],
@@ -213,7 +216,7 @@ function parseColumn(
       type: canonicalDeclaredTypeName(diagramDb, ORACLE_TYPE_ALIASES[rawType] ?? rawType),
     },
     fieldTypeSource: "imported",
-    comment: "",
+    comment: definition.comment?.value?.value ?? "",
     check: "",
     default: "",
     unique: false,
@@ -294,7 +297,11 @@ function applyConstraint(
     !constraint.reference &&
     Array.isArray(constraint.columns)
   ) {
-    addPrimaryKeyColumns(table, fieldIdsOf(table, constraint.columns as string[]));
+    addPrimaryKeyColumns(
+      table,
+      fieldIdsOf(table, constraint.columns as string[]),
+      definition.name?.trim() || undefined,
+    );
     return;
   }
 

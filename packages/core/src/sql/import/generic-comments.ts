@@ -1,18 +1,22 @@
 /**
- * Portable SQL spells column comments as separate `COMMENT ON COLUMN`
- * statements. The MySQL grammar used for `generic` cannot parse that form, so
- * lift those statements back onto their parsed column definitions.
+ * Portable SQL spells table and column comments as separate `COMMENT ON`
+ * statements. The MySQL grammar used for `generic` and the Oracle grammar
+ * cannot parse that form, so lift those statements back onto their parsed
+ * table and column definitions.
  */
 import type { ASTNode } from "./shared.ts";
 
 interface GenericComment {
   table: string;
-  column: string;
+  column: string | null;
   value: string;
 }
 
 const IDENT = `(?:"(?:[^"]|"")*"|\`(?:[^\`]|\`\`)*\`|[A-Za-z_][A-Za-z0-9_$]*)`;
-const COLUMN_COMMENT = new RegExp(`^COMMENT\\s+ON\\s+COLUMN\\s+(${IDENT})\\s*\\.\\s*(${IDENT})\\s+IS\\s+'((?:[^']|'')*)';\\s*$`, "i");
+const COMMENT_STATEMENT = new RegExp(
+  `^[ \\t]*COMMENT\\s+ON\\s+(?:TABLE\\s+(${IDENT})|COLUMN\\s+(${IDENT})\\s*\\.\\s*(${IDENT}))\\s+IS\\s+'((?:[^']|'')*)';[ \\t]*(?:\\r?\\n|$)`,
+  "gim",
+);
 
 function unquoteIdentifier(raw: string): string {
   if (raw.startsWith('"')) return raw.slice(1, -1).replace(/""/g, '"');
@@ -25,38 +29,70 @@ function bareIdentifier(raw: unknown): string {
   return unquoteIdentifier(name);
 }
 
+function columnNameOf(definition: ASTNode): string {
+  return bareIdentifier(
+    definition.column?.column ??
+      definition.name ??
+      definition.column?.value ??
+      "",
+  );
+}
+
+function tableNameOf(statement: ASTNode): string {
+  return bareIdentifier(
+    statement.table?.[0]?.table ??
+      statement.table?.[0]?.value ??
+      statement.name?.name ??
+      statement.name?.value ??
+      "",
+  );
+}
+
 export function bridgeGenericComments(source: string): {
   sql: string;
   restore: (statements: ASTNode[]) => void;
 } {
   const comments: GenericComment[] = [];
-  const lines: string[] = [];
-  for (const line of source.split(/\r?\n/)) {
-    const match = COLUMN_COMMENT.exec(line.trim());
-    if (!match) {
-      lines.push(line);
-      continue;
-    }
-    comments.push({
-      table: unquoteIdentifier(match[1]),
-      column: unquoteIdentifier(match[2]),
-      value: match[3].replace(/''/g, "'"),
-    });
-  }
+  const sql = source.replace(
+    COMMENT_STATEMENT,
+    (
+      _statement: string,
+      table: string | undefined,
+      qualifiedTable: string | undefined,
+      column: string | undefined,
+      value: string,
+    ) => {
+      comments.push({
+        table: unquoteIdentifier(table ?? qualifiedTable ?? ""),
+        column: column === undefined ? null : unquoteIdentifier(column),
+        value: value.replace(/\r\n/g, "\n").replace(/''/g, "'"),
+      });
+      return "";
+    },
+  );
   if (comments.length === 0) {
     return { sql: source, restore: () => {} };
   }
   return {
-    sql: lines.join("\n"),
+    sql,
     restore: (statements: ASTNode[]) => {
       for (const statement of statements) {
-        if (statement.type !== "create" || statement.keyword !== "table") continue;
-        const tableName = bareIdentifier(statement.table?.[0]?.table);
-        for (const definition of statement.create_definitions ?? []) {
+        const isCreateTable =
+          (statement.type === "create" && statement.keyword === "table") ||
+          (statement.operation === "create" && statement.object === "table");
+        if (!isCreateTable) continue;
+        const tableName = tableNameOf(statement);
+        const tableComment = comments.find(
+          (entry) => entry.table === tableName && entry.column === null,
+        );
+        if (tableComment) statement.tableComment = tableComment.value;
+        const definitions = [
+          ...(statement.create_definitions ?? []),
+          ...(statement.table?.relational_properties ?? []),
+        ];
+        for (const definition of definitions) {
           if (definition.resource !== "column") continue;
-          const columnName = bareIdentifier(
-            definition.column?.column ?? definition.column?.value,
-          );
+          const columnName = columnNameOf(definition);
           const comment = comments.find(
             (entry) => entry.table === tableName && entry.column === columnName,
           );

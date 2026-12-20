@@ -95,6 +95,54 @@ describe("resolveType parameter priority chain (spec section 4.1)", () => {
 });
 
 describe("resolveType physical shape lookup (spec sections 4.1, 4.3)", () => {
+  it("keeps domain params above physical-mapping params, with attribute params highest", () => {
+    const s: TypeScopeSnapshot = {
+      ...emptyTypeScope(),
+      application: {
+        families: {
+          decimal: {
+            defaultParams: { precision: 10, scale: 2 },
+            mappings: {
+              postgres: { type: "NUMERIC", params: { precision: 30, scale: 9 } },
+            },
+          },
+        },
+        domains: {
+          Money: domain({
+            name: "Money",
+            family: "decimal",
+            params: { precision: 12, scale: 4 },
+            physical: {
+              postgres: { type: "NUMERIC", params: { precision: 19, scale: 2 } },
+            },
+          }),
+        },
+      },
+    };
+
+    const domainResolved = resolveType(attr({ domainId: "Money" }), "postgres", s);
+    assert.equal(domainResolved.suggested?.type, "NUMERIC");
+    assert.equal(domainResolved.suggested?.precision, 12);
+    assert.equal(domainResolved.suggested?.scale, 4);
+
+    const attributeResolved = resolveType(
+      attr({ domainId: "Money" }, { precision: 24 }),
+      "postgres",
+      s,
+    );
+    assert.equal(attributeResolved.suggested?.precision, 24);
+    assert.equal(attributeResolved.suggested?.scale, 4);
+
+    const fallbackResolved = resolveType(
+      attr({ domainId: "Money" }),
+      "mysql",
+      s,
+    );
+    assert.equal(fallbackResolved.suggested?.type, "DECIMAL");
+    assert.equal(fallbackResolved.suggested?.precision, 12);
+    assert.equal(fallbackResolved.suggested?.scale, 4);
+  });
+
   it("prefers the domain's per-dialect physical spec over the family mapping", () => {
     const s: TypeScopeSnapshot = {
       ...emptyTypeScope(),

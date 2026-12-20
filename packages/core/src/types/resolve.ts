@@ -344,13 +344,13 @@ export function resolveType(
   const familyMapping = findFamilyMapping(scope, familyId, database);
 
   if (domainPhysical) {
-    // A dialect-specific physical shape can carry its own native size. It is
-    // more specific than the domain's dialect-neutral logical parameters,
-    // while an explicit attribute parameter still wins over both.
+    // The dialect override selects the physical type, but its carried params
+    // remain the lowest-priority layer: attribute > domain > family default
+    // > mapping-carried (spec section 4.1).
     const params = mergeParams(
+      domainPhysical.params,
       familyDefaults,
       domain?.params,
-      domainPhysical.params,
       attribute.params,
     );
     return {

@@ -18,6 +18,8 @@ import {
   addUniqueKey,
   buildSQLFromAST,
   capitalize,
+  constraintNameOf,
+  decodeSqlComment,
   fieldIdsOf,
   findFieldByName,
   findReferencedTable,
@@ -75,9 +77,15 @@ export function fromMariaDB(
 
         statement.table_options?.forEach((option: ASTNode) => {
           if (option.keyword === "comment") {
-            table.comment = String(option.value).replace(/^["']|["']$/g, "");
+            table.comment = decodeSqlComment(
+              String(option.value).replace(/^["']|["']$/g, ""),
+              true,
+            );
           }
         });
+        if (typeof statement.tableComment === "string") {
+          table.comment = statement.tableComment;
+        }
 
         tables.push(table);
       } else if (statement.keyword === "index") {
@@ -144,7 +152,7 @@ function parseColumn(definition: ASTNode, diagramDb: DatabaseType): Field {
       type: canonicalDeclaredTypeName(diagramDb, definition.definition.dataType),
     },
     fieldTypeSource: "imported",
-    comment: definition.comment ? definition.comment.value.value : "",
+    comment: decodeSqlComment(definition.comment?.value?.value, true),
     unique: Boolean(definition.unique),
     increment: Boolean(definition.auto_increment),
     notNull: Boolean(definition.nullable),
@@ -192,7 +200,11 @@ function applyConstraint(
     const names = (definition.definition ?? []).map(
       (column: ASTNode) => column.column,
     );
-    addPrimaryKeyColumns(table, fieldIdsOf(table, names));
+    addPrimaryKeyColumns(
+      table,
+      fieldIdsOf(table, names),
+      constraintNameOf(definition.constraint),
+    );
     return;
   }
 
@@ -214,7 +226,7 @@ function applyConstraint(
     );
     const fieldIds = fieldIdsOf(table, names);
     const name =
-      definition.constraint ||
+      constraintNameOf(definition.constraint) ||
       definition.index ||
       `${table.name}_unique_${(table.uniqueKeys ?? []).length}`;
     addUniqueKey(table, name, fieldIds);
@@ -267,7 +279,9 @@ function buildRelationship(
 
   return {
     id: createId(),
-    name: `fk_${startTable.name}_${startFieldName}_${endTable.name}`,
+    name:
+      constraintNameOf(definition.constraint) ??
+      `fk_${startTable.name}_${startFieldName}_${endTable.name}`,
     startTableId: startTable.id,
     endTableId: endTable.id,
     startFieldId: fieldPairs[0].startFieldId,

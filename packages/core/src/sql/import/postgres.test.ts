@@ -54,7 +54,7 @@ test("creates a relationship from a table level foreign key constraint", () => {
   const posts = tables.find((table) => table.name === "posts")!;
   const relationship = relationships[0];
 
-  assert.equal(relationship.name, "fk_posts_user_id_users");
+  assert.equal(relationship.name, "fk_posts_user");
   assert.equal(relationship.startTableId, posts.id);
   assert.equal(relationship.endTableId, users.id);
   assert.equal(relationship.startFieldId, posts.fields[1].id);
@@ -160,7 +160,7 @@ test("imports a foreign key added with ALTER TABLE", () => {
   const users = tables.find((table) => table.name === "users")!;
   const posts = tables.find((table) => table.name === "posts")!;
 
-  assert.equal(relationships[0].name, "fk_posts_user_id_users");
+  assert.equal(relationships[0].name, "fk_posts_user");
   assert.equal(relationships[0].startTableId, posts.id);
   assert.equal(relationships[0].endTableId, users.id);
   assert.equal(relationships[0].startFieldId, posts.fields[1].id);

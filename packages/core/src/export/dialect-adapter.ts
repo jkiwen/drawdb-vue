@@ -10,6 +10,7 @@ import {
   escapeSqlString,
   exportFieldComment,
   exportLogicalNameComment,
+  exportSqliteFieldComment,
   fieldSizeSuffix,
   getFkColumnNames,
   getInlineFK,
@@ -471,7 +472,13 @@ function renderColumns(
       const leading =
         dialect === "mysql" || dialect === "mariadb" || dialect === "mssql"
           ? `${rendered.trace}${exportLogicalNameComment(table, field)}\t${quote(field.name)} `
-          : `${rendered.trace}${exportLogicalNameComment(table, field)}${exportFieldComment(field.comment ?? "")}\t${quote(field.name)} `;
+          : `${rendered.trace}${exportLogicalNameComment(table, field)}${
+              dialect === "sqlite"
+                ? exportSqliteFieldComment(field.comment ?? "")
+                : dialect === "oraclesql" || dialect === "generic"
+                  ? ""
+                  : exportFieldComment(field.comment ?? "")
+            }\t${quote(field.name)} `;
       let clauses: string;
       switch (dialect) {
         case "mysql":
@@ -551,6 +558,22 @@ function renderColumns(
     .join(",\n");
 }
 
+/** Physical comment, or the logical entity description imported as its fallback. */
+function tableDescription(table: Table): string | undefined {
+  if (table.comment?.trim()) return table.comment;
+  if (table.logical?.description?.trim()) return table.logical.description;
+  return undefined;
+}
+
+/** Named foreign keys are emitted when the relationship carries a name. */
+function foreignKeyPrefix(
+  relationship: { name?: string },
+  quote: (name: string) => string,
+): string {
+  const name = relationship.name?.trim();
+  return name ? `CONSTRAINT ${quote(name)} ` : "";
+}
+
 function renderMySqlFamily(
   diagram: Diagram,
   dialect: "mysql" | "mariadb",
@@ -565,8 +588,9 @@ function renderMySqlFamily(
         dialect === "mysql"
           ? `CREATE TABLE IF NOT EXISTS ${quote(table.name)}`
           : `CREATE OR REPLACE TABLE ${quote(table.name)}`;
-      const tableComment = table.comment
-        ? ` COMMENT='${escapeSqlString(table.comment, dialect)}'`
+      const description = tableDescription(table);
+      const tableComment = description
+        ? ` COMMENT='${escapeSqlString(description, dialect)}'`
         : "";
       const indices = table.indices?.length
         ? `\n${table.indices
@@ -592,7 +616,7 @@ function renderMySqlFamily(
         startTable,
         endTable,
       );
-      return `ALTER TABLE ${quote(startTable.name)}\nADD FOREIGN KEY(${startColumns
+      return `ALTER TABLE ${quote(startTable.name)}\nADD ${foreignKeyPrefix(relationship, quote)}FOREIGN KEY(${startColumns
         .map((column) => quote(String(column)))
         .join(", ")}) REFERENCES ${quote(endTable.name)}(${endColumns
         .map((column) => quote(String(column)))
@@ -610,6 +634,7 @@ function renderPostgres(diagram: Diagram, report: ReportIndex): string {
   const declaredStatements = declared.definitions();
   const tableStatements = diagram.tables
     .map((table) => {
+      const description = tableDescription(table);
       const inheritsClause =
         Array.isArray(table.inherits) && table.inherits.length > 0
           ? `\n) INHERITS (${table.inherits.map((parent) => quote(parent)).join(", ")})`
@@ -618,8 +643,8 @@ function renderPostgres(diagram: Diagram, report: ReportIndex): string {
       const primaryKeyClause = primaryKeyFragment(table, quote);
       const uniqueClause = uniqueConstraintClause(table, quote);
       const commentStatements = [
-        table.comment?.trim()
-          ? `COMMENT ON TABLE ${quote(table.name)} IS '${escapeQuotes(table.comment)}';`
+        description?.trim()
+          ? `COMMENT ON TABLE ${quote(table.name)} IS '${escapeQuotes(description)}';`
           : "",
         ...table.fields.map((field) =>
           field.comment?.trim()
@@ -657,7 +682,7 @@ function renderPostgres(diagram: Diagram, report: ReportIndex): string {
       );
       if (startColumns.some((column) => !column) || endColumns.some((column) => !column))
         return "";
-      return `ALTER TABLE ${quote(startTable.name)}\nADD FOREIGN KEY(${startColumns
+      return `ALTER TABLE ${quote(startTable.name)}\nADD ${foreignKeyPrefix(relationship, quote)}FOREIGN KEY(${startColumns
         .map((column) => quote(String(column)))
         .join(", ")}) REFERENCES ${quote(endTable.name)}(${endColumns
         .map((column) => quote(String(column)))
@@ -676,6 +701,7 @@ function renderSqlite(diagram: Diagram, report: ReportIndex): string {
   const declared = createDeclaredTypeRenderer(diagram, "sqlite", quote);
   const sql = diagram.tables
     .map((table) => {
+      const description = tableDescription(table);
       const inlineFK = getInlineFK(table, diagram, quote);
       const fields = renderColumns(table, "sqlite", declared);
       const indices = (table.indices ?? [])
@@ -685,7 +711,7 @@ function renderSqlite(diagram: Diagram, report: ReportIndex): string {
         )
         .join("\n");
       return `${
-        table.comment?.trim() ? `/* ${table.comment} */\n` : ""
+        description?.trim() ? `/* ${description} */\n` : ""
       }CREATE TABLE IF NOT EXISTS ${quote(table.name)} (\n${fields}${primaryKeyFragment(table, quote)}${inlineFK !== "" ? ",\n" : ""}${inlineFK}${uniqueConstraintClause(table, quote)}\n);\n${indices}`;
     })
     .join("\n");
@@ -702,7 +728,7 @@ function renderMssql(diagram: Diagram, report: ReportIndex): string {
     columnName: string | null = null,
   ): string => {
     if (!value || value.trim() === "") return "";
-    const escapedValue = escapeQuotes(value.replace(/\n/g, " "));
+    const escapedValue = escapeQuotes(value.replace(/\r\n/g, "\n"));
     const level1 = escapeQuotes(tableName);
     if (columnName) {
       return `
@@ -724,9 +750,10 @@ GO
   };
   const tablesSql = diagram.tables
     .map((table) => {
+      const description = tableDescription(table);
       const fieldsSql = renderColumns(table, "mssql", declared);
       const createTableSql = `CREATE TABLE ${quote(table.name)} (\n${fieldsSql}${primaryKeyFragment(table, quote)}${uniqueConstraintClause(table, quote)}\n);\nGO\n`;
-      const tableCommentSql = extendedProperty(table.comment, table.name);
+      const tableCommentSql = extendedProperty(description, table.name);
       const columnCommentsSql = table.fields
         .map((field) => extendedProperty(field.comment, table.name, field.name))
         .join("");
@@ -755,7 +782,7 @@ GO
       );
       if (startColumns.some((column) => !column) || endColumns.some((column) => !column))
         return "";
-      return `\nALTER TABLE ${quote(startTable.name)}\nADD FOREIGN KEY(${startColumns
+      return `\nALTER TABLE ${quote(startTable.name)}\nADD ${foreignKeyPrefix(relationship, quote)}FOREIGN KEY(${startColumns
         .map((column) => quote(String(column)))
         .join(", ")}) REFERENCES ${quote(endTable.name)}(${endColumns
         .map((column) => quote(String(column)))
@@ -785,6 +812,7 @@ function renderOracle(diagram: Diagram, report: ReportIndex): string {
   const declared = createDeclaredTypeRenderer(diagram, "oraclesql", quote);
   const sql = `${diagram.tables
     .map((table) => {
+      const description = tableDescription(table);
       const fields = renderColumns(table, "oraclesql", declared);
       const indices = table.indices?.length
         ? `\n${table.indices
@@ -794,11 +822,17 @@ function renderOracle(diagram: Diagram, report: ReportIndex): string {
             )
             .join("")}`
         : "";
-      return `${
-        table.comment === "" || table.comment == null
-          ? ""
-          : `/* ${table.comment} */\n`
-      }CREATE TABLE ${quote(table.name)} (\n${fields}${primaryKeyFragment(table, quote)}${uniqueConstraintClause(table, quote)}\n);\n${indices}`;
+      const comments = [
+        description?.trim()
+          ? `COMMENT ON TABLE ${quote(table.name)} IS '${escapeQuotes(description)}';`
+          : "",
+        ...table.fields.map((field) =>
+          field.comment?.trim()
+            ? `COMMENT ON COLUMN ${quote(table.name)}.${quote(field.name)} IS '${escapeQuotes(field.comment)}';`
+            : "",
+        ),
+      ].filter(Boolean).join("\n");
+      return [`CREATE TABLE ${quote(table.name)} (\n${fields}${primaryKeyFragment(table, quote)}${uniqueConstraintClause(table, quote)}\n);`, comments, indices].filter(Boolean).join("\n");
     })
     .join("\n")}\n${diagram.relationships
     .map((relationship) => {
@@ -834,9 +868,12 @@ function renderGeneric(diagram: Diagram, report: ReportIndex): string {
   const declared = createDeclaredTypeRenderer(diagram, "generic", quote);
   const tableStatements = diagram.tables
     .map((table) => {
+      const description = tableDescription(table);
       const fieldDefinitions = renderColumns(table, "generic", declared);
       const commentStatements = [
-        table.comment?.trim() ? `/* ${table.comment} */` : "",
+        description?.trim()
+          ? `COMMENT ON TABLE ${quote(table.name)} IS '${escapeQuotes(description)}';`
+          : "",
         ...table.fields.map((field) =>
           field.comment?.trim()
             ? `COMMENT ON COLUMN ${quote(table.name)}.${quote(field.name)} IS '${escapeQuotes(field.comment)}';`
@@ -849,7 +886,6 @@ function renderGeneric(diagram: Diagram, report: ReportIndex): string {
         .map((index) => renderIndexStatement(table, index, "generic", report))
         .join("\n");
       return [
-        table.comment?.trim() ? `/* ${table.comment} */` : "",
         `CREATE TABLE IF NOT EXISTS ${quote(table.name)} (\n${fieldDefinitions}${primaryKeyFragment(table, quote)}${uniqueConstraintClause(table, quote)}\n);`,
         commentStatements,
         indexStatements,
@@ -874,7 +910,7 @@ function renderGeneric(diagram: Diagram, report: ReportIndex): string {
       );
       if (startColumns.some((column) => !column) || endColumns.some((column) => !column))
         return "";
-      return `ALTER TABLE ${quote(startTable.name)}\nADD FOREIGN KEY(${startColumns
+      return `ALTER TABLE ${quote(startTable.name)}\nADD ${foreignKeyPrefix(relationship, quote)}FOREIGN KEY(${startColumns
         .map((column) => quote(String(column)))
         .join(", ")}) REFERENCES ${quote(endTable.name)}(${endColumns
         .map((column) => quote(String(column)))

@@ -25,8 +25,17 @@ packages follow [semantic versioning](https://semver.org/).
 - Schema snapshots now include relationship-backed foreign keys and normalize
   Oracle aliases. The SQL readers restore exported quoted identifiers, supported
   cross-dialect types, empty tables, Oracle foreign-key alterations and Generic
-  column comments, so authored models can be compared with their own re-imported
-  DDL without false drift.
+  table/column comments, so authored models can be compared with their own
+  re-imported DDL without false drift.
+- Table and column comments now round-trip through all seven SQL dialects,
+  preserving doubled quotes, newlines, backslashes and Unicode (native comment
+  syntax, SQLite markers, MSSQL extended properties, or Oracle/Generic
+  `COMMENT ON`). Declared primary, unique and foreign key names survive export
+  and import, and the authored erwin DDL round-trip tests assert these metadata
+  fields directly rather than relying only on schema diffs.
+- `resolveType` restores the documented parameter priority: attribute overrides
+  domain, which overrides family defaults, which overrides parameters carried
+  by a physical mapping or a domain's dialect-specific physical shape.
 
 ### @drawdb/vue-sdk
 

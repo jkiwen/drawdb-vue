@@ -57,7 +57,7 @@ describe("fromMariaDB", () => {
     const posts = tables.find((t) => t.name === "posts")!;
     const relationship = relationships[0];
 
-    assert.equal(relationship.name, "fk_posts_user_id_users");
+    assert.equal(relationship.name, "fk_posts_user");
     assert.equal(relationship.startTableId, posts.id);
     assert.equal(relationship.endTableId, users.id);
     assert.equal(relationship.startFieldId, posts.fields[1].id);
@@ -119,7 +119,7 @@ describe("fromMariaDB", () => {
     const { relationships } = fromMariaDB(ast);
 
     assert.equal(relationships.length, 1);
-    assert.equal(relationships[0].name, "fk_posts_user_id_users");
+    assert.equal(relationships[0].name, "fk_posts_user");
     assert.equal(relationships[0].cardinality, "many_to_one");
   });
 

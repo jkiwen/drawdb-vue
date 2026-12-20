@@ -988,6 +988,24 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
 
 **边界确认**：P8b 的 `importSql(sql)` 直接整图替换、不走向导/不可撤销，以及宿主自行监听 `drop` 时需 `stopPropagation()`，已在既有 `docs/import-and-merge-design.md` §9.3 与 `README.md` P8b 条目说明；本次只读比对不改这两处行为，也不改 `importSql` 或拖拽处理。
 
+### P2b 二次修复（t51，2026-12-21，分支 `p2b/erwin-compare`）
+
+修复复审 P2B-R2-01 / P2B-R2-02。改动仍在既有分支，未合并 main、未推送。
+
+1. **P2B-R2-01 参数优先级**：`packages/core/src/types/resolve.ts` 的 `domainPhysical` 分支按 spec §4.1 改为 `domainPhysical.params < family 默认 < domain.params < attribute.params`；物理方言形状只选择物理类型与物化标志，其携带参数位于最低层。`familyMapping` 分支原有顺序一致。`resolve.test.ts` 新增三层回归：域 `{12,4}` 压过物理映射 `{19,2}`、属性仅覆盖 `precision:24` 时保留域 `scale:4`、无物理映射的方言仍以域参数覆盖族默认。
+2. **P2B-R2-02 元数据往返**：`erwin/ddl-roundtrip.test.ts` 标题改为真正覆盖注释与键名；在原有七方言零漂移快照断言之外，直接逐表比较 `snapshotOfDiagram` 的表/列注释、主键名、唯一键名列表与外键名列表，避免比较器忽略的元数据被漏掉。调查并修复的缺口：
+   - 导出器：MySQL/MariaDB/PostgreSQL/MSSQL/Generic 命名外键输出 `CONSTRAINT <name>`，SQLite 内联外键同样保留名称；主键/唯一约束及导入器读取已声明名称，未命名时保留旧默认名。表注释缺失但逻辑描述存在时以描述为回退（erwin 逻辑实体说明可往返），MSSQL `MS_Description` 不再把换行改为空格；Oracle 与 Generic 改用标准 `COMMENT ON TABLE/COLUMN`（不再仅输出会被执行器忽略的注释），两者不再重复输出内联字段注释；SQLite 列注释使用显式 `-- drawdb:comment:` 标记保留多行。
+   - 导入器：MySQL/MariaDB 从 `table_options` 读取表注释；MSSQL 新增 `mssql-comments.ts` 从 `sp_addextendedproperty` 的 `MS_Description` 恢复表/列注释；SQLite 新增 `sqlite-comments.ts` 恢复表块注释与带标记的列注释；`generic-comments.ts` 支持跨行/CRLF 与表级 `COMMENT ON TABLE`，Oracle 先提升注释再还原引用标识符。各导入器按 SQL 字符串规则解码双写单引号（MySQL/MariaDB 还反转义双反斜线）；PostgreSQL/MySQL/MariaDB 的列内联注释亦统一解码。Oracle/Generic/MSSQL/SQLite 的命名约束及外键名称在导入后保留，导入类型为 `imported` 的已声明类型原样保留。
+   - 测试：新增 `sql/import/comment-roundtrip.test.ts` 8 例，七方言往返表/列注释（单引号、换行、反斜线、Unicode 及类语句文本），另验证多行 CRLF `COMMENT ON` 提取不吞后续 `CREATE TABLE`。旧 Oracle 导出断言改为要求 `COMMENT ON` 且无旧内联语法；旧解析断言中保留为原始 `''x''` 的注释改为解码后的 `'x'`；命名外键测试期望声明名，SQLite 未命名外键/合成默认名断言不变。
+3. **文档**：同步 `README.md`、`packages/core/README.md`、`CHANGELOG.md` 与本记录，明确七方言注释/键名保留范围与参数优先级；未宣称 P3 其它事项完成。
+4. **验证（最终代码与文档工作树）**：
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - 定向 core（`export/*.test.ts`、`sql/import/*.test.ts`、`erwin/*.test.ts`、`types/*.test.ts`）349 tests / 57 suites / 348 pass / 0 fail / 1 skipped（既有真实样本缺 expected）；其中新增注释往返 8/8、DDL 九场景×七方言 9/9。
+   - 构建前 `pnpm test` 退出码 0：177 spec files，`tests 1783` / `suites 263` / `pass 1782` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（11033.8428 ms；唯一 skip 仍是既有 `DEVSV_MessageCenter.xml` fixture）。
+   - `pnpm run build:packages` 退出码 0：`SDK build finished: 104 components, 51 locales, 17 stylesheets, index.js 1040 bytes`。构建后 `pnpm test` 退出码 0、计数一致（10902.1144 ms）。
+   - `pnpm e2e e2e/erwin-compare.spec.ts` 退出码 0：2 passed（3.7s），保留真实浏览器 Generic 自导出含注释 DDL 的只读比对回归。
+   - `git diff --check` 退出码 0（仅工作副本既有 CRLF 转换提示）。临时探针移至 `sdk-workspace/.tmp-p2b-r2*.mts` 并已删除。等待独立审查，不合并 main。
+
 ### P2b 复审修复（t49，2026-12-21，分支 `p2b/erwin-compare`）
 
 修复 t24 reviewer 的 P2B-01～05；以下记录取代上一节中"DDL 路径仅报告 `foreign_key.missing`"的旧边界描述。改动只提交在既有分支，不合并 main、不推送。

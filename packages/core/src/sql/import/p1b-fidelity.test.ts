@@ -71,7 +71,7 @@ describe("P1b parser fidelity repairs", () => {
 
     assert.equal(fields[0].increment, true);
     assert.equal(fields[1].default, byDefault);
-    assert.equal(fields[1].comment, `${byDefault} DEFAULT ''x''`);
+    assert.equal(fields[1].comment, `${byDefault} DEFAULT 'x'`);
     assert.equal(fields[2].default, always);
   });
 
@@ -86,7 +86,7 @@ describe("P1b parser fidelity repairs", () => {
 
     assert.equal(table.name, "records");
     assert.equal(table.fields[0].default, phrase);
-    assert.equal(table.fields[0].comment, `${phrase} DEFAULT ''x''`);
+    assert.equal(table.fields[0].comment, `${phrase} DEFAULT 'x'`);
     assert.equal(table.comment, phrase);
   });
 

@@ -122,9 +122,20 @@ vocabulary returned by that importer.
 The SQL readers used for comparison preserve exported declarations they would not
 otherwise recognize: supported dialect types round-trip on the matching columns,
 Oracle quoted identifiers and foreign-key `ALTER` statements are restored,
-empty tables survive the grammar, and Generic `COMMENT ON COLUMN` statements are
-attached to their columns. The authored fixtures are re-exported and re-imported
-in all seven targets to check the snapshot against itself.
+empty tables survive the grammar, and table/column comments round-trip in all seven
+targets, including apostrophes, newlines, backslashes and Unicode. MySQL, MariaDB,
+PostgreSQL and SQLite keep their native comment forms (SQLite uses an explicit
+`-- drawdb:comment:` marker), MSSQL restores `MS_Description` extended properties,
+and Oracle and Generic restore `COMMENT ON TABLE` / `COMMENT ON COLUMN` statements.
+Declared primary-key, unique-key and foreign-key names are carried through import,
+and the authored fixtures are re-exported and re-imported in all seven targets to
+check both the snapshot against itself and these metadata fields directly.
+
+`resolveType` follows the spec section 4.1 parameter chain: attribute parameters
+override domain parameters, which override family defaults, which override
+parameters carried by the dialect mapping. A domain's dialect-specific physical
+shape selects the physical type (and materialization flag) without raising the
+priority of its carried parameters.
 
 ## DBML
 
