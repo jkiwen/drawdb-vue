@@ -1,0 +1,83 @@
+{
+  "scenario": "erwin7-baseline",
+  "version": "7.3.1822",
+  "report": {
+    "entities": 2,
+    "attributes": 4,
+    "fields": 4,
+    "relationships": 1,
+    "keys": 3,
+    "skipped": 0
+  },
+  "tables": [
+    "customers",
+    "sales_orders"
+  ],
+  "snapshot": {
+    "source": "erwin7-baseline.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "customers",
+        "logicalName": "Customer",
+        "comment": "People who buy",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "nullable": false,
+            "comment": "Surrogate key",
+            "ordinal": 1
+          },
+          {
+            "name": "email_address",
+            "type": "VARCHAR",
+            "length": 160,
+            "ordinal": 2
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_CUSTOMERS",
+          "columns": [
+            "customer_id"
+          ]
+        }
+      },
+      {
+        "name": "sales_orders",
+        "logicalName": "Sales Order",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "BIGINT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "ordinal": 2
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_SALES_ORDERS",
+          "columns": [
+            "order_id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_SALES_ORDERS_CUSTOMER",
+            "columns": [
+              "customer_id"
+            ],
+            "referencedTable": "customers",
+            "referencedColumns": [
+              "customer_id"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

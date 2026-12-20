@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-authored compatibility scene: old Column/ColumnProps element names and an obsolete Entry_Name property. -->
+<ERwin FileVersion="5.1" Format="ERwin">
+  <Model>
+    <Entity id="{E-LEGACY-ACCOUNT}" name="Legacy Account">
+      <EntityProps>
+        <Name>Legacy Account</Name>
+        <Physical_Name>legacy_accounts</Physical_Name>
+      </EntityProps>
+      <Column id="{C-LEGACY-ID}" name="Legacy account id">
+        <ColumnProps>
+          <Name>Legacy account id</Name>
+          <Entry_Name>legacy_account_id</Entry_Name>
+          <Physical_Name>legacy_account_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+          <Comment>Written by ERwin 5</Comment>
+        </ColumnProps>
+      </Column>
+      <Column id="{C-LEGACY-NAME}" name="Legacy account name">
+        <ColumnProps>
+          <Name>Legacy account name</Name>
+          <Entry_Name>legacy_account_name</Entry_Name>
+          <Physical_Name>legacy_account_name</Physical_Name>
+          <Logical_Data_Type>VARCHAR(64)</Logical_Data_Type>
+          <Physical_Data_Type>VARCHAR(80)</Physical_Data_Type>
+        </ColumnProps>
+      </Column>
+    </Entity>
+    <Key_Group id="{K-LEGACY-PK}" name="PK_LEGACY_ACCOUNTS">
+      <Key_GroupProps>
+        <Name>PK_LEGACY_ACCOUNTS</Name>
+        <Key_Group_Type>PK</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-LEGACY-PK}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{C-LEGACY-ID}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+  </Model>
+</ERwin>

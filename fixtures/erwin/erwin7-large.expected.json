@@ -1,0 +1,2123 @@
+{
+  "scenario": "erwin7-large",
+  "version": "7.3.1822",
+  "report": {
+    "entities": 54,
+    "attributes": 219,
+    "fields": 219,
+    "relationships": 3,
+    "keys": 57,
+    "skipped": 0
+  },
+  "tables": [
+    "large_01",
+    "large_02",
+    "large_03",
+    "large_04",
+    "large_05",
+    "large_06",
+    "large_07",
+    "large_08",
+    "large_09",
+    "large_10",
+    "large_11",
+    "large_12",
+    "large_13",
+    "large_14",
+    "large_15",
+    "large_16",
+    "large_17",
+    "large_18",
+    "large_19",
+    "large_20",
+    "large_21",
+    "large_22",
+    "large_23",
+    "large_24",
+    "large_25",
+    "large_26",
+    "large_27",
+    "large_28",
+    "large_29",
+    "large_30",
+    "large_31",
+    "large_32",
+    "large_33",
+    "large_34",
+    "large_35",
+    "large_36",
+    "large_37",
+    "large_38",
+    "large_39",
+    "large_40",
+    "large_41",
+    "large_42",
+    "large_43",
+    "large_44",
+    "large_45",
+    "large_46",
+    "large_47",
+    "large_48",
+    "large_49",
+    "large_50",
+    "large_51",
+    "large_52",
+    "large_53",
+    "large_54"
+  ],
+  "snapshot": {
+    "source": "erwin7-large.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "large_01",
+        "logicalName": "Table 01",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_01",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_02",
+        "logicalName": "Table 02",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_02",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_03",
+        "logicalName": "Table 03",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_03",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_04",
+        "logicalName": "Table 04",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          },
+          {
+            "name": "parent",
+            "type": "INT",
+            "ordinal": 5
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_04",
+          "columns": [
+            "id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_LARGE_04",
+            "columns": [
+              "parent"
+            ],
+            "referencedTable": "large_01",
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "large_05",
+        "logicalName": "Table 05",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          },
+          {
+            "name": "parent",
+            "type": "INT",
+            "ordinal": 5
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_05",
+          "columns": [
+            "id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_LARGE_05",
+            "columns": [
+              "parent"
+            ],
+            "referencedTable": "large_01",
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "large_06",
+        "logicalName": "Table 06",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          },
+          {
+            "name": "parent",
+            "type": "INT",
+            "ordinal": 5
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_06",
+          "columns": [
+            "id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "name": "FK_LARGE_06",
+            "columns": [
+              "parent"
+            ],
+            "referencedTable": "large_01",
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "large_07",
+        "logicalName": "Table 07",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_07",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_08",
+        "logicalName": "Table 08",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_08",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_09",
+        "logicalName": "Table 09",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_09",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_10",
+        "logicalName": "Table 10",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_10",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_11",
+        "logicalName": "Table 11",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_11",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_12",
+        "logicalName": "Table 12",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_12",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_13",
+        "logicalName": "Table 13",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_13",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_14",
+        "logicalName": "Table 14",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_14",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_15",
+        "logicalName": "Table 15",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_15",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_16",
+        "logicalName": "Table 16",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_16",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_17",
+        "logicalName": "Table 17",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_17",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_18",
+        "logicalName": "Table 18",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_18",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_19",
+        "logicalName": "Table 19",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_19",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_20",
+        "logicalName": "Table 20",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_20",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_21",
+        "logicalName": "Table 21",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_21",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_22",
+        "logicalName": "Table 22",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_22",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_23",
+        "logicalName": "Table 23",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_23",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_24",
+        "logicalName": "Table 24",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_24",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_25",
+        "logicalName": "Table 25",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_25",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_26",
+        "logicalName": "Table 26",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_26",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_27",
+        "logicalName": "Table 27",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_27",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_28",
+        "logicalName": "Table 28",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_28",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_29",
+        "logicalName": "Table 29",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_29",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_30",
+        "logicalName": "Table 30",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_30",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_31",
+        "logicalName": "Table 31",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_31",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_32",
+        "logicalName": "Table 32",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_32",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_33",
+        "logicalName": "Table 33",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_33",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_34",
+        "logicalName": "Table 34",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_34",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_35",
+        "logicalName": "Table 35",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_35",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_36",
+        "logicalName": "Table 36",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_36",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_37",
+        "logicalName": "Table 37",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_37",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_38",
+        "logicalName": "Table 38",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_38",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_39",
+        "logicalName": "Table 39",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_39",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_40",
+        "logicalName": "Table 40",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_40",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_41",
+        "logicalName": "Table 41",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_41",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_42",
+        "logicalName": "Table 42",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_42",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_43",
+        "logicalName": "Table 43",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_43",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_44",
+        "logicalName": "Table 44",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_44",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_45",
+        "logicalName": "Table 45",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_45",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_46",
+        "logicalName": "Table 46",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_46",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_47",
+        "logicalName": "Table 47",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_47",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_48",
+        "logicalName": "Table 48",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_48",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_49",
+        "logicalName": "Table 49",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_49",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_50",
+        "logicalName": "Table 50",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_50",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_51",
+        "logicalName": "Table 51",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_51",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_52",
+        "logicalName": "Table 52",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_52",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_53",
+        "logicalName": "Table 53",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_53",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "large_54",
+        "logicalName": "Table 54",
+        "columns": [
+          {
+            "name": "id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "amount",
+            "type": "NUMERIC",
+            "precision": 12,
+            "scale": 2,
+            "ordinal": 3
+          },
+          {
+            "name": "created",
+            "type": "DATETIME2",
+            "length": 3,
+            "ordinal": 4
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LARGE_54",
+          "columns": [
+            "id"
+          ]
+        }
+      }
+    ]
+  }
+}

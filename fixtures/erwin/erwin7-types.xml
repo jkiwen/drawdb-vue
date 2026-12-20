@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-authored type spellings, including signed lengths and MAX where a number would normally go. -->
+<ERwin FileVersion="7.3.1822" Format="ERwin" xmlns="http://www.ca.com/erwin">
+  <EMX:Model>
+    <Entity id="{E-TYPES}" name="Type Samples">
+      <EntityProps>
+        <Name>Type Samples</Name>
+        <Physical_Name>type_samples</Physical_Name>
+      </EntityProps>
+      <Attribute id="{A-GUID}" name="Sample GUID">
+        <AttributeProps>
+          <Name>Sample GUID</Name>
+          <Physical_Name>sample_guid</Physical_Name>
+          <Logical_Data_Type>UUID</Logical_Data_Type>
+          <Physical_Data_Type>uniqueidentifier</Physical_Data_Type>
+          <Null_Option_Type>0</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-CREATED}" name="Created at">
+        <AttributeProps>
+          <Name>Created at</Name>
+          <Physical_Name>created_at</Physical_Name>
+          <Logical_Data_Type>DATETIME2</Logical_Data_Type>
+          <Physical_Data_Type>DATETIME2(7)</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-PAYLOAD}" name="Payload bytes">
+        <AttributeProps>
+          <Name>Payload bytes</Name>
+          <Physical_Name>payload_bytes</Physical_Name>
+          <Logical_Data_Type>VARBINARY(MAX)</Logical_Data_Type>
+          <Physical_Data_Type>VARBINARY(MAX)</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-AMOUNT}" name="Amount">
+        <AttributeProps>
+          <Name>Amount</Name>
+          <Physical_Name>amount</Physical_Name>
+          <Logical_Data_Type>DECIMAL(19,4)</Logical_Data_Type>
+          <Physical_Data_Type>MONEY</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-RATE}" name="Rate">
+        <AttributeProps>
+          <Name>Rate</Name>
+          <Physical_Name>rate</Physical_Name>
+          <Logical_Data_Type>FLOAT</Logical_Data_Type>
+          <Physical_Data_Type>FLOAT(53)</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-LABEL}" name="Label">
+        <AttributeProps>
+          <Name>Label</Name>
+          <Physical_Name>label</Physical_Name>
+          <Logical_Data_Type>NVARCHAR(50)</Logical_Data_Type>
+          <Physical_Data_Type>NVARCHAR(MAX)</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-BAD-LENGTH}" name="Imported legacy label">
+        <AttributeProps>
+          <Name>Imported legacy label</Name>
+          <Physical_Name>legacy_label</Physical_Name>
+          <Logical_Data_Type>VARCHAR(many)</Logical_Data_Type>
+          <Physical_Data_Type>VARCHAR(many)</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-RATIO}" name="Ratio">
+        <AttributeProps>
+          <Name>Ratio</Name>
+          <Physical_Name>ratio</Physical_Name>
+          <Logical_Data_Type>NUMERIC(9,2)</Logical_Data_Type>
+          <Physical_Data_Type>NUMERIC(9,2)</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+  </EMX:Model>
+</ERwin>

@@ -256,7 +256,9 @@ export function snapshotOfDiagram(
     const snapshot: SchemaTable = {
       name: table.name,
       logicalName: firstText(table.logical?.name),
-      comment: firstText(table.comment),
+      // Imports without an explicit physical comment carry the entity definition
+      // on the logical layer only; the file projection uses that same fallback.
+      comment: firstText(table.comment, table.logical?.description),
       columns: table.fields.map((field, index) => {
         const spec = parseTypeSpec(field.fieldType?.type ?? "");
         const length = field.fieldType?.length ?? spec.length;
@@ -295,13 +297,16 @@ export function snapshotOfDiagram(
       const pairs = relationship.fields && relationship.fields.length > 0
         ? relationship.fields
         : [{ startFieldId: relationship.startFieldId, endFieldId: relationship.endFieldId }];
-      const parent = byId.get(relationship.startTableId);
+      // A relationship starts at the child (the table that carries the key)
+      // and ends at the parent it references. The diagram importer and the
+      // SQL/DBML exporters all use that orientation.
+      const parent = byId.get(relationship.endTableId);
       foreignKeys.push({
         name: firstText(key.name),
-        columns: pairs.map((pair) => fieldName(table, pair.endFieldId)).filter((name): name is string => name !== undefined),
+        columns: pairs.map((pair) => fieldName(table, pair.startFieldId)).filter((name): name is string => name !== undefined),
         referencedTable: parent?.name,
         referencedColumns: parent
-          ? pairs.map((pair) => fieldName(parent, pair.startFieldId)).filter((name): name is string => name !== undefined)
+          ? pairs.map((pair) => fieldName(parent, pair.endFieldId)).filter((name): name is string => name !== undefined)
           : [],
       });
     }

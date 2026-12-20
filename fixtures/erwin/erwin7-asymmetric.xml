@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-authored asymmetric scene: logical-only entities/attributes and a physical Field without Attribute. -->
+<ERwin FileVersion="7.3.1822" Format="ERwin" xmlns="http://www.ca.com/erwin">
+  <EMX:Model>
+    <Entity id="{E-MESSAGE-LOG}" name="Message Log">
+      <EntityProps>
+        <Name>Message Log</Name>
+        <Physical_Name>%EntityName()</Physical_Name>
+      </EntityProps>
+    </Entity>
+    <Entity id="{E-PROFILE}" name="Profile">
+      <EntityProps>
+        <Name>Profile</Name>
+        <Physical_Name>profiles</Physical_Name>
+      </EntityProps>
+      <Attribute id="{A-PROFILE-ID}" name="Profile ID">
+        <AttributeProps>
+          <Name>Profile ID</Name>
+          <Physical_Name>profile_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-DISPLAY-NAME}" name="Display name">
+        <AttributeProps>
+          <Name>Display name</Name>
+          <Physical_Name>display_name</Physical_Name>
+          <Logical_Data_Type>VARCHAR(80)</Logical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Entity id="{E-ORPHAN}" name="Physical Only Record">
+      <EntityProps>
+        <Name>Physical Only Record</Name>
+        <Physical_Name>physical_only_records</Physical_Name>
+      </EntityProps>
+      <Field id="{F-ORPHAN-CODE}" name="Orphan code">
+        <FieldProps>
+          <Name>Orphan code</Name>
+          <Physical_Name>orphan_code</Physical_Name>
+          <Physical_Data_Type>VARCHAR(10)</Physical_Data_Type>
+        </FieldProps>
+      </Field>
+    </Entity>
+  </EMX:Model>
+</ERwin>

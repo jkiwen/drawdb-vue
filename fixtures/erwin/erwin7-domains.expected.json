@@ -1,0 +1,62 @@
+{
+  "scenario": "erwin7-domains",
+  "version": "7.3.1822",
+  "report": {
+    "entities": 2,
+    "attributes": 5,
+    "fields": 5,
+    "relationships": 0,
+    "keys": 0,
+    "skipped": 0
+  },
+  "tables": [
+    "accounts",
+    "ledger_entries"
+  ],
+  "snapshot": {
+    "source": "erwin7-domains.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "accounts",
+        "logicalName": "Account",
+        "columns": [
+          {
+            "name": "account_id",
+            "type": "INT",
+            "ordinal": 1
+          },
+          {
+            "name": "account_code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          },
+          {
+            "name": "extended_code",
+            "type": "VARCHAR",
+            "length": 64,
+            "ordinal": 3
+          }
+        ]
+      },
+      {
+        "name": "ledger_entries",
+        "logicalName": "Ledger Entry",
+        "columns": [
+          {
+            "name": "entry_id",
+            "type": "INT",
+            "ordinal": 1
+          },
+          {
+            "name": "ledger_code",
+            "type": "VARCHAR",
+            "length": 32,
+            "ordinal": 2
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -49,6 +49,8 @@ import { DrawDBEditor } from "@drawdb/vue-sdk";
 - the import and the export of SQL for MySQL, PostgreSQL, SQLite, MariaDB, MS SQL,
   Oracle and a generic dialect
 - the import and the export of DBML
+- the import of erwin XML Standard Files and a read-only drift comparison against
+  SQL DDL or DBX table descriptions
 - the undo and the redo of every change
 - the custom properties of the entities (the metadata) and a plugin system with the
   extension points `toolbar`, `context-menu`, `panel`, `dialog`, `command`, `field-type`
@@ -81,6 +83,11 @@ The second version closes the gap with the React application of drawDB:
   (SQL, DBML and JSON, with a confirmation before the diagram is replaced), the image
   export (a scale, a background colour, a PNG download) and the automatic
   relationships; plus the fullscreen mode
+- **erwin model comparison** — the File menu opens a read-only dialog that reads an
+  erwin 7 XML Standard File (with a limited ERwin 5 name fallback), compares it with
+  SQL DDL for the current dialect or a DBX describe-table snapshot, and formats the
+  drift report without modifying the diagram; the real sample and nine authored
+  scenarios live in `fixtures/erwin/`
 
 The API of these capabilities, in one place:
 
@@ -136,15 +143,15 @@ import { exportPng } from "@drawdb/vue-sdk";  // an element as a PNG data url
 
 ### P2 — erwin 导入、样本与比对
 
-- [ ] **漂移比对接入产品**：`compareSchemaSnapshots` / `formatSchemaComparison` / `snapshotOfErwinDocument` / `snapshotOfDiagram` / `snapshotFromColumnRows` / `snapshotFromDescribeText` 已在 `@drawdb/core` 导出并由 core 单测覆盖（2026-12-01 提交 `11db598`）；但 SDK / app 尚无消费入口（无任何非测试引用），README、CHANGELOG、`packages/core/README.md` 也未记录。
-- [ ] **补齐场景 fixtures**：`fixtures/erwin/` 目前只有真实样本 `DEVSV_MessageCenter.xml`；其 README 列出的手工场景（baseline / domains / keys / unsupported / unknown / asymmetric / types / legacy / large）尚未提供。
-- [ ] spec §16.4 明确不支持 / 待定项：二进制 `.erwin`、UDP、Business Terms / Glossary、导出回 erwin。
+- [x] **漂移比对接入产品（已交付，2026-12-21，分支 `p2b/erwin-compare`）**：`File → Compare erwin with database` 打开只读对话框，可载入 XML 文件或粘贴 erwin XML，对照当前方言的 SQL DDL 或 DBX `describe` 表描述；比较经 SDK 的 `compareErwinAndDatabase` 调用既有 core 快照 API，报告以可复制的 Markdown 显示，不会修改图。错误有稳定的空输入 / XML / 数据库快照 / 表名提示；结果随输入或模式变化清除，全部文案本地化到 51 个 locale。`packages/core/README.md`、CHANGELOG 与本 README 已同步 API 和用法，详见 `progress.md`。
+- [x] **补齐场景 fixtures（已交付，2026-12-21，分支 `p2b/erwin-compare`）**：保留真实样本 `DEVSV_MessageCenter.xml`，新增九个 ERWin 5/7 手工场景及其 `.expected.json`（baseline / domains / keys / types / unsupported / unknown / asymmetric / legacy / large）；由 `erwin-fixtures.test.ts` 验证导入、键、类型边界、报告与快照，真实样本与既有回归不变。详见 `fixtures/erwin/README.md`。
+- [x] spec §16.4 的明确不支持 / 暂不做项已按实现同步：二进制 `.erwin` 仅不做解析；UDP、Volumetrics、Business Terms / Glossary 不建模且原始内容不进入图；导出回 erwin 不在本期，产品入口保持只读；真实样本与限制见该表。
 - [ ] P8b（低优先）：`importSql(sql)` 仍直接替换整图、不走向导（有意保留兼容，见 `docs/import-and-merge-design.md` §9.3）；宿主拖拽需自行 `stopPropagation`，目前只有文档示例。
 
 ### P3 — 文档同步
 
 - [ ] README 文档索引仍停在 task-35 / 0.2.0：未列 `docs/superpowers/plans/*`（type-system、P5–P8）、`docs/import-and-merge-design.md`、`docs/erwin-analysis.md`、`docs/superpowers/specs/2026-10-26-erwin-type-system-design.md`；能力清单未覆盖类型系统、erwin 导入与 P6–P8。
-- [ ] `packages/core/README.md` 未说明 erwin 解析、类型系统、快照比对 API；`CHANGELOG.md` 的 Unreleased 段未记录 2026-12-01 的 compare / schema。
+- [ ] `packages/core/README.md` 已由 P2b（2026-12-21）补上 erwin 解析、快照与 compare API，但类型系统 API 说明仍待补；`CHANGELOG.md` 的 Unreleased 已记录 erwin / compare，类型系统条目仍待同步；README 的整体文档索引仍未收拢。
 - [ ] 历史计划状态漂移：`docs/superpowers/plans/2026-10-28-sdk-ui-redesign-p5.md:234` 仍把「P6 的 DSM 与首选项」整体列为未做（DSM 已交付，仅图级层与首选项子项缺）；P6 计划标「已交付」但 Task 3 有缺项，建议统一标注。
 
 ## The development

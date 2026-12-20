@@ -10,8 +10,26 @@ packages follow [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
+### @drawdb/core
+
+- ERWin 7 XML Standard File import through `importErwinXml` / `readErwinDocument`:
+  logical and physical names, domain type resolution, keys, indexes, foreign keys
+  and tolerant reports for skipped or asymmetric content. Nine authored fixtures
+  cover baseline, domains, keys, types, unsupported extensions, unknown elements,
+  asymmetry, an ERWin 5 legacy alias and a 54-table scale case alongside the real
+  message-center sample.
+- Read-only schema snapshots and drift comparison through `snapshotOfDiagram`,
+  `snapshotOfErwinDocument`, `snapshotFromColumnRows`, `snapshotFromDescribeText`,
+  `mergeSnapshots`, `compareSchemaSnapshots`, `canonicalType` and
+  `formatSchemaComparison`, with type aliases and configurable name/type/key checks.
+
 ### @drawdb/vue-sdk
 
+- `File → Compare erwin with database` opens a read-only dialog that compares an
+  erwin XML model with SQL DDL for the current dialect or a DBX table-description
+  snapshot. It reports invalid inputs with stable messages, clears stale results when
+  inputs or the mode change, never edits the diagram, and is localized in all 51
+  locales.
 - The issues panel carries a third channel: the diagnostics of the last import
   are archived with the diagram, so a rejected or partly applied erwin import
   stays readable after the import wizard is closed. The subject of a message

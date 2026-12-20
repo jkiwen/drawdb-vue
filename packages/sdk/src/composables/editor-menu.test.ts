@@ -82,6 +82,12 @@ describe("the menu of the editor", () => {
     assert.deepEqual(calls, ["openDialog:imageExport:-"]);
   });
 
+  it("opens the read-only erwin comparison dialog from the File menu", () => {
+    const { actions, calls } = recorder();
+    assert.equal(runEditorMenu("file:compare-erwin", actions), true);
+    assert.deepEqual(calls, ["openDialog:erwinCompare:-"]);
+  });
+
   it("opens the dialog of the automatic relationships", () => {
     const { actions, calls } = recorder();
     assert.equal(runEditorMenu("edit:auto-relationships", actions), true);

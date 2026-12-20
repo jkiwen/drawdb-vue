@@ -242,7 +242,7 @@ describe("snapshotOfDiagram", () => {
       database: "oraclesql",
       tables: [parent, child],
       relationships: [
-        { id: "r1", startTableId: "1", startFieldId: "1-1", endTableId: "2", endFieldId: "2-1", name: "has" },
+        { id: "r1", startTableId: "2", startFieldId: "2-1", endTableId: "1", endFieldId: "1-1", name: "has" },
       ],
     } as unknown as Diagram;
     const snapshot = snapshotOfDiagram(diagram, { source: "diagram" });

@@ -56,7 +56,7 @@ const payload = {
     keys: report.keys,
     skipped: report.skipped.length,
   },
-  tables: diagram.tables.map((table) => table.name),
+  tables: diagram.tables.map((table) => table.name).sort(),
   snapshot: snapshotOfDiagram(diagram, { source: basename(path) }),
 };
 

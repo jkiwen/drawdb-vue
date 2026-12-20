@@ -1,0 +1,58 @@
+{
+  "scenario": "erwin7-unsupported",
+  "version": "7.3.1822",
+  "report": {
+    "entities": 2,
+    "attributes": 3,
+    "fields": 3,
+    "relationships": 0,
+    "keys": 2,
+    "skipped": 1
+  },
+  "tables": [
+    "Audit Log",
+    "policies"
+  ],
+  "snapshot": {
+    "source": "erwin7-unsupported.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "policies",
+        "logicalName": "Policy",
+        "columns": [
+          {
+            "name": "policy_id",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          },
+          {
+            "name": "policy_number",
+            "type": "VARCHAR",
+            "length": 24,
+            "ordinal": 2
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_POLICIES",
+          "columns": [
+            "policy_id"
+          ]
+        }
+      },
+      {
+        "name": "Audit Log",
+        "logicalName": "Audit Log",
+        "columns": [
+          {
+            "name": "Audit ID",
+            "type": "INT",
+            "nullable": false,
+            "ordinal": 1
+          }
+        ]
+      }
+    ]
+  }
+}

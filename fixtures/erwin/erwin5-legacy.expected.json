@@ -1,0 +1,46 @@
+{
+  "scenario": "erwin5-legacy",
+  "version": "5.1",
+  "report": {
+    "entities": 1,
+    "attributes": 2,
+    "fields": 2,
+    "relationships": 0,
+    "keys": 1,
+    "skipped": 0
+  },
+  "tables": [
+    "legacy_accounts"
+  ],
+  "snapshot": {
+    "source": "erwin5-legacy.xml",
+    "dialect": "mssql",
+    "tables": [
+      {
+        "name": "legacy_accounts",
+        "logicalName": "Legacy Account",
+        "columns": [
+          {
+            "name": "legacy_account_id",
+            "type": "INT",
+            "nullable": false,
+            "comment": "Written by ERwin 5",
+            "ordinal": 1
+          },
+          {
+            "name": "legacy_account_name",
+            "type": "VARCHAR",
+            "length": 80,
+            "ordinal": 2
+          }
+        ],
+        "primaryKey": {
+          "name": "PK_LEGACY_ACCOUNTS",
+          "columns": [
+            "legacy_account_id"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -209,6 +209,7 @@ defineExpose({ openDialog, closeDialog });
       v-model:auto-relationships-open="dialogs.autoRelationshipsOpen"
       v-model:image-export-open="dialogs.imageExportOpen"
       v-model:relationship-open="dialogs.relationshipOpen"
+      v-model:erwin-compare-open="dialogs.erwinCompareOpen"
     />
   </div>
 </template>

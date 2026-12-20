@@ -31,6 +31,7 @@ export const DEFAULT_MENU_GROUPS: MenuBarGroup[] = [
       { key: "import-dbml", label: "Import DBML" },
       { key: "import-json", label: "Import JSON" },
       { key: "import-erwin", label: "Import erwin XML" },
+      { key: "compare-erwin", label: "Compare erwin with database" },
       { key: "export-sql", label: "Export SQL" },
       { key: "export-dbml", label: "Export DBML" },
       { key: "export-json", label: "Export JSON" },

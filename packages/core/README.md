@@ -61,6 +61,58 @@ fallback (`generic` uses the MySQL reader) and reports the position of a syntax 
 Failed to parse SQL for database "mysql" at line 4, column 12: Unexpected token
 ```
 
+## erwin XML and schema drift
+
+`importErwinXml` reads an erwin 7 XML Standard File (with the limited ERwin 5 aliases
+the reader knows) into the ordinary diagram model, keeping logical and physical names,
+domains, primary/unique keys, indexes, foreign keys and normalized physical types.
+It returns the diagram together with a report; it does not write erwin XML back:
+
+```ts
+import {
+  compareSchemaSnapshots,
+  formatSchemaComparison,
+  importErwinXml,
+  snapshotFromDescribeText,
+  snapshotOfDiagram,
+} from "@drawdb/core";
+
+const { diagram, report } = importErwinXml(xml, { database: "mssql" });
+report.entities; // imported entities
+report.skipped;  // [{ path, sourceName, reason, detail }] for unrepresentable content
+report.markers;  // InvalidMarker[] also archived on diagram.invalidMarkers
+
+const model = snapshotOfDiagram(diagram, { source: "erwin" });
+const database = snapshotFromDescribeText(describeTableMarkdown, {
+  table: "customers",
+  dialect: "mssql",
+});
+const comparison = compareSchemaSnapshots(model, database, {
+  typeAliases: { INT: "INTEGER" }, // optional project-specific equivalences
+});
+console.log(formatSchemaComparison(comparison)); // human-readable Markdown
+```
+
+The reader is deliberately tolerant: unknown XML elements/attributes and extension
+blocks such as UDP, Volumetrics and Business Terms are ignored and never become
+columns. `report.skipped` records content the reader recognized but could not
+represent (for example an unmapped key-group kind, a logical-only entity or an
+attribute without a physical field), with a path and reason. The XML reader and
+importer are exported as `parseXml`, `readErwinDocument`, `readErwinVersion`,
+`familyOfType`, `importErwinXml` and their model/report types.
+
+For comparisons, build snapshots with `snapshotOfErwinDocument` (directly from the
+reader's document), `snapshotOfDiagram`, `snapshotFromColumnRows` (database catalog
+rows) or `snapshotFromDescribeText` (the Markdown table returned by DBX
+`dbx_describe_table`). `mergeSnapshots` combines table descriptions and
+`parseTypeSpec` / `canonicalType` expose type normalization. `compareSchemaSnapshots`
+is read-only and reports missing tables/columns, type/length/precision/scale and
+nullability differences, plus primary, unique and foreign key drift.
+`formatSchemaComparison` renders the comparison as Markdown. The read-only SDK dialog
+`Compare erwin with database` uses these APIs through a small SDK adapter; it never
+edits the diagram. Authored fixtures for the importer and snapshots live under
+`fixtures/erwin/` at the workspace root.
+
 ## DBML
 
 ```ts

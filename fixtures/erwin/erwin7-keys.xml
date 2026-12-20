@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-authored key scene: composite PK, unique keys, composite FK, and two index groups. -->
+<ERwin FileVersion="7.3.1822" Format="ERwin" xmlns="http://www.ca.com/erwin">
+  <EMX:Model>
+    <Entity id="{E-COUNTRY}" name="Country">
+      <EntityProps>
+        <Name>Country</Name>
+        <Physical_Name>countries</Physical_Name>
+      </EntityProps>
+      <Attribute id="{A-COUNTRY-CODE}" name="Country code">
+        <AttributeProps>
+          <Name>Country code</Name>
+          <Physical_Name>country_code</Physical_Name>
+          <Logical_Data_Type>CHAR(2)</Logical_Data_Type>
+          <Physical_Data_Type>CHAR(2)</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-REGION-CODE}" name="Region code">
+        <AttributeProps>
+          <Name>Region code</Name>
+          <Physical_Name>region_code</Physical_Name>
+          <Logical_Data_Type>CHAR(3)</Logical_Data_Type>
+          <Physical_Data_Type>CHAR(3)</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-COUNTRY-NAME}" name="Country name">
+        <AttributeProps>
+          <Name>Country name</Name>
+          <Physical_Name>country_name</Physical_Name>
+          <Logical_Data_Type>VARCHAR(80)</Logical_Data_Type>
+          <Physical_Data_Type>NVARCHAR(100)</Physical_Data_Type>
+          <Null_Option_Type>0</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Entity id="{E-OFFICE}" name="Office">
+      <EntityProps>
+        <Name>Office</Name>
+        <Physical_Name>offices</Physical_Name>
+      </EntityProps>
+      <Attribute id="{A-OFFICE-ID}" name="Office ID">
+        <AttributeProps>
+          <Name>Office ID</Name>
+          <Physical_Name>office_id</Physical_Name>
+          <Logical_Data_Type>INTEGER</Logical_Data_Type>
+          <Physical_Data_Type>INT</Physical_Data_Type>
+          <Null_Option_Type>1</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-OFFICE-COUNTRY}" name="Office country">
+        <AttributeProps>
+          <Name>Office country</Name>
+          <Physical_Name>country_code</Physical_Name>
+          <Logical_Data_Type>CHAR(2)</Logical_Data_Type>
+          <Physical_Data_Type>CHAR(2)</Physical_Data_Type>
+          <Null_Option_Type>0</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-OFFICE-REGION}" name="Office region">
+        <AttributeProps>
+          <Name>Office region</Name>
+          <Physical_Name>region_code</Physical_Name>
+          <Logical_Data_Type>CHAR(3)</Logical_Data_Type>
+          <Physical_Data_Type>CHAR(3)</Physical_Data_Type>
+          <Null_Option_Type>0</Null_Option_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-OFFICE-CITY}" name="Office city">
+        <AttributeProps>
+          <Name>Office city</Name>
+          <Physical_Name>city_name</Physical_Name>
+          <Logical_Data_Type>VARCHAR(60)</Logical_Data_Type>
+          <Physical_Data_Type>NVARCHAR(80)</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+      <Attribute id="{A-OFFICE-LABEL}" name="Office label">
+        <AttributeProps>
+          <Name>Office label</Name>
+          <Physical_Name>office_label</Physical_Name>
+          <Logical_Data_Type>VARCHAR(30)</Logical_Data_Type>
+          <Physical_Data_Type>VARCHAR(40)</Physical_Data_Type>
+        </AttributeProps>
+      </Attribute>
+    </Entity>
+    <Key_Group id="{K-CN-PK}" name="PK_COUNTRIES">
+      <Key_GroupProps>
+        <Name>PK_COUNTRIES</Name>
+        <Key_Group_Type>PK</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-CN-REGION}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-REGION-CODE}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+          <Key_Group_Member id="{M-CN-COUNTRY}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-COUNTRY-CODE}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+        <Key_Group_Members_Order_Ref_Array>
+          <Key_Group_Members_Order_Ref index="1">{M-CN-COUNTRY}</Key_Group_Members_Order_Ref>
+          <Key_Group_Members_Order_Ref index="2">{M-CN-REGION}</Key_Group_Members_Order_Ref>
+        </Key_Group_Members_Order_Ref_Array>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-OFFICE-PK}" name="PK_OFFICES">
+      <Key_GroupProps>
+        <Name>PK_OFFICES</Name>
+        <Key_Group_Type>PK</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-OFFICE-PK}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-OFFICE-ID}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-AK-NAME}" name="AK_COUNTRIES_NAME">
+      <Key_GroupProps>
+        <Name>AK_COUNTRIES_NAME</Name>
+        <Key_Group_Type>AK</Key_Group_Type>
+        <Is_Unique>true</Is_Unique>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-AK-NAME}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-COUNTRY-NAME}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+          <Key_Group_Member id="{M-AK-REGION}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-REGION-CODE}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-FK-COUNTRY}" name="FK_OFFICES_COUNTRIES">
+      <Key_GroupProps>
+        <Name>FK_OFFICES_COUNTRIES</Name>
+        <Key_Group_Type>FK</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-FK-COUNTRY}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-OFFICE-COUNTRY}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+          <Key_Group_Member id="{M-FK-REGION}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-OFFICE-REGION}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-IE-LABEL}" name="IE_OFFICES_LABEL">
+      <Key_GroupProps>
+        <Name>IE_OFFICES_LABEL</Name>
+        <Key_Group_Type>IE</Key_Group_Type>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-IE-LABEL}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-OFFICE-LABEL}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-IF-CITY}" name="IF1_OFFICES_CITY">
+      <Key_GroupProps>
+        <Name>IF1_OFFICES_CITY</Name>
+        <Key_Group_Type>IF1</Key_Group_Type>
+        <Physical_Name>IX_OFFICES_CITY</Physical_Name>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-IF-CITY}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-OFFICE-CITY}</Attribute_Ref>
+              <Key_Group_Sort_Order>DESC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+          <Key_Group_Member id="{M-IF-LABEL}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-OFFICE-LABEL}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Key_Group id="{K-IF-REGION}" name="IF2_OFFICES_REGION">
+      <Key_GroupProps>
+        <Name>IF2_OFFICES_REGION</Name>
+        <Key_Group_Type>IF2</Key_Group_Type>
+        <Physical_Name>IX_OFFICES_REGION</Physical_Name>
+        <Key_Group_Member_Groups>
+          <Key_Group_Member id="{M-IF-REGION}">
+            <Key_Group_MemberProps>
+              <Attribute_Ref>{A-OFFICE-REGION}</Attribute_Ref>
+              <Key_Group_Sort_Order>ASC</Key_Group_Sort_Order>
+            </Key_Group_MemberProps>
+          </Key_Group_Member>
+        </Key_Group_Member_Groups>
+      </Key_GroupProps>
+    </Key_Group>
+    <Relationship id="{R-OFFICE-COUNTRY}" name="Country hosts Office">
+      <RelationshipProps>
+        <Name>Country hosts Office</Name>
+        <Physical_Name>FK_OFFICES_COUNTRIES</Physical_Name>
+        <Cardinality>-3</Cardinality>
+        <Parent_Entity_Ref>{E-COUNTRY}</Parent_Entity_Ref>
+        <Child_Entity_Ref>{E-OFFICE}</Child_Entity_Ref>
+        <Key_Group_Ref>{K-FK-COUNTRY}</Key_Group_Ref>
+      </RelationshipProps>
+    </Relationship>
+  </EMX:Model>
+</ERwin>

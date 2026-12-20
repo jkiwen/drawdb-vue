@@ -82,6 +82,9 @@ export function runEditorMenu(
     case "file:import-erwin":
       actions.openImport("erwin");
       return true;
+    case "file:compare-erwin":
+      actions.openDialog("erwinCompare");
+      return true;
     case "file:export-png":
       actions.openDialog("imageExport");
       return true;
