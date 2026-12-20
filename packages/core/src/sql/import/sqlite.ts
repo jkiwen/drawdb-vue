@@ -8,6 +8,11 @@ import type {
 import type { Table } from "../../models/table.ts";
 import { canonicalTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
+import {
+  readImportedIndexColumn,
+  readImportedIndexKind,
+  readImportedIndexWhere,
+} from "./index-helpers.ts";
 import type { ASTNode, ImportedDiagramFragment } from "./shared.ts";
 import {
   addPrimaryKeyColumns,
@@ -81,12 +86,13 @@ export function fromSQLite(
         if (table) {
           const index = {
             name: readIndexName(statement.index),
-            unique: statement.index_type === "unique",
-            columns: (statement.index_columns ?? []).map((column: ASTNode) => ({
-              fieldId:
-                table.fields.find((f) => f.name === column.column)?.id ??
-                column.column,
-            })),
+            ...readImportedIndexKind(statement),
+            columns: (statement.index_columns ?? []).map((column: ASTNode) =>
+              readImportedIndexColumn(column, table),
+            ),
+            ...(readImportedIndexWhere(statement)
+              ? { where: readImportedIndexWhere(statement) }
+              : {}),
           };
 
           table.indices = table.indices ?? [];

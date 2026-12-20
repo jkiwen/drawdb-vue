@@ -8,6 +8,11 @@ import type {
 import type { Table } from "../../models/table.ts";
 import { canonicalTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
+import {
+  readImportedIndexKind,
+  readImportedIndexOrder,
+} from "./index-helpers.ts";
+import { RAW_ORACLE_STRING_DEFAULT } from "./oracle-defaults.ts";
 import { buildSQLFromAST } from "./shared.ts";
 import type { ASTNode } from "./shared.ts";
 import {
@@ -109,6 +114,32 @@ export function fromOracleSQL(
   const relationships: Relationship[] = [];
 
   const parseSingleStatement = (statement: ASTNode) => {
+    if (statement.type === "create" && statement.keyword === "index") {
+      const table = tables.find((entry) => entry.name === statement.table?.table);
+      if (!table) return;
+      const index = {
+        name: statement.index,
+        ...readImportedIndexKind(statement),
+        columns: (statement.index_columns ?? []).map((column: ASTNode) => {
+          const order = readImportedIndexOrder(column);
+          const expression = String(column.expression ?? "");
+          return {
+            fieldId: expression
+              ? ""
+              : table.fields.find((field) => field.name === column.column)?.id ??
+                column.column,
+            ...(expression ? { expression } : {}),
+            ...(order ? { order } : {}),
+          };
+        }),
+      };
+      table.indices = table.indices ?? [];
+      table.indices.push(index);
+      table.indices.forEach((entry, position) => {
+        entry.id = position;
+      });
+      return;
+    }
     if (statement.operation !== "create") return;
     if (statement.object !== "table") return;
 
@@ -205,13 +236,15 @@ function parseColumn(
     field.increment = true;
   }
 
-  // A literal default arrives as a scalar expression (`DEFAULT 0` gives the
-  // number 0); anything the parser builds as a node is printed back to SQL the
-  // same way the other dialects store it. String and expression defaults are a
-  // limit of the Oracle grammar: `DEFAULT 'x'` and `DEFAULT SYSDATE` are
-  // rejected by the parser, so such a script fails as a parse error rather
-  // than importing a column without its default (oraclesql.test.ts pins both).
-  if (definition.default?.expr !== undefined) {
+  const rawStringDefault = (
+    definition as unknown as Record<symbol, unknown>
+  )[RAW_ORACLE_STRING_DEFAULT];
+  if (typeof rawStringDefault === "string") {
+    field.default = rawStringDefault;
+  } else if (definition.default?.expr !== undefined) {
+    // Numeric and parser-built expression defaults arrive here. Quoted string
+    // defaults take the raw-value branch above because the Oracle grammar
+    // itself rejects `DEFAULT 'x'`; the parser bridge preserves them.
     const expr: unknown = definition.default.expr;
     field.default =
       typeof expr === "object" && expr !== null

@@ -10,6 +10,12 @@ import type { Table } from "../../models/table.ts";
 import type { CustomType, TypeField } from "../../models/type.ts";
 import { canonicalTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
+import {
+  readImportedIndexColumn,
+  readImportedIndexInclude,
+  readImportedIndexKind,
+  readImportedIndexWhere,
+} from "./index-helpers.ts";
 import type { ASTNode } from "./shared.ts";
 import {
   addPrimaryKeyColumns,
@@ -134,12 +140,16 @@ export function fromPostgres(
         if (table) {
           const index = {
             name: statement.index,
-            unique: statement.index_type === "unique",
-            columns: (statement.index_columns ?? []).map((column: ASTNode) => ({
-              fieldId:
-                table.fields.find((f) => f.name === readColumnRefName(column))
-                  ?.id ?? readColumnRefName(column),
-            })),
+            ...readImportedIndexKind(statement),
+            columns: (statement.index_columns ?? []).map((column: ASTNode) =>
+              readImportedIndexColumn(column, table),
+            ),
+            ...(readImportedIndexWhere(statement)
+              ? { where: readImportedIndexWhere(statement) }
+              : {}),
+            ...(readImportedIndexInclude(statement, table)
+              ? { include: readImportedIndexInclude(statement, table) }
+              : {}),
           };
 
           table.indices = table.indices ?? [];

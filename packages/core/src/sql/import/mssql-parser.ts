@@ -126,13 +126,38 @@ function parseCreateIndex(statement: string): ASTNode | undefined {
   if (!qualified) return undefined;
   rest = qualified.rest;
 
+  const columns = readColumnList(rest);
+  const open = rest.indexOf("(");
+  const inner = open === -1 ? "" : extractBalanced(rest, open);
+  let tail = open === -1 ? rest : rest.slice(open + inner.length + 2);
+
+  let includeColumns: ASTNode[] | undefined;
+  const include = /^\s*INCLUDE\b/i.exec(tail);
+  if (include) {
+    const includeText = tail.slice(include[0].length);
+    const includeOpen = includeText.indexOf("(");
+    if (includeOpen !== -1) {
+      includeColumns = readColumnList(includeText);
+      const includeInner = extractBalanced(includeText, includeOpen);
+      tail = includeText.slice(includeOpen + includeInner.length + 2);
+    }
+  }
+
+  const whereAt = findKeyword(tail, "WHERE");
+  const where =
+    whereAt === -1
+      ? undefined
+      : { type: "raw_expression", value: tail.slice(whereAt + 5).trim() };
+
   return {
     type: "create",
     keyword: "index",
     index: indexName.name,
     index_type: match[1] ? "unique" : null,
     table: { db: qualified.schema ?? null, table: qualified.name },
-    index_columns: readColumnList(rest),
+    index_columns: columns,
+    ...(includeColumns?.length ? { index_include: includeColumns } : {}),
+    ...(where ? { where } : {}),
   };
 }
 
@@ -383,7 +408,17 @@ function readColumnList(text: string): ASTNode[] {
   return splitTopLevel(inner, ",")
     .map((column) => column.trim())
     .filter(Boolean)
-    .map((column) => ({ column: unquote(column.split(/\s+/)[0]) }));
+    .map((column) => {
+      const match = /^(\[[^\]]+\]|"[^"]+"|[A-Za-z_][A-Za-z0-9_]*)(?:\s+(ASC|DESC))?$/i.exec(
+        column,
+      );
+      return match
+        ? {
+            column: unquote(match[1]),
+            ...(match[2] ? { order_by: match[2].toLowerCase() } : {}),
+          }
+        : { column: unquote(column.split(/\s+/)[0]) };
+    });
 }
 
 /** Read a default value expression and the text that follows it. */
