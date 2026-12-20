@@ -377,7 +377,7 @@ result.plan;
   itself only merges the document.
 - **Domains and audit.** `mergeDiagramDomains` merges logical domains with
   conflict decisions. `createImportSession`, `appendImportSession`,
-  `diffSessions`, `countsOf` and `subjectOf` build and compare session history;
+  `diffSessions` and `subjectOf` build and compare session history;
   `cloneDiagram` produces a structural copy for speculative work. The low-level
   `importSQL` / parser entry points remain whole-document compatibility APIs
   and do not run this pipeline (see

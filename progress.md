@@ -1073,4 +1073,17 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
    - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
    - `pnpm test` 退出码 0：177 spec files，`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10949.8034 ms；唯一 skip 仍是既有真实样本缺 expected 项）。本阶段未新增/修改测试，计数与合并后的 P2b 基线一致。
    - 文档校验：对全部改动 Markdown 的相对链接/图片目标检查 45 个（含本记录新增的两条），缺失 0；新增反引号路径/文件名逐项解析，均对应真实仓库文件（仅 `.expected.json` 为说明性后缀，不是路径）；`git diff --check` 退出码 0（仅有既有 CRLF 工作副本提示，无空白错误）。未运行构建与 e2e：本阶段仅文档变更，按任务契约执行 typecheck 与 test，并以分支复审为准。
-   - `git diff --check` 退出码 0（仅有 `mysql.ts` 既有 CRLF 工作副本提示，无空白错误）；临时探针已删除。等待独立复审，不合并 main、不推送。
+
+### P3 复审修订：移除未导出的 `countsOf` 公共 API 声明（t57，2026-12-21，分支 `p3/docs`）
+
+修复复审唯一 finding P3-DOC-01（medium）；保持公开 API 现状，仅在既有 `p3/docs` 分支修订文档并提交，不合并 `main`、不推送。
+
+1. **事实复核**：`packages/core/src/index.ts` 根入口仅具名导出 `appendImportSession`、`createImportSession`、`diffSessions`、`subjectOf`（及类型）；`packages/core/src/import/audit.ts` 的 `countsOf` 只供 `createImportSession` 内部调用，包 `exports` 仅提供根入口与 `./package.json`。对构建产物根入口实测 `countsOf === undefined`。选择不扩大公开 API，也不新增测试或改生产源码。
+2. **修订范围**：`packages/core/README.md` 的 P8「Domains and audit」公共 helper 列表移除 `countsOf`，保留四个可从包根导入的 session helper；`docs/superpowers/plans/2026-10-30-p8-import-wizard.md` 的 Task 5 历史实现记录加注 `countsOf` 是 `import/audit.ts` 的内部 helper、不从 `@drawdb/core` 根入口导出（仅澄清事实，不改实现）；同时把该计划开头的设计稿链接从 `../import-and-merge-design.md`（会解析到不存在的 `docs/superpowers/import-and-merge-design.md`）修为 `../../import-and-merge-design.md`。全仓 Markdown 复核后无其他将 `countsOf` 声明为公共 API 的段落。同时清理上一节 P3 记录末尾误附的一行 t53 `mysql.ts` / 临时探针校验文字（系整理段落顺序时的重复；原句仍保留在 t53 实测门禁下）。
+3. **逐项核校（修订后工作树）**：
+   - 用 TypeScript checker 读取 `packages/core/src/index.ts` 的模块导出：426 个公开名称（含值导出与 type-only），不含 `countsOf`。
+   - 抽取 `packages/core/README.md` 所有 `import { ... } from "@drawdb/core"`：去重后 49 个导入名全部属于上述根导出，缺失 0；全文其余不在根导出中的行内反引号标识符均为字段名、字面量取值、角色或术语，不再有被列为公共 helper 的不可导入函数。
+   - 7 个改动 Markdown（含本计划）的相对链接/图片目标检查 46 个，缺失 0；`countsOf` 的实际定义/调用点、入口具名导出及 package.json 仅根入口的路径均存在且与文字一致，构建产物根入口实测无 `countsOf` 导出。
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - `pnpm test` 退出码 0：177 spec files，`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（修订后两次运行计数一致，最终工作树耗时 10596.2424 ms；唯一 skip 仍是既有真实样本缺 expected 项；本修订未新增或修改测试）。
+   - `git diff --check HEAD^ HEAD` 退出码 0（仅既有 CRLF 工作副本提示，无空白错误）；工作树干净，仅 `p3/docs` 分支变更。

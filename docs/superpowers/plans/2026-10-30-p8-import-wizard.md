@@ -1,7 +1,7 @@
 # P8 — the import wizard, the merge and the audit
 
 **Status:** ✅ 已完成（2026-10-31，分支 master）
-**设计稿：** [`docs/import-and-merge-design.md`](../import-and-merge-design.md)（裁决 Q1/Q2/Q3 已写入 §10）
+**设计稿：** [`docs/import-and-merge-design.md`](../../import-and-merge-design.md)（裁决 Q1/Q2/Q3 已写入 §10）
 
 ## 目标
 
@@ -91,7 +91,7 @@ Task 3 要把 `undecided` 原样带进向导的决策步（未清空则下一步
 ### Task 5（2026-10-31，提交见 git log）
 
 - `ImportCommand` 的签名落成 `ImportCommand(diagram, next, label = "Import")`：`before` 由命令在**执行时**自己快照，而不是由调用方传进来。理由：调用方在 `planImport` 与"用户点执行"之间隔着几步界面，期间图可能已变；构造时快照会让 undo 回到一个从未在屏幕上出现过的状态。整份深拷贝的代价（>500 表约 10–20MB）按计划风险 1 接受。
-- `buildImportSession(...)` 落成 `createImportSession(...)`（配 `countsOf`、`subjectOf`、`diffSessions`、`appendImportSession`）。命名按"从一份 plan 造一份记录"来，`failed` 的会话不带 entries（错误单独在 `error` 里），`aborted` 保留 entries——"看过并放下"本身是决策。
+- `buildImportSession(...)` 落成 `createImportSession(...)`（配 `countsOf`、`subjectOf`、`diffSessions`、`appendImportSession`；其中 `countsOf` 是 `import/audit.ts` 的内部 helper，不从 `@drawdb/core` 根入口导出）。命名按"从一份 plan 造一份记录"来，`failed` 的会话不带 entries（错误单独在 `error` 里），`aborted` 保留 entries——"看过并放下"本身是决策。
 - `ImportSession`/`ImportAuditEntry` 的类型放在 `packages/core/src/models/import-session.ts`，不放 `import/audit.ts`：`models/diagram.ts` 要引用它，而 models 不能反向依赖 import 层。
 - 旧档缺省不是 `[]` 而是**保持 undefined**（`serialize/import.ts` 只在读到合法会话时赋值）：`imports === undefined` 表示"这张图从没被导入过"，比每份文档都带一个空数组更贴近事实，序列化往返测试按此断言。
 - `diffSessions()` 用 `code` 的多重集差，不看 message（同一 code 的文案会随 i18n 变，不该算作"变了"）。
