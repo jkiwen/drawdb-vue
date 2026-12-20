@@ -1,6 +1,6 @@
 # P6 — the app side of the type system, and print
 
-**Status:** ✅ 已交付（2026-10-30，master）— Task 1–6 全部落地（2026-10-30）；Task 5（51 locale）× Task 6（文档）在收尾
+**Status:** ✅ 已交付并收口（2026-10-30，master；2026-12-20 状态校正）— Task 1–6 全部落地；Task 5（51 locale）与 Task 6（文档）均已完成，不再处于收尾。后续 P1e 补齐图级作用域，P2a 补齐首选项与打印增强，见文末「后续交付」。
 **Branch:** master（与最近几轮一致，按任务分批提交）
 **Spec:** `docs/superpowers/specs/2026-10-26-erwin-type-system-design.md` §6.9A / Q7 / Q8 / Q16
 **UI doc:** `docs/designer-ui-redesign-discussion.md` §6.9 / §12.7 之后
@@ -14,10 +14,13 @@ P6 把「类型系统」和「打印」从 SDK 内部的空档变成可用的功
 - **Q16 / §6.9A**：DSM 是「app 独立路由页 + SDK 全屏模态」的同一份界面，从
   工具栏配置组进入；`EditorChromeOptions.onOpenDsm` 是宿主的入口钩子。
 - **Q7**：首选项是独立的对话框，作用域是**应用级**（不是按图）；显示、工具、
-  快捷键、自动保存四类。
-- **Q8**：打印是「内嵌分页预览 + 浏览器打印」，PDF 导出留到后续。
-- **§5 三层作用域**：应用（系统默认）> 工作区（用户覆盖）> 图（按图覆盖）；
-  DSM 编辑的是应用与工作区两层，图的覆盖属 P7 之后。
+  快捷键、自动保存四类。P2a 已接通语言、字号、网格尺寸/显示/吸附的持久化并实时应用，快捷键为只读参考。
+- **Q8**：打印是「内嵌分页预览 + 浏览器打印」，独立 PDF 生成留到后续。P2a
+  已增加画布 1:1 物理 A4 分页与可选逐页水印，并提供 Print / Export PDF 入口，
+  后者通过浏览器打印的 Save-as-PDF 完成，不是独立 PDF 引擎。
+- **§5 三层作用域**：应用（系统默认）> 工作区（用户覆盖）> 图（按图覆盖）。
+  P6 当时 DSM 只编辑应用与工作区两层；P1e（`37134cb`）现已加入 Diagram
+  层，图级覆盖随文档保存，DSM 可切换层、查看来源并只清除本层自有项。
 - **Q1 全局唯一**：域/族/映射的名字全局唯一，撞名拒绝并给出后续动作。
 - **§6.2 诊断**：`DialectDiagnostic` 是类型系统的通道；DSM 保存前先跑
   `validatePhysicalType`，把 error 摆在行内。
@@ -129,10 +132,12 @@ P6 把「类型系统」和「打印」从 SDK 内部的空档变成可用的功
 
 ## 风险与取舍
 
-- **DSM 的数据边界**：P6 只编辑应用与工作区两层，图的覆盖留给后续；所以
-  `TypeScopeSnapshot.diagram` 在 P6 里始终是空对象，DSM 的界面不显示这一层。
-- **打印的保真度**：P6 只做「按阅读顺序分页」，不做画布 1:1 缩放；PDF 导出与
-  打印水印留到后续。
+- **DSM 的数据边界（P6 时）**：P6 当时只编辑应用与工作区两层，图的覆盖留给
+  后续。P1e 已补上文档自有的图级覆盖与 Diagram 层界面；应用/工作区仍由宿主
+  持久化，图的覆盖不污染外层作用域。
+- **打印的保真度**：P6 初版只做「按阅读顺序分页」，不做画布 1:1 缩放。
+  P2a（`06fa7d8`）已增加画布 1:1 物理 A4 分页（跨页表切片裁剪）、保留的
+  版式/水印设置和浏览器打印 PDF 提示；水印不再是缺口，独立 PDF 文件引擎仍未交付。
 - **首选项的快捷键**：P6 只展示当前绑定（只读），自定义键位留给后续——
   改键位要动 `use-hotkeys.ts` 的注册表语义，属于另一个任务。
 
@@ -148,3 +153,18 @@ P6 把「类型系统」和「打印」从 SDK 内部的空档变成可用的功
 - Task 4：`packages/sdk/src/components/Print/`（`print-layout.ts` 8 例、`PrintPreviewDialog.vue` 6 例）；工具栏文件组加「打印预览」「打印」，`DrawDBEditor` 拦截 `file:print-preview`/`file:print` 打开预览。
 - Task 5：`en.json` 585→586 键（`type_system_*` 10、`pref_*` 3、`file_print`/`file_print_preview` 2），50 个 locale 逐一对齐。
 - Task 6：设计文档 §12.8 与 `progress.md` 的「The type system left the editor」。
+
+## 后续交付与状态校正（2026-12-20）
+
+- **Task 5 / Task 6 已收口**：51 个 locale 与文档均已完成；上方 Status 的
+  「在收尾」为历史状态，不再是当前事实。
+- **P1e（合并 `37134cb`）**：新增文档自有 `typeOverrides` 与 Diagram 层；
+  `TypeSystemDialog` 有 Application / Workspace / Diagram 选择、来源标签和
+  仅清除当前层自有覆盖。图级编辑可撤销/重做，不写入 localStorage。
+- **P2a（合并 `06fa7d8`）**：首选项增加语言、字号、网格尺寸/显示/吸附与
+  由同一注册表生成的只读快捷键参考；主题、字体、locale、画布网格/吸附实时
+  生效，自动保存间隔按 500–60000 ms 校验并修复异常存储值。打印增加画布
+  1:1 物理 A4 分页、可选逐页水印（≤120 字符）与 Print / Export PDF 入口。
+- **仍未交付**：快捷键自定义、独立 PDF 引擎、spec §16.4 明确不支持的
+  erwin 能力，以及 §16.5 中尚未实现的未知元素可定位占位增强（当前白名单
+  忽略，不写入图或诊断）；详见根 `README.md` 的「后续与明确边界」。
