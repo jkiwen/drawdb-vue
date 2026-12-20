@@ -1,6 +1,7 @@
 export * from "./models/index.ts";
 export * from "./commands/index.ts";
 export * from "./export/index.ts";
+export * from "./dsl/index.ts";
 export * from "./sql/import/index.ts";
 export * from "./storage/index.ts";
 export * from "./metadata/index.ts";
