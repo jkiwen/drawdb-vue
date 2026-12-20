@@ -30,6 +30,12 @@ async function addTables(page: import("@playwright/test").Page, count: number) {
   }
   await page.getByTestId("canvas").click({ position: { x: 4, y: 4 } });
   await page.getByTestId("toolbar-layout-grid").click();
+  // A diagram of more than 50 tables asks for confirmation before laying out
+  // the whole canvas; accept it so the mask is gone before using the toolbar.
+  const confirmation = page.getByTestId("layout-confirm");
+  await expect(confirmation).toBeVisible();
+  await page.getByTestId("layout-confirm-apply").click();
+  await expect(confirmation).toBeHidden();
   // The canvas followed the tables as they were created; it goes back to the
   // origin so that the drawing is measured from there.
   await page.getByTestId("toolbar-zoom-reset").click();
