@@ -10,8 +10,49 @@ packages follow [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
+This line records the work landed after `0.2.0`, starting from the erwin snapshot
+comparison baseline `11db598` and continuing through the P0–P3 TODO closure on
+top of the P2b merge `06bd518`. It is documentation-complete but not yet published
+or versioned as a release.
+
 ### @drawdb/core
 
+- Type materialization and inline policies (`materialization`, `provenance` and
+  `MATERIALIZATION_CAPABILITIES`): inline by default, imported PostgreSQL enums
+  and composite types defaulting to native materialization, explicit policy
+  always winning, and PostgreSQL as the only native materialization target
+  with consistent fallback and `MATERIALIZATION_UNSUPPORTED` lint diagnostics.
+  Enums, composite types and domains render in all seven exporters, including
+  unreferenced declarations; composite dependencies are ordered topologically,
+  cycles are rejected, and composite field parameters and PostgreSQL import
+  provenance are preserved.
+- The seven SQL exporters now share a dialect adapter covering type spelling,
+  defaults, constraints, auto-increment, comments, identifier quoting and index
+  capabilities. `SQL_DIALECT_CAPABILITIES` drives native or fallback rendering
+  for access methods, expression keys, included columns, predicates and sort
+  order with `INDEX_*_UNSUPPORTED` diagnostics. Index comments survive round
+  trips; PostgreSQL BRIN, SQL Server `INCLUDE`/filters, Oracle expressions,
+  quoted literals and defaults are restored. MySQL/MariaDB drop the impossible
+  `UNIQUE` modifier from FULLTEXT/SPATIAL indexes with an
+  `INDEX_UNIQUE_UNSUPPORTED` warning, preserving a valid non-unique index
+  instead of emitting invalid DDL.
+- Dialect-aware SQL string handling preserves backslashes and protected
+  literals during dialect rewrites. PostgreSQL/SQLite standard strings are
+  bridged through the third-party parser without changing bytes, PostgreSQL
+  `E''` strings keep their semantics, Oracle string defaults round-trip, and
+  string literals/comments containing dialect keywords are no longer rewritten.
+- The versioned `drawdb-dsl` v1 document and pipeline: `exportDsl`,
+  `importDsl`, `importDslWithScope`, `generateSql` and structured diagnostics.
+  The DSL preserves type scope, logical and physical layers, types, domains,
+  indexes, views and metadata, with recursive shape validation that rejects
+  malformed input using `ImportError` codes and precise paths. Runtime areas
+  are read before legacy `subjectAreas`. Legacy `exportSQL` / `renderSql` paths
+  keep their tolerant runtime index-type handling while public DSL imports stay
+  strict.
+- Diagram-owned `typeOverrides.families` and domains are serialized in Diagram
+  JSON with validated import (`json.invalid_shape` on malformed values),
+  overridden by DSL layers only when present and restored by undo/redo without
+  leaking into host-wide persisted scope.
 - ERWin 7 XML Standard File import through `importErwinXml` / `readErwinDocument`:
   logical and physical names, domain type resolution, keys, indexes, foreign keys
   and tolerant reports for skipped or asymmetric content. Nine authored fixtures
@@ -22,6 +63,8 @@ packages follow [semantic versioning](https://semver.org/).
   `snapshotOfErwinDocument`, `snapshotFromColumnRows`, `snapshotFromDescribeText`,
   `mergeSnapshots`, `compareSchemaSnapshots`, `canonicalType` and
   `formatSchemaComparison`, with type aliases and configurable name/type/key checks.
+  This API baseline is commit `11db598`; the later P2b work hardened its
+  declaration round-trip and SDK integration.
 - Schema snapshots now include relationship-backed foreign keys and normalize
   Oracle aliases. The SQL readers restore exported quoted identifiers, supported
   cross-dialect types, empty tables, Oracle foreign-key alterations and Generic
@@ -47,6 +90,27 @@ packages follow [semantic versioning](https://semver.org/).
 
 ### @drawdb/vue-sdk
 
+- Editor UI completion (P1d): a table-wide physical-column fold in the paired
+  field editor; a dedicated field detail panel editing logical and physical
+  halves without rewriting each other, with draft validation and localized
+  errors for logical type parameters; a bottom panel capped at half the
+  viewport height that re-clamps on resize; a real Trace tab (count, last,
+  total, average, max; gated by `chrome.devMode`); a real event Log tab for
+  commands, undo/redo, save and import/export; and a 36px collapsed outline rail
+  with category buttons and dismissible outline overlays. New strings are
+  translated in all 51 locales.
+- Three-level type-system scope (P1e): the Type System dialog selects
+  Application, Workspace or Diagram, shows the effective value and its origin
+  in every mapping/domain cell, and clears only overrides owned by the selected
+  layer. Diagram-level mappings and domains are edited through undoable
+  document commands and stay out of localStorage; switching diagrams clears
+  the previous diagram's scope.
+- Print preview keeps reading-order flow pages and adds canvas 1:1 physical A4
+  pagination with clipped slices for tables crossing page boundaries,
+  persisted layout and optional per-page watermark (trimmed, at most 120
+  characters), plus Print and Export PDF entries using browser print with a
+  Save-as-PDF hint. Collapsed tables print header-only in both flow and canvas
+  layouts. No runtime dependency was added.
 - `File → Compare erwin with database` opens a read-only dialog that compares an
   erwin XML model with SQL DDL for the current dialect or a DBX table-description
   snapshot. It reports invalid inputs with stable messages, clears stale results when
@@ -65,6 +129,35 @@ packages follow [semantic versioning](https://semver.org/).
   an automatic arrangement of a hundred tables is expensive to undo by hand.
 - The field overview of a table is a button: it opens the issues tab on the
   diagnostics of that table, the same way the validate command does.
+
+### drawdb-vue-app
+
+- Preferences now expose language, font size, grid size, grid visibility, grid
+  snap and a read-only shortcut reference generated from the same registry the
+  editor uses. Persisted language, typography, grid/snap/size and theme reach
+  the mounted editor live; `defaultDatabase`, reactive auto-save and its
+  interval flow from host options into the editor.
+- Auto-save interval validation (`AUTO_SAVE_INTERVAL_MIN = 500`,
+  `AUTO_SAVE_INTERVAL_MAX = 60000`, default 5000 ms) is shared by settings,
+  the preferences input and the timer: invalid persisted values are healed on
+  startup, update/reset normalize, and invalid form input restores the
+  effective value.
+- Print layout and watermark preferences persist through the SDK settings
+  store. Home and app labels use the existing translation keys, including the
+  localized fallback title; eleven new user-facing strings and
+  `untitled_diagram` are translated in all 51 locales.
+
+### The workspace
+
+- P0 restored the test gate: the Node TypeScript resolver maps bare
+  `naive-ui` imports to the test mock (including `darkTheme`/`lightTheme`), so
+  the full suite runs again without changing application code or weakening
+  tests. The Playwright performance helper explicitly confirms and applies the
+  >50-table layout-confirmation dialog before resetting zoom, keeping all 100
+  tables and the performance budgets intact.
+- P3 synchronized this changelog, the README documentation index and closed
+  TODO, the core API reference, the P5/P6 plan status and the final
+  `progress.md` ledger with verified implementation and gate results.
 
 ## 0.2.0
 

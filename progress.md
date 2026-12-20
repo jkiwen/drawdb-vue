@@ -1055,3 +1055,35 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
    - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build --force` 退出码 0：4 successful / 4 total，0 cached，73.89s。
    - 构建后 `pnpm test` 退出码 0、计数一致（1788 tests / 264 suites / 1787 pass / 1 skipped，10720.2806 ms）。
    - `pnpm e2e` 退出码 0：Chromium 57 passed（1.3m），无 failed / flaky / skipped。
+
+### P3 文档同步与待办清单收口（t26，2026-12-21，分支 `p3/docs`）
+
+从已合并 P2b 的最新 `main`（`06bd518`）切出 `p3/docs`，仅改文档，不改运行时代码、测试或依赖，不合并回 `main`、不推送。逐阶段核对提交历史、实现导出、既有任务报告、待办清单与计划，完成以下收口。
+
+1. **README 文档索引与能力清单**：索引补齐 SDK 设计与视觉一致性计划、ERwin 类型系统与 DSL 设计/计划、[import-and-merge-design.md](docs/import-and-merge-design.md)、[erwin-analysis.md](docs/erwin-analysis.md)，以及本清单对应的 P0–P8 任务报告和原生导入向导、ERwin 比对报告；所有引用均以仓库内真实路径为准。能力清单已登记跨 51 个 locale 的组织/工作区类型作用域、内置与导入类型、逻辑域、字段分支策略与七方言物化回退、PostgreSQL 原生枚举/复合类型、DSL 文档 v1、P1e 的图级映射与折叠表、erwin 只读导入/快照/迁移审计报告、P6 App 首选项与浅色/深色/跟随系统、P7 告警归档、P8 校验/规划/应用/导入会话；明确列出 P8b 的七方言结构比对与通用 DDL 注释修复，不把 P8b 误写成整图合并。明确区分「快速设备报告」与浏览器打印、只读导入与可编辑回写，以及 P5 完成边界。
+2. **README 待办清单逐项收口**：已完成项全部勾选；R15 改为折叠表隐藏物理列/控件但保留逻辑字段编辑；trace 指标改为实际的计数、最近/总计/平均/最大、最多 1000 个采样以及命令/画布/保存/导入导出计时；新增记录「仅快捷键自定义」为后续能力。待办只保留真正未交付项：
+   - 用户自定义快捷键（替换既有绑定仍待实现；禁用键已有持久化）。
+   - 类型系统设计 §16.4 的显式非目标/不支持范围：`.erwin` 二进制、宏/命名、用户自定义属性（UDP）、Volumetrics、Business Terms/Glossary，以及不提供 ERwin 格式导出；§16.5 的版块占位增强继续不作为已实现功能，导入器沿用白名单忽略未知扩展，仅对已识别但无法归一化的内容给出跳过/标记提示。
+   - 独立 PDF 引擎：P2a 交付的是打印预览、浏览器打印与 1:1 A4 分页/水印，仅提示「另存为 PDF」，不声称生成 PDF 字节。
+   - 不将已明确记录的既有边界（不计划补的 P8b 兼容、真实样本 `DEVSV_MessageCenter.xml` 未附参考的已知 fixture 覆盖）伪装成待实现承诺；P8b 选择输入兼容，保留宿主整图替换与 stopPropagation 的设计说明，没有为向导擅改该契约。
+3. **`packages/core/README.md` 公共 API 文档**：新增类型系统（作用域模型、内置族/域、`emptyTypeScope`、`registerDomain`、`updateFamilyMapping`、`scopeWithDiagram`、`resolveType`、`resolveMaterialization`、`MATERIALIZATION_CAPABILITIES` 与优先级/回退/限制）、版本化 DSL（`DRAWDB_DSL_FORMAT`/`VERSION`、`exportDsl`、`importDsl`/`importDslWithScope`、`generateSql`、`ImportError` 与结构校验/不透明扩展边界）、只读 ERwin 读取与快照（`parseXml`、`readErwinVersion`、`readErwinDocument`、`importErwinXml`、`snapshotOfErwinDocument`、父子方向、注释投影、方言/忽略项边界、fixtures），并补齐 P8 校验/规划/应用/审计 API 及整图替换语义。同步校准 `Diagram.subjectAreas`/`areas`、可选元数据与 DSL 运行时字段名，示例中的导出名、字段名和选项均对照源码核对。
+4. **`CHANGELOG.md` Unreleased**：以 `11db598` 为上游基线补记本交付全部阶段变更，按 workspace、`@drawdb/core`、`@drawdb/vue-sdk`、`drawdb-vue-app` 分组。最终事实校对收紧了易过宽的措辞：导入的 PostgreSQL 枚举/复合类型默认物化（并非一切导入定义）；MySQL/MariaDB 对 FULLTEXT/SPATIAL 索引仅移除不可能的 `UNIQUE` 并保留有效非唯一索引且有 `INDEX_UNIQUE_UNSUPPORTED` 告警；SQL 字符串修复限定为方言改写过程保护字面量/注释，PG E'' 语义、Oracle 默认值往返分别如实描述。
+5. **计划状态漂移修正**：`docs/superpowers/plans/2026-10-28-sdk-ui-redesign-p5.md`（原第 234 行附近）把 P5 残留项更新为已关闭状态，只保留真正后续项，并补充与交付证据一致的完成记录；`docs/superpowers/plans/2026-10-30-p6-app-integration.md` 将状态改为已交付关闭，校正 P2a 落地的首选项、Q7 字体/语言/网格接线证据、Q8 的打印/PDF 实际边界，并更新不再适用的阶段依赖/待办描述。未改写历史计划正文作为当时记录，只明确标注状态与交付后结论。
+6. **最终核验（本次工作树）**：
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - `pnpm test` 退出码 0：177 spec files，`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（10949.8034 ms；唯一 skip 仍是既有真实样本缺 expected 项）。本阶段未新增/修改测试，计数与合并后的 P2b 基线一致。
+   - 文档校验：对全部改动 Markdown 的相对链接/图片目标检查 45 个（含本记录新增的两条），缺失 0；新增反引号路径/文件名逐项解析，均对应真实仓库文件（仅 `.expected.json` 为说明性后缀，不是路径）；`git diff --check` 退出码 0（仅有既有 CRLF 工作副本提示，无空白错误）。未运行构建与 e2e：本阶段仅文档变更，按任务契约执行 typecheck 与 test，并以分支复审为准。
+
+### P3 复审修订：移除未导出的 `countsOf` 公共 API 声明（t57，2026-12-21，分支 `p3/docs`）
+
+修复复审唯一 finding P3-DOC-01（medium）；保持公开 API 现状，仅在既有 `p3/docs` 分支修订文档并提交，不合并 `main`、不推送。
+
+1. **事实复核**：`packages/core/src/index.ts` 根入口仅具名导出 `appendImportSession`、`createImportSession`、`diffSessions`、`subjectOf`（及类型）；`packages/core/src/import/audit.ts` 的 `countsOf` 只供 `createImportSession` 内部调用，包 `exports` 仅提供根入口与 `./package.json`。对构建产物根入口实测 `countsOf === undefined`。选择不扩大公开 API，也不新增测试或改生产源码。
+2. **修订范围**：`packages/core/README.md` 的 P8「Domains and audit」公共 helper 列表移除 `countsOf`，保留四个可从包根导入的 session helper；`docs/superpowers/plans/2026-10-30-p8-import-wizard.md` 的 Task 5 历史实现记录加注 `countsOf` 是 `import/audit.ts` 的内部 helper、不从 `@drawdb/core` 根入口导出（仅澄清事实，不改实现）；同时把该计划开头的设计稿链接从 `../import-and-merge-design.md`（会解析到不存在的 `docs/superpowers/import-and-merge-design.md`）修为 `../../import-and-merge-design.md`。全仓 Markdown 复核后无其他将 `countsOf` 声明为公共 API 的段落。同时清理上一节 P3 记录末尾误附的一行 t53 `mysql.ts` / 临时探针校验文字（系整理段落顺序时的重复；原句仍保留在 t53 实测门禁下）。
+3. **逐项核校（修订后工作树）**：
+   - 用 TypeScript checker 读取 `packages/core/src/index.ts` 的模块导出：426 个公开名称（含值导出与 type-only），不含 `countsOf`。
+   - 抽取 `packages/core/README.md` 所有 `import { ... } from "@drawdb/core"`：去重后 49 个导入名全部属于上述根导出，缺失 0；全文其余不在根导出中的行内反引号标识符均为字段名、字面量取值、角色或术语，不再有被列为公共 helper 的不可导入函数。
+   - 7 个改动 Markdown（含本计划）的相对链接/图片目标检查 46 个，缺失 0；`countsOf` 的实际定义/调用点、入口具名导出及 package.json 仅根入口的路径均存在且与文字一致，构建产物根入口实测无 `countsOf` 导出。
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - `pnpm test` 退出码 0：177 spec files，`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（修订后两次运行计数一致，最终工作树耗时 10596.2424 ms；唯一 skip 仍是既有真实样本缺 expected 项；本修订未新增或修改测试）。
+   - `git diff --check HEAD^ HEAD` 退出码 0（仅既有 CRLF 工作副本提示，无空白错误）；工作树干净，仅 `p3/docs` 分支变更。
