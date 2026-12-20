@@ -11,6 +11,7 @@ import type { Relationship } from "../models/relationship.ts";
 import type { Table } from "../models/table.ts";
 import type { CustomType } from "../models/type.ts";
 import type { View } from "../models/view.ts";
+import { readTypeOverrides } from "./type-overrides.ts";
 import { ImportError } from "./types.ts";
 
 export interface ImportDiagramJsonOptions {
@@ -173,6 +174,8 @@ export function importDiagramJson(
 
   const domains = property(record, "domains");
   if (Array.isArray(domains)) diagram.domains = domains as Diagram["domains"];
+  const typeOverrides = readTypeOverrides(property(record, "typeOverrides"));
+  if (typeOverrides !== undefined) diagram.typeOverrides = typeOverrides;
   const imports = property(record, "imports");
   if (Array.isArray(imports)) {
     const sessions = imports.filter(
