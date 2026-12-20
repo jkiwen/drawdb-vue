@@ -1,13 +1,13 @@
 import type { Diagram } from "../models/diagram.ts";
-import { toGeneric } from "./generic.ts";
-import { toMariadb } from "./mariadb.ts";
-import { toMssql } from "./mssql.ts";
-import { toMySQL } from "./mysql.ts";
-import { toOracleSql } from "./oraclesql.ts";
-import { toPostgres } from "./postgres.ts";
-import { toSqlite } from "./sqlite.ts";
+import {
+  renderSql,
+  reportSqlDiagnostics,
+  type SqlExportOptions,
+  type SqlExportResult,
+} from "./dialect-adapter.ts";
 
 export * from "./dialect-meta.ts";
+export * from "./dialect-adapter.ts";
 export * from "./shared.ts";
 export * from "./views.ts";
 export * from "./mysql.ts";
@@ -27,31 +27,24 @@ export type SQLDialect =
   | "oraclesql"
   | "generic";
 
-export function exportSQL(diagram: Diagram): string {
-  const sql = schemaSQL(diagram);
+/**
+ * Export SQL and surface every capability fallback as a structured diagnostic.
+ * Use `exportSQL` when only the SQL text is needed.
+ */
+export function exportSQLWithDiagnostics(
+  diagram: Diagram,
+  options?: SqlExportOptions,
+): SqlExportResult {
+  const result = renderSql(diagram);
+  reportSqlDiagnostics(result.diagnostics, options);
   const header = diagram.sqlHeader?.trim();
-  return header ? `${header}\n\n${sql}` : sql;
+  return {
+    sql: header ? `${header}\n\n${result.sql}` : result.sql,
+    diagnostics: result.diagnostics,
+  };
 }
 
-function schemaSQL(diagram: Diagram): string {
-  switch (diagram.database) {
-    case "mysql":
-      return toMySQL(diagram);
-    case "postgres":
-      return toPostgres(diagram);
-    case "sqlite":
-      return toSqlite(diagram);
-    case "mariadb":
-      return toMariadb(diagram);
-    case "mssql":
-      return toMssql(diagram);
-    case "oraclesql":
-      return toOracleSql(diagram);
-    case "generic":
-      return toGeneric(diagram);
-    default:
-      throw new Error(
-        `SQL export for database "${diagram.database}" is not yet implemented.`,
-      );
-  }
+/** Export SQL text. Dialect index fallback diagnostics go to `options`. */
+export function exportSQL(diagram: Diagram, options?: SqlExportOptions): string {
+  return exportSQLWithDiagnostics(diagram, options).sql;
 }

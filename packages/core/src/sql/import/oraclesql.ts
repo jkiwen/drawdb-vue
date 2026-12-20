@@ -8,6 +8,10 @@ import type {
 import type { Table } from "../../models/table.ts";
 import { canonicalTypeName } from "../../types/registry.ts";
 import { createId } from "../../utils/id.ts";
+import {
+  readImportedIndexKind,
+  readImportedIndexOrder,
+} from "./index-helpers.ts";
 import { buildSQLFromAST } from "./shared.ts";
 import type { ASTNode } from "./shared.ts";
 import {
@@ -109,6 +113,32 @@ export function fromOracleSQL(
   const relationships: Relationship[] = [];
 
   const parseSingleStatement = (statement: ASTNode) => {
+    if (statement.type === "create" && statement.keyword === "index") {
+      const table = tables.find((entry) => entry.name === statement.table?.table);
+      if (!table) return;
+      const index = {
+        name: statement.index,
+        ...readImportedIndexKind(statement),
+        columns: (statement.index_columns ?? []).map((column: ASTNode) => {
+          const order = readImportedIndexOrder(column);
+          const expression = String(column.expression ?? "");
+          return {
+            fieldId: expression
+              ? ""
+              : table.fields.find((field) => field.name === column.column)?.id ??
+                column.column,
+            ...(expression ? { expression } : {}),
+            ...(order ? { order } : {}),
+          };
+        }),
+      };
+      table.indices = table.indices ?? [];
+      table.indices.push(index);
+      table.indices.forEach((entry, position) => {
+        entry.id = position;
+      });
+      return;
+    }
     if (statement.operation !== "create") return;
     if (statement.object !== "table") return;
 
