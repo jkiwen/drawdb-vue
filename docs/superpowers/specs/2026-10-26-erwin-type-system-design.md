@@ -1502,6 +1502,15 @@ DSL 描述至少包含：
 | **第二步（另立任务）** | 抽出方言 SQL 适配层（约束/自增/注释/引号），消除 7 处重复 | 纯内部重构，需独立验证与独立回归 |
 | **第三步（后续演进）** | 落地"元数据导出器 → DSL"与"DSL → 方言生成器"的完整拆分 | 依赖前两步完成 |
 
+> **落地记录（2026-12-20，分支 `p1c/export-dsl`）**：第三步的 core 层已交付，
+> 公开文档见 [`docs/export-dsl.md`](../../export-dsl.md)。`exportDsl` 产出
+> `format: "drawdb-dsl"`、`version: 1` 的纯 JSON 元数据文档（逻辑/物理层、关系、键与索引、
+> 类型体系、集合、三层作用域与文档信息）；`importDslWithScope` 保留外层作用域并可无损回导，
+> `generateSql` 消费文档与目标方言配置输出 SQL 与结构化诊断，`renderSql`/`exportSQL`/
+> 各 `to*` 已统一经过该通路。七方言生成、JSON 线往返、错误结构与既有输出兼容性由
+> `packages/core/src/dsl/dsl-export.test.ts` 回归。本节保留为设计史；SDK/App 的 DSL UI
+> 接入不在该分支范围。
+
 ### 9.4 第一步的附带清理
 
 1. `export/generic.ts:12-74` 的手写 `genericMetadata` 与

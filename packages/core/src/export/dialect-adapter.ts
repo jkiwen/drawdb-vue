@@ -889,10 +889,11 @@ function renderGeneric(diagram: Diagram, report: ReportIndex): string {
 }
 
 /**
- * Render a diagram with one dialect adapter and return both SQL and every
- * fallback diagnostic raised while rendering its indexes.
+ * Low-level physical renderer used by the DSL generator after it has hydrated
+ * document metadata. Public `renderSql` lives in `dsl/generator.ts` and always
+ * traverses the metadata exporter and DSL first.
  */
-export function renderSql(
+export function renderSqlBody(
   diagram: Diagram,
   dialect: DatabaseType = diagram.database,
 ): SqlExportResult {

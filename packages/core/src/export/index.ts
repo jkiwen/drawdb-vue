@@ -1,10 +1,10 @@
 import type { Diagram } from "../models/diagram.ts";
-import {
-  renderSql,
-  reportSqlDiagnostics,
-  type SqlExportOptions,
-  type SqlExportResult,
-} from "./dialect-adapter.ts";
+import { reportSqlDiagnostics } from "./dialect-adapter.ts";
+import { renderSql } from "../dsl/generator.ts";
+import type {
+  SqlExportOptions,
+  SqlExportResult,
+} from "../dsl/generator.ts";
 
 export * from "./dialect-meta.ts";
 export * from "./dialect-adapter.ts";
@@ -17,6 +17,8 @@ export * from "./sqlite.ts";
 export * from "./mssql.ts";
 export * from "./oraclesql.ts";
 export * from "./generic.ts";
+export { generateSql, renderSql } from "../dsl/generator.ts";
+export type { GenerateSqlOptions } from "../dsl/generator.ts";
 
 export type SQLDialect =
   | "mysql"

@@ -3,7 +3,7 @@ import {
   renderSql,
   reportSqlDiagnostics,
   type SqlExportOptions,
-} from "./dialect-adapter.ts";
+} from "../dsl/generator.ts";
 
 /** Export MariaDB DDL through the shared dialect adapter. */
 export function toMariadb(
