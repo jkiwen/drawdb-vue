@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Alternativ nøkkel",
   "edit_panel_required": "Påkrevet",
   "edit_panel_values_hint": "Kommaseparerte verdier",
-  "edit_panel_source": "Kilde"
+  "edit_panel_source": "Kilde",
+  "edit_panel_param_invalid": "Skriv inn et ikke-negativt heltall innenfor de tillatte grensene."
 }

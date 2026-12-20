@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "ಪರ್ಯಾಯ ಕೀಲಿ",
   "edit_panel_required": "ಅಗತ್ಯವಿದೆ",
   "edit_panel_values_hint": "ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿದ ಮೌಲ್ಯಗಳು",
-  "edit_panel_source": "ಮೂಲ"
+  "edit_panel_source": "ಮೂಲ",
+  "edit_panel_param_invalid": "შეიყვანეთ არაუარყოფითი მთელი რიცხვი დაშვებულ ფარგლებში."
 }

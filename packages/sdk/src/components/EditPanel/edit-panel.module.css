@@ -281,6 +281,10 @@
 .error {
   color: var(--ddb-error, #ff7a7a);
 }
+.field-error {
+  font-size: 11px;
+  line-height: 1.35;
+}
 
 .readonly-value {
   padding: 3px 6px;

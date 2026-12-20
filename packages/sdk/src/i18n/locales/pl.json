@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Klucz alternatywny",
   "edit_panel_required": "Wymagane",
   "edit_panel_values_hint": "Wartości oddzielone przecinkami",
-  "edit_panel_source": "Źródło"
+  "edit_panel_source": "Źródło",
+  "edit_panel_param_invalid": "Wprowadź nieujemną liczbę całkowitą w dozwolonym zakresie."
 }

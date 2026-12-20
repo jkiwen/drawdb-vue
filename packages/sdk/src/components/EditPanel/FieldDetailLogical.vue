@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, reactive, watch } from "vue";
 import {
   BUILTIN_FAMILIES,
   findDomainInScope,
@@ -81,9 +81,37 @@ const familyOptions = computed(() =>
 );
 const params = computed<ParamSpec[]>(() => family.value?.params ?? []);
 
+// Parameter inputs keep a local draft while the user types. The committed
+// value stays in the diagram store until `change` proves the draft valid.
+const paramDrafts = reactive<Record<string, string>>({});
+const paramErrors = reactive<Record<string, string>>({});
+
 function paramValue(key: TypeParamKey): string {
   const value = props.attribute.params?.[key];
   return value === undefined ? "" : String(value);
+}
+
+/** Re-seeds every local draft and clears errors from the committed attribute. */
+function resetParamDrafts(): void {
+  for (const key of Object.keys(paramErrors)) delete paramErrors[key];
+  for (const spec of params.value) paramDrafts[spec.key] = paramValue(spec.key);
+}
+
+// Switching field, type family, domain or a committed override makes the
+// previous drafts obsolete; the inputs must show the new model value.
+watch(
+  () => [props.attribute.id, props.attribute.params, family.value?.id, domain.value?.id],
+  resetParamDrafts,
+  { immediate: true },
+);
+
+function paramDraft(key: TypeParamKey): string {
+  return paramDrafts[key] ?? paramValue(key);
+}
+
+function onParamInput(key: TypeParamKey, event: Event): void {
+  paramDrafts[key] = (event.target as HTMLInputElement).value;
+  delete paramErrors[key];
 }
 
 function paramPlaceholder(spec: ParamSpec): string {
@@ -117,17 +145,35 @@ function onType(event: Event): void {
 }
 
 function onParam(key: TypeParamKey, spec: ParamSpec, event: Event): void {
-  const raw = (event.target as HTMLInputElement).value.trim();
+  const input = event.target as HTMLInputElement;
+  const raw = input.value.trim();
   if (raw === "") {
     commitLogicalParam(store, props.table, props.attribute.id, key, undefined);
+    paramDrafts[key] = "";
+    delete paramErrors[key];
+    input.value = "";
     return;
   }
   const value = Number(raw);
   // Lengths and precisions are whole, non-negative counts (spec §3.2).
-  if (!Number.isInteger(value) || value < 0) return;
-  if (spec.min !== undefined && value < spec.min) return;
-  if (spec.max !== undefined && value > spec.max) return;
+  if (
+    !Number.isInteger(value) ||
+    value < 0 ||
+    (spec.min !== undefined && value < spec.min) ||
+    (spec.max !== undefined && value > spec.max)
+  ) {
+    // Never leave an unsaved draft on screen: restore the committed value
+    // and explain why the input was rejected instead of dropping it silently.
+    const committed = paramValue(key);
+    paramDrafts[key] = committed;
+    input.value = committed;
+    paramErrors[key] = t("edit_panel_param_invalid");
+    return;
+  }
   commitLogicalParam(store, props.table, props.attribute.id, key, value);
+  paramDrafts[key] = String(value);
+  delete paramErrors[key];
+  input.value = String(value);
 }
 
 function onKeyRole(event: Event): void {
@@ -181,13 +227,24 @@ function onValues(event: Event): void {
         <input
           :class="styles['input']"
           type="number"
-          :min="spec.min"
+          :min="Math.max(0, spec.min ?? 0)"
           :max="spec.max"
+          step="1"
           :placeholder="paramPlaceholder(spec)"
+          :aria-invalid="paramErrors[spec.key] ? 'true' : undefined"
+          :aria-describedby="paramErrors[spec.key] ? `field-detail-param-error-${spec.key}` : undefined"
           :data-testid="`field-detail-param-${spec.key}`"
-          :value="paramValue(spec.key)"
+          :value="paramDraft(spec.key)"
+          @input="onParamInput(spec.key, $event)"
           @change="onParam(spec.key, spec, $event)"
         />
+        <span
+          v-if="paramErrors[spec.key]"
+          :id="`field-detail-param-error-${spec.key}`"
+          :class="[styles['error'], styles['field-error']]"
+          role="alert"
+          :data-testid="`field-detail-param-error-${spec.key}`"
+        >{{ paramErrors[spec.key] }}</span>
       </label>
     </div>
     <label :class="styles['field']">

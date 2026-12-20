@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Alternativní klíč",
   "edit_panel_required": "Povinné",
   "edit_panel_values_hint": "Hodnoty oddělené čárkami",
-  "edit_panel_source": "Zdroj"
+  "edit_panel_source": "Zdroj",
+  "edit_panel_param_invalid": "Zadejte nezáporné celé číslo v povoleném rozsahu."
 }

@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Alternatif anahtar",
   "edit_panel_required": "Gerekli",
   "edit_panel_values_hint": "Virgülle ayrılmış değerler",
-  "edit_panel_source": "Kaynak"
+  "edit_panel_source": "Kaynak",
+  "edit_panel_param_invalid": "İzin verilen sınırlar içinde negatif olmayan bir tam sayı girin."
 }

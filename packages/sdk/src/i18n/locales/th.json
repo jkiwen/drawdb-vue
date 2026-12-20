@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "คีย์ทางเลือก",
   "edit_panel_required": "จำเป็น",
   "edit_panel_values_hint": "ค่าคั่นด้วยจุลภาค",
-  "edit_panel_source": "แหล่งที่มา"
+  "edit_panel_source": "แหล่งที่มา",
+  "edit_panel_param_invalid": "ป้อนจำนวนเต็มที่ไม่เป็นลบภายในขีดจำกัดที่อนุญาต"
 }

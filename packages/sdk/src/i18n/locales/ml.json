@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "ബദൽ കീ",
   "edit_panel_required": "നിർബന്ധമാണ്",
   "edit_panel_values_hint": "കോമയാൽ വേർതിരിച്ച മൂല്യങ്ങൾ",
-  "edit_panel_source": "ഉറവിടം"
+  "edit_panel_source": "ഉറവിടം",
+  "edit_panel_param_invalid": "അനുവദനീയമായ പരിധിക്കുള്ളിൽ നെഗറ്റീവ് അല്ലാത്ത ഒരു പൂർണ്ണസംഖ്യ നൽകുക."
 }

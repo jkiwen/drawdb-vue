@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Khóa thay thế",
   "edit_panel_required": "Bắt buộc",
   "edit_panel_values_hint": "Giá trị phân tách bằng dấu phẩy",
-  "edit_panel_source": "Nguồn"
+  "edit_panel_source": "Nguồn",
+  "edit_panel_param_invalid": "Nhập số nguyên không âm trong giới hạn cho phép."
 }

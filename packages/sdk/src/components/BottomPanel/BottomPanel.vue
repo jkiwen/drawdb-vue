@@ -77,6 +77,17 @@ watch(errorCount, (next, previous) => {
   }
 });
 
+// Ruling Q14: the developer-only trace tab is gated at both ends. When the
+// host leaves developer mode while trace is active, fall back to the default
+// issues tab; re-entering developer mode never restores the hidden trace tab.
+watch(
+  () => props.devMode,
+  (enabled) => {
+    if (!enabled && panel.activeTab.value === "trace") panel.setTab("issues");
+  },
+  { immediate: true, flush: "sync" },
+);
+
 // An explicit validation (the host calls openIssuesTab, which sets the ui
 // activeTab to "issues") is user intent, not an error arriving: the panel
 // expands on the issues tab. This is the validate flow the side panel used
@@ -194,7 +205,7 @@ watch(
       <AlertsTab v-if="panel.activeTab.value === 'issues'" />
       <LogTab v-else-if="panel.activeTab.value === 'log'" />
       <HistoryTab v-else-if="panel.activeTab.value === 'history'" />
-      <TraceTab v-else />
+      <TraceTab v-else-if="props.devMode && panel.activeTab.value === 'trace'" />
     </div>
     <div
       v-if="ui.lastNotification"

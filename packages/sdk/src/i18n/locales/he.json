@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "מפתח חלופי",
   "edit_panel_required": "נדרש",
   "edit_panel_values_hint": "ערכים מופרדים בפסיקים",
-  "edit_panel_source": "מקור"
+  "edit_panel_source": "מקור",
+  "edit_panel_param_invalid": "יש להזין מספר שלם שאינו שלילי בטווח המותר."
 }

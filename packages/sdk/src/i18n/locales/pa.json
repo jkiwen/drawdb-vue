@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "ਵਿਕਲਪਿਕ ਕੁੰਜੀ",
   "edit_panel_required": "ਲਾਜ਼ਮੀ",
   "edit_panel_values_hint": "ਕੌਮੇ ਨਾਲ ਵੱਖ ਕੀਤੇ ਮੁੱਲ",
-  "edit_panel_source": "ਸਰੋਤ"
+  "edit_panel_source": "ਸਰੋਤ",
+  "edit_panel_param_invalid": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸੀਮਾਵਾਂ ਦੇ ਅੰਦਰ ਇੱਕ ਗੈਰ-ਨੈਗੇਟਿਵ ਪੂਰਨ ਸੰਖਿਆ ਦਰਜ ਕਰੋ।"
 }

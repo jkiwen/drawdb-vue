@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Vaihtoehtoinen avain",
   "edit_panel_required": "Pakollinen",
   "edit_panel_values_hint": "Pilkuilla erotellut arvot",
-  "edit_panel_source": "Lähde"
+  "edit_panel_source": "Lähde",
+  "edit_panel_param_invalid": "Anna ei-negatiivinen kokonaisluku sallituissa rajoissa."
 }

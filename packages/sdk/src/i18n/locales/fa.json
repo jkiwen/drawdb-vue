@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "کلید جایگزین",
   "edit_panel_required": "الزامی",
   "edit_panel_values_hint": "مقادیر جداشده با ویرگول",
-  "edit_panel_source": "منبع"
+  "edit_panel_source": "منبع",
+  "edit_panel_param_invalid": "یک عدد صحیح نامنفی در محدودهٔ مجاز وارد کنید."
 }

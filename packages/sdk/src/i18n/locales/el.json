@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Εναλλακτικό κλειδί",
   "edit_panel_required": "Απαιτείται",
   "edit_panel_values_hint": "Τιμές διαχωρισμένες με κόμμα",
-  "edit_panel_source": "Πηγή"
+  "edit_panel_source": "Πηγή",
+  "edit_panel_param_invalid": "Εισαγάγετε έναν μη αρνητικό ακέραιο εντός των επιτρεπτών ορίων."
 }

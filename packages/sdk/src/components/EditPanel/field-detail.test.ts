@@ -6,6 +6,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { createEmptyDiagram, createTable } from "@drawdb/core";
 import type { Diagram, LogicalAttribute, Table } from "@drawdb/core";
 import EditPanel from "./EditPanel.vue";
+import { setLocale, t } from "../../i18n/index.ts";
 import { useDiagramStore } from "../../stores/diagram.ts";
 import { useTypeScopeStore } from "../../stores/type-scope.ts";
 import { useUIStore } from "../../stores/ui.ts";
@@ -74,6 +75,7 @@ async function selectField(_wrapper: VueWrapper, ui: ReturnType<typeof useUIStor
 describe("EditPanel field selection and the detail panel", () => {
   beforeEach(() => {
     localStorage.clear();
+    setLocale("en");
   });
 
   it("does not render a detail panel until a field is selected", async () => {
@@ -198,5 +200,87 @@ describe("EditPanel field selection and the detail panel", () => {
     await nextTick();
     assert.deepEqual(attribute(diagram, "a_name").logicalType, { family: "string" });
     typeScope.resetToBuiltins();
+  });
+
+  it("restores a parameter draft to the committed value and explains a rejected edit", async () => {
+    const { wrapper, diagram, ui } = mountPanel();
+    ui.selectTable("t_users");
+    await selectField(wrapper, ui, "f_name");
+    await wrapper.find('[data-testid="field-detail-logical-type"]').setValue("decimal");
+    await nextTick();
+    const precision = wrapper.find('[data-testid="field-detail-param-precision"]');
+    const input = () => precision.element as HTMLInputElement;
+    const error = () => wrapper.find('[data-testid="field-detail-param-error-precision"]');
+    assert.ok(!error().exists());
+    await precision.setValue("12");
+    await nextTick();
+    assert.deepEqual(attribute(diagram, "a_name").params, { precision: 12 });
+    assert.equal(input().value, "12");
+    assert.ok(!error().exists());
+    for (const invalid of ["-1", "1.5"]) {
+      input().value = invalid;
+      await precision.trigger("input");
+      await nextTick();
+      assert.equal(input().value, invalid, "the local draft is visible while editing");
+      assert.ok(!error().exists(), "typing alone does not show a warning before commit");
+      await precision.trigger("change");
+      await nextTick();
+      assert.deepEqual(attribute(diagram, "a_name").params, { precision: 12 }, `${invalid} is not committed`);
+      assert.equal(input().value, "12", `${invalid} is reset to the committed value`);
+      assert.ok(error().exists(), "the rejected draft is explained instead of silently dropped");
+      assert.equal(error().attributes("role"), "alert");
+      assert.equal(error().text(), t("edit_panel_param_invalid"));
+      assert.equal(error().text(), "Enter a non-negative whole number within the allowed limits.");
+      assert.equal(precision.attributes("aria-invalid"), "true");
+      assert.equal(precision.attributes("aria-describedby"), "field-detail-param-error-precision");
+    }
+    await precision.setValue("14");
+    await nextTick();
+    assert.ok(!error().exists(), "a valid committed edit clears the stale warning");
+    assert.deepEqual(attribute(diagram, "a_name").params, { precision: 14 });
+    assert.equal(input().value, "14");
+    assert.ok(!error().exists());
+    assert.equal(precision.attributes("aria-invalid"), undefined);
+    assert.equal(precision.attributes("aria-describedby"), undefined);
+  });
+
+  it("drops stale parameter drafts and errors when the type or selected field changes", async () => {
+    const { wrapper, diagram, ui } = mountPanel();
+    ui.selectTable("t_users");
+    await selectField(wrapper, ui, "f_name");
+    const type = wrapper.find('[data-testid="field-detail-logical-type"]');
+    await type.setValue("decimal");
+    await nextTick();
+    let precision = wrapper.find('[data-testid="field-detail-param-precision"]');
+    await precision.setValue("12");
+    await nextTick();
+    await precision.setValue("-1");
+    await nextTick();
+    assert.ok(wrapper.find('[data-testid="field-detail-param-error-precision"]').exists());
+    (precision.element as HTMLInputElement).value = "3";
+    await precision.trigger("input");
+    await nextTick();
+    assert.deepEqual(attribute(diagram, "a_name").params, { precision: 12 }, "typing does not commit");
+    await type.setValue("string");
+    await nextTick();
+    assert.deepEqual(attribute(diagram, "a_name").logicalType, { family: "string" });
+    assert.equal(attribute(diagram, "a_name").params, undefined, "an uncommitted draft does not survive a type change");
+    assert.ok(!wrapper.find('[data-testid="field-detail-param-error-precision"]').exists());
+    await type.setValue("decimal");
+    await nextTick();
+    precision = wrapper.find('[data-testid="field-detail-param-precision"]');
+    assert.equal((precision.element as HTMLInputElement).value, "", "the new family starts without a stale draft");
+    assert.ok(!wrapper.find('[data-testid="field-detail-param-error-precision"]').exists());
+    await precision.setValue("-3");
+    await nextTick();
+    assert.equal((precision.element as HTMLInputElement).value, "", "an invalid first value resets to empty");
+    assert.ok(wrapper.find('[data-testid="field-detail-param-error-precision"]').exists());
+    await selectField(wrapper, ui, "f_id");
+    await nextTick();
+    await selectField(wrapper, ui, "f_name");
+    await nextTick();
+    precision = wrapper.find('[data-testid="field-detail-param-precision"]');
+    assert.equal((precision.element as HTMLInputElement).value, "", "switching fields clears the draft");
+    assert.ok(!wrapper.find('[data-testid="field-detail-param-error-precision"]').exists());
   });
 });

@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Clé alternative",
   "edit_panel_required": "Requis",
   "edit_panel_values_hint": "Valeurs séparées par des virgules",
-  "edit_panel_source": "Source"
+  "edit_panel_source": "Source",
+  "edit_panel_param_invalid": "Saisissez un entier non négatif dans les limites autorisées."
 }

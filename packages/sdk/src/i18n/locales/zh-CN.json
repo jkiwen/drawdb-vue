@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "备用键",
   "edit_panel_required": "必填",
   "edit_panel_values_hint": "以逗号分隔的值",
-  "edit_panel_source": "来源"
+  "edit_panel_source": "来源",
+  "edit_panel_param_invalid": "请输入允许范围内的非负整数。"
 }

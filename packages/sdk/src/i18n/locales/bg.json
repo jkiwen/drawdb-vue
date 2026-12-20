@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Алтернативен ключ",
   "edit_panel_required": "Задължително",
   "edit_panel_values_hint": "Стойности, разделени със запетая",
-  "edit_panel_source": "Източник"
+  "edit_panel_source": "Източник",
+  "edit_panel_param_invalid": "Въведете неотрицателно цяло число в допустимите граници."
 }

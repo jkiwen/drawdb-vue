@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "மாற்று விசை",
   "edit_panel_required": "தேவையானது",
   "edit_panel_values_hint": "காற்புள்ளியால் பிரிக்கப்பட்ட மதிப்புகள்",
-  "edit_panel_source": "மூலம்"
+  "edit_panel_source": "மூலம்",
+  "edit_panel_param_invalid": "அனுமதிக்கப்பட்ட வரம்புகளுக்குள் எதிர்மறை அல்லாத முழு எண்ணை உள்ளிடவும்."
 }

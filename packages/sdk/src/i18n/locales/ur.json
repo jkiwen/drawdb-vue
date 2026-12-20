@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "متبادل کلید",
   "edit_panel_required": "لازمی",
   "edit_panel_values_hint": "کوما سے الگ کردہ اقدار",
-  "edit_panel_source": "ماخذ"
+  "edit_panel_source": "ماخذ",
+  "edit_panel_param_invalid": "قابل اجازت حدود میں ایک غیر منفی صحیح عدد درج کریں۔"
 }

@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "वैकल्पिक कुंजी",
   "edit_panel_required": "आवश्यक",
   "edit_panel_values_hint": "अल्पविराम-विभाजित मान",
-  "edit_panel_source": "स्रोत"
+  "edit_panel_source": "स्रोत",
+  "edit_panel_param_invalid": "अनुमत सीमाओं के भीतर एक गैर-ऋणात्मक पूर्णांक दर्ज करें।"
 }

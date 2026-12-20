@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Альтернативный ключ",
   "edit_panel_required": "Обязательно",
   "edit_panel_values_hint": "Значения через запятую",
-  "edit_panel_source": "Источник"
+  "edit_panel_source": "Источник",
+  "edit_panel_param_invalid": "Введите неотрицательное целое число в допустимых пределах."
 }

@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "पर्यायी की",
   "edit_panel_required": "आवश्यक",
   "edit_panel_values_hint": "स्वल्पविरामाने विभक्त मूल्ये",
-  "edit_panel_source": "स्रोत"
+  "edit_panel_source": "स्रोत",
+  "edit_panel_param_invalid": "अनुमत मर्यादेत नकारात्मक नसलेली पूर्णांक संख्या प्रविष्ट करा."
 }

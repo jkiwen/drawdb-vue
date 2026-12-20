@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "বিকল্প কী",
   "edit_panel_required": "প্ৰয়োজনীয়",
   "edit_panel_values_hint": "কমা-বিভাজিত মানসমূহ",
-  "edit_panel_source": "উৎস"
+  "edit_panel_source": "উৎস",
+  "edit_panel_param_invalid": "অনুমোদিত সীমাৰ ভিতৰত এটা অ-ঋণাত্মক পূৰ্ণ সংখ্যা দিয়ক।"
 }

@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Kunci alternatif",
   "edit_panel_required": "Wajib",
   "edit_panel_values_hint": "Nilai dipisahkan koma",
-  "edit_panel_source": "Sumber"
+  "edit_panel_source": "Sumber",
+  "edit_panel_param_invalid": "Masukkan nombor bulat bukan negatif dalam had yang dibenarkan."
 }

@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "ప్రత్యామ్నాయ కీ",
   "edit_panel_required": "అవసరం",
   "edit_panel_values_hint": "కామాలతో వేరు చేసిన విలువలు",
-  "edit_panel_source": "మూలం"
+  "edit_panel_source": "మూలం",
+  "edit_panel_param_invalid": "అనుమతించబడిన పరిమితుల్లో ప్రతికూలం కాని పూర్ణాంకాన్ని నమోదు చేయండి."
 }

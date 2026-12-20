@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "वैकल्पिक कुञ्जी",
   "edit_panel_required": "आवश्यक",
   "edit_panel_values_hint": "कम्माद्वारा छुट्याइएका मानहरू",
-  "edit_panel_source": "स्रोत"
+  "edit_panel_source": "स्रोत",
+  "edit_panel_param_invalid": "अनुमत सीमाभित्र नकारात्मक नभएको पूर्णाङ्क प्रविष्ट गर्नुहोस्।"
 }

@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "مفتاح بديل",
   "edit_panel_required": "مطلوب",
   "edit_panel_values_hint": "قيم مفصولة بفواصل",
-  "edit_panel_source": "المصدر"
+  "edit_panel_source": "المصدر",
+  "edit_panel_param_invalid": "أدخل عددًا صحيحًا غير سالب ضمن الحدود المسموح بها."
 }

@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "વૈકલ્પિક કી",
   "edit_panel_required": "જરૂરી",
   "edit_panel_values_hint": "અલ્પવિરામથી અલગ કરેલા મૂલ્યો",
-  "edit_panel_source": "સ્રોત"
+  "edit_panel_source": "સ્રોત",
+  "edit_panel_param_invalid": "માન્ય મર્યાદામાં બિન-ઋણ પૂર્ણાંક દાખલ કરો."
 }

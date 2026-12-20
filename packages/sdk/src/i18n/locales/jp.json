@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "代替キー",
   "edit_panel_required": "必須",
   "edit_panel_values_hint": "カンマ区切りの値",
-  "edit_panel_source": "ソース"
+  "edit_panel_source": "ソース",
+  "edit_panel_param_invalid": "許容範囲内の0以上の整数を入力してください。"
 }

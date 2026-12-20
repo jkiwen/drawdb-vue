@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "বিকল্প কী",
   "edit_panel_required": "আবশ্যক",
   "edit_panel_values_hint": "কমা-বিচ্ছিন্ন মান",
-  "edit_panel_source": "উৎস"
+  "edit_panel_source": "উৎস",
+  "edit_panel_param_invalid": "অনুমোদিত সীমার মধ্যে একটি অ-ঋণাত্মক পূর্ণসংখ্যা লিখুন।"
 }

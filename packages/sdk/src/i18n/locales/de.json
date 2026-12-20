@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Alternativer Schlüssel",
   "edit_panel_required": "Erforderlich",
   "edit_panel_values_hint": "Kommagetrennte Werte",
-  "edit_panel_source": "Quelle"
+  "edit_panel_source": "Quelle",
+  "edit_panel_param_invalid": "Geben Sie eine nicht negative ganze Zahl innerhalb der zulässigen Grenzen ein."
 }

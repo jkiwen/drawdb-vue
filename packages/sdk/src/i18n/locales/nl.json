@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Alternatieve sleutel",
   "edit_panel_required": "Vereist",
   "edit_panel_values_hint": "Kommagescheiden waarden",
-  "edit_panel_source": "Bron"
+  "edit_panel_source": "Bron",
+  "edit_panel_param_invalid": "Voer een niet-negatief geheel getal binnen de toegestane grenzen in."
 }

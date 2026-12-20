@@ -662,5 +662,6 @@
   "edit_panel_key_alternate": "Альтернативний ключ",
   "edit_panel_required": "Обов’язково",
   "edit_panel_values_hint": "Значення через кому",
-  "edit_panel_source": "Джерело"
+  "edit_panel_source": "Джерело",
+  "edit_panel_param_invalid": "Введіть невід’ємне ціле число в межах допустимого діапазону."
 }
