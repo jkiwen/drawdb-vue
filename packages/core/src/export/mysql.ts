@@ -1,8 +1,9 @@
 import type { Diagram } from "../models/diagram.ts";
 import type { Field } from "../models/field.ts";
 import { getTypeMetadata } from "./dialect-meta.ts";
+import { createDeclaredTypeRenderer } from "./declared-types.ts";
 import {
-  escapeQuotes,
+  escapeSqlString,
   exportLogicalNameComment,
   fieldSizeSuffix,
   getFkColumnNames,
@@ -21,7 +22,7 @@ function parseType(field: Field): string {
   let res = field.fieldType.type;
 
   if (field.fieldType.type === "SET" || field.fieldType.type === "ENUM") {
-    res += `${field.values ? "(" + field.values.map((value) => "'" + escapeQuotes(String(value)) + "'").join(", ") + ")" : ""}`;
+    res += `${field.values ? "(" + field.values.map((value) => "'" + escapeSqlString(String(value), "mysql") + "'").join(", ") + ")" : ""}`;
   }
 
   const meta = getTypeMetadata("mysql", field.fieldType.type);
@@ -33,13 +34,15 @@ function parseType(field: Field): string {
 }
 
 function tablesToMySQL(diagram: Diagram): string {
-  return `${diagram.tables
+  const declared = createDeclaredTypeRenderer(diagram, "mysql", quoteIdentifier);
+  const sql = `${diagram.tables
     .map(
-      (table) =>
-        `CREATE TABLE IF NOT EXISTS ${quoteIdentifier(table.name)} (\n${table.fields
+      (table) => {
+        const fields = table.fields
           .map(
-            (field) =>
-              `${exportLogicalNameComment(table, field)}\t${quoteIdentifier(field.name)} ${parseType(field)}${
+            (field) => {
+              const rendered = declared.renderField(table, field);
+              return `${rendered.trace}${exportLogicalNameComment(table, field)}\t${quoteIdentifier(field.name)} ${rendered.intercepts ? rendered.sql : parseType(field)}${rendered.checks.map((check) => ` CHECK(${check})`).join("")}${
                 getTypeMetadata("mysql", field.fieldType.type)?.signed && field.unsigned
                   ? " UNSIGNED"
                   : ""
@@ -55,16 +58,19 @@ function tablesToMySQL(diagram: Diagram): string {
                 !getTypeMetadata("mysql", field.fieldType.type)?.hasCheck
                   ? ""
                   : ` CHECK(${field.check})`
-              }${field.comment ? ` COMMENT '${escapeQuotes(field.comment)}'` : ""}`,
+              }${field.comment ? ` COMMENT '${escapeSqlString(field.comment, "mysql")}'` : ""}`;
+            },
           )
-          .join(",\n")}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n)${table.comment ? ` COMMENT='${escapeQuotes(table.comment)}'` : ""};\n${table.indices?.length ? `\n${table.indices
+          .join(",\n");
+        return `CREATE TABLE IF NOT EXISTS ${quoteIdentifier(table.name)} (\n${fields}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n)${table.comment ? ` COMMENT='${escapeSqlString(table.comment, "mysql")}'` : ""};\n${table.indices?.length ? `\n${table.indices
           .map(
             (i) =>
               `\nCREATE ${i.unique ? "UNIQUE " : ""}INDEX ${quoteIdentifier(
                 i.name,
               )}\nON ${quoteIdentifier(table.name)} (${indexColumnList(table, i, quoteIdentifier)});`,
           )
-          .join("")}` : ""}`,
+          .join("")}` : ""}`;
+      },
     )
     .join("\n")}\n${diagram.relationships
     .map((r) => {
@@ -84,6 +90,8 @@ function tablesToMySQL(diagram: Diagram): string {
     })
     .filter(Boolean)
     .join("\n")}`;
+  const declarations = declared.definitions();
+  return declarations ? `${declarations}\n\n${sql}` : sql;
 }
 
 export function toMySQL(diagram: Diagram): string {

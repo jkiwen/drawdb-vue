@@ -1,5 +1,6 @@
 import type { DatabaseType } from "./diagram.ts";
 import type { LogicalFamilyId, TypeParams } from "../types/family.ts";
+import type { MaterializationStrategy, TypeProvenance } from "../types/materialization.ts";
 
 /**
  * A logical domain (erwin: Domain, spec §3.3). A domain references its
@@ -28,6 +29,13 @@ export interface LogicalDomain {
   /** The description of the domain. */
   comment?: string;
   builtin?: boolean;
+  /**
+   * Per-domain strategy (spec §8). Inline is the default; `materialize` opts
+   * into a native `CREATE DOMAIN` on a dialect that supports it.
+   */
+  materialization?: MaterializationStrategy;
+  /** Where a declared domain came from, for policy defaults and SQL traces. */
+  provenance?: TypeProvenance;
 }
 
 export interface PhysicalDomainSpec {
@@ -37,6 +45,9 @@ export interface PhysicalDomainSpec {
   params?: TypeParams;
   /** The schema in this dialect (erwin physical domains support Schema). */
   schema?: string;
-  /** Materialize into the target database as a native type. */
+  /**
+   * Legacy per-dialect opt-in and physical `PhysicalSpec.materialized` marker.
+   * New code sets `LogicalDomain.materialization`; an explicit strategy wins.
+   */
   materialized?: boolean;
 }

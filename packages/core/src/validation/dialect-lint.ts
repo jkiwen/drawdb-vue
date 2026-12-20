@@ -14,6 +14,11 @@ import {
   resolveType,
   type TypeScopeSnapshot,
 } from "../types/resolve.ts";
+import {
+  canMaterializeTypes,
+  domainMaterialization,
+  resolveMaterialization,
+} from "../types/materialization.ts";
 
 /**
  * Dialect lint diagnostic model (spec section 6.2). This is a NEW channel,
@@ -58,6 +63,10 @@ export interface DialectDiagnostic {
     domainId?: string;
     /** The logical relationship (spec section 3.7.4). */
     relationshipId?: string | number;
+    /** A declared enum/composite/domain that requested materialization. */
+    typeKind?: "enum" | "composite" | "domain";
+    typeId?: string | number;
+    typeName?: string;
   };
   /** i18n key plus parameters. */
   message: string;
@@ -66,15 +75,6 @@ export interface DialectDiagnostic {
   /** Whether the suggestion can be applied with one click. */
   fixable: boolean;
 }
-
-/**
- * Dialects able to materialize a custom (logical-only) type definition
- * (spec section 6.2 MATERIALIZATION_UNSUPPORTED).
- */
-const MATERIALIZING_DIALECTS: ReadonlySet<DatabaseType> = new Set([
-  "postgres",
-  "oraclesql",
-]);
 
 /**
  * Well-known per-dialect upper limits for sized types
@@ -126,6 +126,60 @@ export function lintDialect(
     }
   }
 
+  const unsupportedName = (kind: "enum" | "composite" | "domain", name: string) =>
+    `${database} cannot materialize ${kind} "${name}"; falling back to inline`;
+  for (const definition of diagram.enums ?? []) {
+    if (!resolveMaterialization(definition, database).fallback) continue;
+    diagnostics.push({
+      severity: "warning",
+      code: "MATERIALIZATION_UNSUPPORTED",
+      scope: {
+        typeKind: "enum",
+        typeId: definition.id,
+        typeName: definition.name,
+      },
+      message: unsupportedName("enum", definition.name),
+      fixable: false,
+    });
+  }
+  for (const definition of diagram.types ?? []) {
+    if (!resolveMaterialization(definition, database).fallback) continue;
+    diagnostics.push({
+      severity: "warning",
+      code: "MATERIALIZATION_UNSUPPORTED",
+      scope: {
+        typeKind: "composite",
+        typeId: definition.id,
+        typeName: definition.name,
+      },
+      message: unsupportedName("composite", definition.name),
+      fixable: false,
+    });
+  }
+  const reportedDomains = new Set<string>();
+  const lintDomains = [
+    ...(diagram.domains ?? []),
+    ...Object.values(scope.diagram.domains ?? {}),
+    ...Object.values(scope.workspace.domains ?? {}),
+    ...Object.values(scope.application.domains ?? {}),
+  ];
+  for (const domain of lintDomains) {
+    if (domain.builtin || reportedDomains.has(domain.id)) continue;
+    reportedDomains.add(domain.id);
+    if (!domainMaterialization(domain, database).fallback) continue;
+    diagnostics.push({
+      severity: "warning",
+      code: "MATERIALIZATION_UNSUPPORTED",
+      scope: {
+        domainId: domain.id,
+        typeKind: "domain",
+        typeName: domain.name,
+      },
+      message: unsupportedName("domain", domain.name),
+      fixable: false,
+    });
+  }
+
   for (const table of diagram.tables) {
     const attributeIndex = buildAttributeIndex(table);
     const coveredAttributeIds = new Set<string>();
@@ -135,7 +189,24 @@ export function lintDialect(
       const typeName = upper(field.fieldType.type);
       const attribute = attributeIndex.get(field.id);
 
-      if (!isKnownTypeName(database, typeName)) {
+      // A raw enum/composite name is not a physical type at all: the shared
+      // exporter expands it inline (or references its native declaration),
+      // so it must not be reported as missing from the dialect registry.
+      const rawType = field.fieldType.type ?? "";
+      const declaredType =
+        !isKnownTypeName(database, rawType) &&
+        ((diagram.enums ?? []).some(
+          (item) => item.name.toLowerCase() === rawType.toLowerCase(),
+        ) ||
+          (diagram.types ?? []).some(
+            (item) => item.name.toLowerCase() === rawType.toLowerCase(),
+          ));
+      const domainId = attribute?.logicalType?.domainId;
+      const declaredDomain =
+        domainId !== undefined &&
+        findDomainInScope(scope, domainId) !== undefined;
+
+      if (!isKnownTypeName(database, typeName) && !declaredType && !declaredDomain) {
         // Hard conflict (spec section 6.4): the type does not exist in the
         // target dialect. Offer the mapping suggestion when one exists.
         const resolution = attribute
@@ -218,7 +289,7 @@ export function lintDialect(
 
       if (
         field.fieldType.materialized &&
-        !MATERIALIZING_DIALECTS.has(database)
+        !canMaterializeTypes(database)
       ) {
         diagnostics.push({
           severity: "warning",

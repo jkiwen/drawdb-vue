@@ -84,6 +84,21 @@ export function escapeQuotes(str: string): string {
   return str.replace(/[']/g, "'$&");
 }
 
+/**
+ * Escape a value for a single-quoted SQL string literal.
+ *
+ * Every dialect doubles a single quote. MySQL and MariaDB additionally treat
+ * a backslash as an escape introducer in their default SQL mode, so a literal
+ * backslash must be doubled there or sequences such as `\n` or `\t` change
+ * the value. Raw newlines are valid inside quoted strings in both modes and
+ * need no escape.
+ */
+export function escapeSqlString(str: string, database?: string): string {
+  const standard = str.replace(/[']/g, "'$&");
+  if (database !== "mysql" && database !== "mariadb") return standard;
+  return standard.replace(/\\/g, "\\\\");
+}
+
 export function parseDefault(
   field: Field,
   database: string,
@@ -101,7 +116,7 @@ export function parseDefault(
     return field.default;
   }
 
-  return `'${escapeQuotes(field.default)}'`;
+  return `'${escapeSqlString(field.default, database)}'`;
 }
 
 export function exportFieldComment(comment: string): string {

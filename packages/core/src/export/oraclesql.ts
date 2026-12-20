@@ -1,5 +1,6 @@
 import type { Diagram } from "../models/diagram.ts";
 import type { Field } from "../models/field.ts";
+import { createDeclaredTypeRenderer } from "./declared-types.ts";
 import {
   escapeQuotes,
   exportFieldComment,
@@ -94,33 +95,38 @@ function oracleDeleteClause(constraint?: string): string {
 }
 
 function tablesToOracleSQL(diagram: Diagram): string {
-  return `${diagram.tables
+  const declared = createDeclaredTypeRenderer(diagram, "oraclesql", quoteIdentifier);
+  const sql = `${diagram.tables
     .map(
-      (table) =>
-        `${
+      (table) => {
+        const fields = table.fields
+          .map((field) => {
+            const rendered = declared.renderField(table, field);
+            const typeSql = rendered.intercepts
+              ? rendered.sql
+              : `${field.fieldType.type}${fieldSizeSuffix(field.fieldType)}`;
+            return `${rendered.trace}${exportLogicalNameComment(table, field)}${exportFieldComment(field.comment ?? "")}\t${quoteIdentifier(
+              field.name,
+            )} ${typeSql}${rendered.checks.map((check) => ` CHECK(${check})`).join("")}${field.notNull ? " NOT NULL" : ""}${
+              field.increment ? " GENERATED ALWAYS AS IDENTITY" : ""
+            }${field.unique ? " UNIQUE" : ""}${
+              field.default !== undefined && field.default !== ""
+                ? ` DEFAULT ${parseDefault(field)}`
+                : ""
+            }${
+              field.check === "" ||
+              field.check == null ||
+              !getTypeMetadata(field.fieldType.type)?.hasCheck
+                ? ""
+                : ` CHECK(${field.check})`
+            }`;
+          })
+          .join(",\n");
+        return `${
           table.comment === "" || table.comment == null
             ? ""
             : `/* ${table.comment} */\n`
-        }CREATE TABLE ${quoteIdentifier(table.name)} (\n${table.fields
-          .map(
-            (field) =>
-              `${exportLogicalNameComment(table, field)}${exportFieldComment(field.comment ?? "")}\t${quoteIdentifier(
-                field.name,
-              )} ${field.fieldType.type}${fieldSizeSuffix(field.fieldType)}${field.notNull ? " NOT NULL" : ""}${
-                field.increment ? " GENERATED ALWAYS AS IDENTITY" : ""
-              }${field.unique ? " UNIQUE" : ""}${
-                field.default !== undefined && field.default !== ""
-                  ? ` DEFAULT ${parseDefault(field)}`
-                  : ""
-              }${
-                field.check === "" ||
-                field.check == null ||
-                !getTypeMetadata(field.fieldType.type)?.hasCheck
-                  ? ""
-                  : ` CHECK(${field.check})`
-              }`,
-          )
-          .join(",\n")}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n);\n${
+        }CREATE TABLE ${quoteIdentifier(table.name)} (\n${fields}${primaryKeyFragment(table, quoteIdentifier)}${uniqueConstraintClause(table, quoteIdentifier)}\n);\n${
           table.indices?.length
             ? `\n${table.indices
                 .map(
@@ -131,7 +137,8 @@ function tablesToOracleSQL(diagram: Diagram): string {
                 )
                 .join("")}`
             : ""
-        }`,
+        }`;
+      },
     )
     .join("\n")}\n${diagram.relationships
     .map((r) => {
@@ -153,6 +160,8 @@ function tablesToOracleSQL(diagram: Diagram): string {
     })
     .filter(Boolean)
     .join("\n")}`;
+  const declarations = declared.definitions();
+  return declarations ? `${declarations}\n\n${sql}` : sql;
 }
 
 export function toOracleSql(diagram: Diagram): string {
