@@ -39,6 +39,7 @@
 }
 
 .ddb-table__body {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -46,7 +47,10 @@
      the table and would be cut in half. The rows keep the rounded corners of
      the table, the fields block below does the clipping. */
   overflow: visible;
-  border: 2px solid #d4d4d8;
+  /* The frame is drawn inside the box without taking any of its size: the
+     render model measures the table by its full height (header, rows,
+     sections and details), so a CSS border would push the last pixels of
+     the content past the foreignObject and clip the bottom of the table. */
   border-radius: 8px;
   background-color: #f4f4f5;
   color: #27272a;
@@ -54,14 +58,30 @@
   user-select: none;
 }
 
-.ddb-table__body:hover {
-  border-style: dashed;
-  border-color: #3b82f6;
+/*
+ * The frame is drawn over the blocks of the table, not inside its flow: a
+ * border would add to the measured height, and an outline is painted below
+ * the positioned header, which hides its top edges. The overlay takes part in
+ * no layout and lets every pointer event reach the content underneath.
+ */
+.ddb-table__body::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 2px solid var(--ddb-table-frame-color, #d4d4d8);
+  border-radius: 8px;
+  pointer-events: none;
 }
 
-.ddb-table__body.is-selected {
+.ddb-table__body:hover::after {
+  border-style: dashed;
+  border-color: var(--ddb-table-frame-color, #3b82f6);
+}
+
+.ddb-table__body.is-selected::after {
   border-style: solid;
-  border-color: #3b82f6;
+  border-color: var(--ddb-table-frame-color, #3b82f6);
 }
 
 .ddb-table.is-locked .ddb-table__body {
@@ -84,7 +104,10 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  border-bottom: 1px solid #9ca3af;
+  border-radius: 6px 6px 0 0;
+  /* A rule drawn inside the box, so the header keeps the 50px the render
+     model and the relationship anchors measure. */
+  box-shadow: inset 0 -1px 0 #9ca3af;
   background-color: #f4f4f5;
 }
 
@@ -195,11 +218,13 @@
   position: relative;
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid #9ca3af;
+  /* The 1px separator lives inside the 36px row, like the reference app:
+     the row above a block must not add a pixel to the measured height. */
+  box-shadow: inset 0 -1px 0 #9ca3af;
 }
 
 .ddb-table__row:last-child {
-  border-bottom: none;
+  box-shadow: none;
 }
 
 .ddb-table__field {
@@ -559,7 +584,8 @@
   flex-direction: column;
   box-sizing: border-box;
   padding: 8px;
-  border-top: 1px solid #e4e4e7;
+  /* The rule is inside the 44px height that tableDetailsHeight measures. */
+  box-shadow: inset 0 1px 0 #e4e4e7;
   background-color: #fafafa;
   font-size: 12px;
   color: #3f3f46;
@@ -715,7 +741,7 @@
   height: 100%;
   overflow: hidden;
   padding: 8px 12px;
-  border: 2px solid #d4d4d8;
+  border: 2px solid var(--ddb-table-frame-color, #d4d4d8);
   border-radius: 8px;
   background-color: #f4f4f5;
   color: #27272a;
@@ -725,12 +751,12 @@
 
 .ddb-logical-table__body:hover {
   border-style: dashed;
-  border-color: #3b82f6;
+  border-color: var(--ddb-table-frame-color, #3b82f6);
 }
 
 .ddb-logical-table__body.is-selected {
   border-style: solid;
-  border-color: #3b82f6;
+  border-color: var(--ddb-table-frame-color, #3b82f6);
 }
 
 .ddb-logical-table__header {
@@ -1220,7 +1246,9 @@
   box-sizing: border-box;
   overflow: hidden;
   padding: 4px 12px;
-  border-top: 1px solid #9ca3af;
+  /* The separator is inside the measured block height (label, lines and
+     padding); a border would eat one pixel of the block's content. */
+  box-shadow: inset 0 1px 0 #9ca3af;
   background-color: #f4f4f5;
 }
 
@@ -1274,7 +1302,7 @@
 /* ------------------------------------------------------------------ dark */
 
 .ddb-canvas--dark .ddb-table__section {
-  border-color: #52525b;
+  box-shadow: inset 0 1px 0 #52525b;
   background-color: #27272a;
 }
 
@@ -1300,13 +1328,30 @@
 
 .ddb-canvas--dark .ddb-table__body,
 .ddb-canvas--dark .ddb-logical-table__body {
-  border-color: #52525b;
   background-color: #27272a;
   color: #e4e4e7;
 }
 
+.ddb-canvas--dark .ddb-table__body::after {
+  border-color: var(--ddb-table-frame-color, #52525b);
+}
+
+.ddb-canvas--dark .ddb-table__body:hover::after,
+.ddb-canvas--dark .ddb-table__body.is-selected::after {
+  border-color: var(--ddb-table-frame-color, #3b82f6);
+}
+
+.ddb-canvas--dark .ddb-logical-table__body {
+  border-color: var(--ddb-table-frame-color, #52525b);
+}
+
+.ddb-canvas--dark .ddb-logical-table__body:hover,
+.ddb-canvas--dark .ddb-logical-table__body.is-selected {
+  border-color: var(--ddb-table-frame-color, #3b82f6);
+}
+
 .ddb-canvas--dark .ddb-table__header {
-  border-color: #52525b;
+  box-shadow: inset 0 -1px 0 #52525b;
   background-color: #27272a;
 }
 

@@ -1087,3 +1087,51 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
    - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
    - `pnpm test` 退出码 0：177 spec files，`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（修订后两次运行计数一致，最终工作树耗时 10596.2424 ms；唯一 skip 仍是既有真实样本缺 expected 项；本修订未新增或修改测试）。
    - `git diff --check HEAD^ HEAD` 退出码 0（仅既有 CRLF 工作副本提示，无空白错误）；工作树干净，仅 `p3/docs` 分支变更。
+
+### 画布表格外框裁切修复（2026-12-21，分支 `fix/table-height-box-model`）
+
+从 `main`（`0e7b48f`）切出分支，修复用户回报的「图形外框在改变大小后底部超出容器或被截断」。本次只改画布表格样式并新增浏览器回归，不改渲染模型常量、连接锚点、字段高度或导出逻辑；不提交、不推送。
+
+1. **根因：绘制尺寸吃进了模型尺寸**。`render-model.ts` 以 `headerHeight(50) + rows × TABLE_FIELD_HEIGHT(36) + sectionsHeight + detailsHeight` 计量表高，`Table.vue` 把这个高度原样写成 `foreignObject`/`.ddb-table__body` 的 box 高度。浏览器端 2px 外框（content-box 下另加）、每行 1px 底边、header 1px 底边、details/section 的 1px 顶边都叠加在模型高度之外，因此内容盒与 `foreignObject` 比实际绘制内容矮 3–7px；底行或底部区块越过框底，圆角外框底边被裁掉。把拖拽高度写回不改变该差距（表高由字段/区块派生），且纵向 resize 本就不单独存储高度。
+2. **修正：把边框与分隔线画进被测量的盒内**。`packages/sdk/src/components/Canvas/canvas.css` 中 header 底边、详情顶边、section 顶边改为 `box-shadow: inset …` 0 1px（不再占布局高度）；行分隔线改为 `inset 0 -1px 0 #9ca3af`，最后一行 `box-shadow: none`；header 增加上圆角，与内缩外框贴合。外框先改为内缩 `outline`，但用户复报顶部两侧边线缺失，确认为定位的 header 背景遮住了父级 outline；最终改为 `.ddb-table__body` 相对定位 + `::after { position: absolute; z-index: 1; inset: 0; border: 2px solid var(--ddb-table-frame-color, #d4d4d8); border-radius: 8px; pointer-events: none; }` 的覆盖层，不占布局且始终画在各区块之上；未设置表颜色时 hover 为蓝色虚线、selected 为蓝色实线，暗色默认 `#52525b` 且 hover/selected 仍为 `#3b82f6`，logical table body 仍保留 border 色，行/详情色不变。至此 50px header、每行 36px、details 44px、sections 计算高度均成为 TypeBox 中真实可用的完整高度，四边外框也不再被 header 遮挡。
+3. **浏览器实测与回归**。临时探针（已删除）在 1440×1100 下验证：默认两字段表 `foreignObject` 220×122、header 50、rows 36+36、无溢出；打开主键、外键、索引、描述全部显示后 `foreignObject` 高度 164，`scrollHeight === clientHeight === 164`；拖拽右下角手柄宽度 220→300 后高度仍 164，所有子块 bottom/right 均在框内，截图圆角底边完整；最终版本默认态与选中态截图确认顶部左右边线均完整连续。新增 `e2e/table-frame.spec.ts`：通过真实 UI 建表、加两字段、填写逻辑描述与物理注释、勾选主键、打开 `pkUkFk` 与 `description` 显示，确认出现主键与描述两个 section 后拖动 resize 手柄，断言 `foreignObject` 与 body 高度一致、header 50、两行各 36、sections > 80、scrollHeight ≤ clientHeight + 1、所有非手柄子块与最后一个块都止于框底（±0.5px）且不越过框右缘；并断言 `::after` 覆盖层四边 2px、圆角 8px、`pointer-events: none`、`z-index` 高于 header，锁定顶部/侧边边线不被内容遮挡。
+4. **首轮（outline 版本）实测门禁**：
+   - `pnpm exec playwright test --config e2e/playwright.config.ts e2e/table-frame.spec.ts` 退出码 0：Chromium 1 passed（运行 5.1s）。
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - `pnpm test` 退出码 0：177 spec files，`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（23333.0171 ms；唯一 skip 仍为既有真实样本缺 expected 项）；新增浏览器回归不计入 Vitest 计数。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build` 退出码 0：4 successful / 4 total（1 cached），3m43.409s；SDK 产物 104 components / 51 locales / 17 stylesheets，app 与 embed 均构建成功。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm e2e` 退出码 0：Chromium 58 passed（3.4m），含新增 `table-frame.spec.ts`，无 failed / flaky。
+   - 临时探针目录 `.tmp-table-probe/` 已删除；工作树仅有 `canvas.css` 与本记录、新测试文件；未提交、未推送。
+5. **顶部边线复核修订后的门禁（颜色修订前）**：
+   - 浏览器临时探针（已删除）：默认态/选中态截图四边边框完整；选中态 `::after` 四边 `2px solid rgb(59, 130, 246)`、`z-index: 1`、`inset: 0`、`pointer-events: none`，表体 220×122、header 50。
+   - `pnpm exec playwright test --config e2e/playwright.config.ts e2e/table-frame.spec.ts` 退出码 0：Chromium 1 passed（运行 5.2s，含覆盖层断言）。
+   - `pnpm typecheck` 退出码 0（五段）。
+   - `pnpm test` 退出码 0：`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（12493.3197 ms）。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build` 退出码 0：4 successful / 4 total（1 cached），2m17.578s。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm e2e` 退出码 0：Chromium 58 passed（1.6m），含 `table-frame.spec.ts`，无 failed / flaky。
+   - 当时工作树仅 `packages/sdk/src/components/Canvas/canvas.css`、`e2e/table-frame.spec.ts` 与 `progress.md` 有改动；临时探针/截图已删除，未提交、未推送。
+6. **边框颜色随表颜色设置（2026-12-21 复核）**。用户复报边框颜色未按设置颜色保持一致。`Table.vue` 在表有 `color` 时向 `.ddb-table__body` 写入 `--ddb-table-frame-color: <table color>`，清除颜色即移除变量：`::after` 默认、hover、selected 与暗色规则均以该变量优先，未设置时回退到原来的中性色和选中蓝色；于是四边外框（含选中与悬停）都跟随 ColorPicker 选择的颜色，且仍不占布局。`LogicalTable.vue` 与 logical CSS 同步使用同一变量（保留顶部 4px 色带），无颜色时保持原样式。`e2e/table-frame.spec.ts` 新增用例：选择 rose `#e11d48` 后选中态四边 `rgb(225,29,72)` 且色带一致；清除后回退选中蓝色与默认色带；重新选择并切到逻辑层后四边仍为 rose。实测门禁：
+   - `pnpm exec playwright test --config e2e/playwright.config.ts e2e/table-frame.spec.ts` 退出码 0：Chromium 2 passed（4.5s）。
+   - `pnpm typecheck` 退出码 0（五段）。
+   - `pnpm test` 退出码 0：`tests 1788` / `suites 264` / `pass 1787` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（12386.7266 ms）。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build` 退出码 0：4 successful / 4 total（1 cached），1m29.907s；SDK 104 components / 51 locales / 17 stylesheets。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm e2e` 退出码 0：Chromium 59 passed（1.4m），含新增颜色用例，无 failed / flaky。
+   - 最终工作树：`packages/sdk/src/components/Canvas/Table.vue`、`LogicalTable.vue`、`canvas.css`、`e2e/table-frame.spec.ts`、`progress.md`；临时探针已删，未提交、未推送。
+
+### 画布虚拟化按实际画布尺寸裁剪（2026-12-21，分支 `fix/table-height-box-model`）
+
+修复用户回报的「画布向右拖放图形，到一定位置明明画布还有宽度，图形却消失/被裁掉」。只改画布组件及新增回归，不改渲染模型、几何常量或导出逻辑；不提交、不推送。
+
+1. **根因**：`packages/sdk/src/components/Canvas/Canvas.vue` 给 `useCanvasItems` 传入的是 `props.width` / `props.height` 默认回退 1200×800，而 `.ddb-canvas` 由 CSS `width: 100%; height: 100%` 撑开。浏览器实测视口 1440 时画布 696×321、1920 时 1176×525、2200 时 1456×569；画布比 1200 宽时（如 2200），向右拖到世界坐标超过 1200 的图形虽然仍在真实画布内，却被 `visibleWorldBounds(..., width=1200, ...)` 的可视区过滤掉。原 `reportViewport()` 只把真实 rect 交给缩放组，没有同步给虚拟化。
+2. **修正**：`Canvas.vue` 新增 `measuredViewport`，`useCanvasItems` 的宽高优先取实测值、尚无测量时回退 props；`measureCanvas()` 读取 `svgRef.getBoundingClientRect()`（仅宽高 > 0 才采用），`reportViewport()`、`ResizeObserver`、`window.resize` 与 `setViewportMeasurer` 同步实测尺寸并回传共享视口。SSR/jsdom 零尺寸继续走 props，原渲染测试不变；`Canvas.vue` 保持 300 行以内。未改变滚动、缩放或交互语义。
+3. **回归**：
+   - `packages/sdk/src/components/Canvas/canvas-viewport-culling.test.ts`：模拟 `ResizeObserver` 与实测 rect 1600×1000，验证位于 x=1220 / y=900 的表进入渲染、x=1650 / y=1050 的表被裁剪；缩回 1200×800 后前者也隐藏，且默认回退仍为 1200×800。1 test passed。
+   - `e2e/canvas-viewport.spec.ts`：真实 Chromium 以 2400×1100 打开编辑器（实测画布宽 >1600），加表后拖到 `scrollX + 1300`（旧 1200 边界之外但仍在画布内），断言表仍可见、transform 到新位置、外框完全位于画布内且在视口内。1 passed。
+4. **最终实测门禁（工作树）**：
+   - `pnpm typecheck` 退出码 0（core / sdk / app / examples / e2e 五段）。
+   - `pnpm test` 退出码 0：567 specs，`tests 1789` / `suites 264` / `pass 1788` / `fail 0` / `cancelled 0` / `skipped 1` / `todo 0`（25833.1383 ms；唯一 skip 仍为既有真实样本缺 expected 项）；此前因 `Canvas.vue` 316 行触发 `verify-constraints` 超限，压缩注释与函数后已复跑全绿。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm build` 退出码 0：4 successful / 4 total（1 cached），3m0.526s。
+   - 构建后再次 `pnpm test` 退出码 0，计数一致（1789 tests / 264 suites / 1788 pass / 1 skipped，22393.6784 ms）。
+   - `NODE_OPTIONS=--max-old-space-size=8192 pnpm e2e` 退出码 0：Chromium 60 passed（3.2m），含新增宽画布用例与原 `table-frame.spec.ts` 两例，无 failed / flaky。
+   - `git diff --check` 退出码 0（仅 `Table.vue` 既有 CRLF 工作副本提示，无空白错误）；调试用 Vite 仍服务 `http://127.0.0.1:5173/`。
+   - 最终工作树：`packages/sdk/src/components/Canvas/Canvas.vue`、`LogicalTable.vue`、`Table.vue`、`canvas.css`、`progress.md`、新增 `canvas-viewport-culling.test.ts`、`canvas-viewport.spec.ts`、`table-frame.spec.ts`；未提交、未推送。
