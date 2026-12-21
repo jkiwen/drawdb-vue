@@ -41,6 +41,8 @@ const props = withDefaults(
 const diagram = useDiagramStore();
 useRenderTrace("canvas.render");
 const svgRef = ref<SVGSVGElement | null>(null);
+/** The laid-out size of the svg; CSS can make it differ from the props. */
+const measuredViewport = ref<{ width: number; height: number } | null>(null);
 
 /**
  * The table of a relationship, or a placeholder when the diagram does not
@@ -61,8 +63,8 @@ const tableOf = (id: number | string) =>
   } as const);
 
 const items = useCanvasItems({
-  width: () => props.width,
-  height: () => props.height,
+  width: () => measuredViewport.value?.width ?? props.width,
+  height: () => measuredViewport.value?.height ?? props.height,
 });
 
 const canvas = useCanvasHandlers({
@@ -161,12 +163,15 @@ watch(
 );
 
 /** Records the visible canvas so the zoom group can fit the diagram. */
-function reportViewport(): void {
+function measureCanvas(): { width: number; height: number } | null {
   const rect = svgRef.value?.getBoundingClientRect();
-  zoomActions.setViewport({
-    width: rect?.width ?? props.width,
-    height: rect?.height ?? props.height,
-  });
+  return rect && rect.width > 0 && rect.height > 0 ? { width: rect.width, height: rect.height } : null;
+}
+
+function reportViewport(): void {
+  const measured = measureCanvas();
+  measuredViewport.value = measured;
+  zoomActions.setViewport(measured ?? { width: props.width, height: props.height });
 }
 
 /** A layout change of the host (panels, toolbar) resizes the canvas too. */
@@ -185,10 +190,8 @@ onMounted(() => {
   // centres it; both read this measurement so they cannot disagree while the
   // layout is still settling (review of 2026-10-29).
   setViewportMeasurer(() => {
-    const rect = svgRef.value?.getBoundingClientRect();
-    if (!rect || rect.width <= 0 || rect.height <= 0) return null;
-    zoomActions.setViewport({ width: rect.width, height: rect.height });
-    return { width: rect.width, height: rect.height };
+    measuredViewport.value = measureCanvas();
+    return measuredViewport.value;
   });
   window.addEventListener("resize", reportViewport);
 });

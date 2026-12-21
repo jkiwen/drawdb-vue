@@ -19,7 +19,10 @@ const bodyStyle = computed(() => {
   if (!props.table.color) {
     return {};
   }
-  return { borderTop: `4px solid ${props.table.color}` };
+  return {
+    "--ddb-table-frame-color": props.table.color,
+    borderTop: `4px solid ${props.table.color}`,
+  };
 });
 
 function onPointerDown(event: PointerEvent): void {

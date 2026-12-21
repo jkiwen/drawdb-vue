@@ -61,6 +61,17 @@ const { model } = useTableModel(liveTable);
 const width = computed(() => model.value.width);
 const height = computed(() => model.value.height);
 
+/**
+ * The frame painted over the table follows the colour chosen for it. A table
+ * without a colour leaves the variable unset, so the stylesheet keeps its
+ * neutral frame and the accent of the hover and selected states.
+ */
+const frameStyle = computed(() =>
+  liveTable.value.color
+    ? { "--ddb-table-frame-color": liveTable.value.color }
+    : undefined,
+);
+
 /** Only the physical layer is edited on the canvas. */
 const editable = computed(
   () => viewState.viewLayer === "physical" && !locked.value,
@@ -168,6 +179,7 @@ defineExpose({ resizing });
         xmlns="http://www.w3.org/1999/xhtml"
         class="ddb-table__body"
         :class="{ 'is-selected': selected }"
+        :style="frameStyle"
       >
         <TableHeader
           :table="liveTable"
