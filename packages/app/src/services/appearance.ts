@@ -1,5 +1,7 @@
 import {
   normalizeFontSize,
+  resolveDirection,
+  resolveLocale,
   type DrawDBSettings,
   type ThemeMode,
 } from "@drawdb/vue-sdk";
@@ -76,6 +78,53 @@ export function applyAppearance(
 ): ResolvedTheme {
   applyFontSize(settings.fontSize, doc);
   return applyTheme(settings.theme, doc, prefersDark);
+}
+
+/**
+ * The languages of the SDK whose file is not named after the standard
+ * BCP-47 code: the Czech file is `cz` and not `cs`, the Tamil is `tm` and not
+ * `ta`, the Odia is `od` and not `or`, the Japanese is `jp` and not `ja`, and
+ * the Filipino is filed as `tl` while the standard code of Filipino is `fil`.
+ *
+ * The document has to announce the language in the code a browser and a
+ * screen reader know, so the code of the SDK is translated back here. Every
+ * other locale of the SDK (`no`, `de`, `zh-CN`, ...) is already a standard
+ * code and passes through unchanged.
+ */
+const DOCUMENT_LANGUAGES: Record<string, string> = {
+  cz: "cs",
+  tm: "ta",
+  od: "or",
+  jp: "ja",
+  tl: "fil",
+};
+
+/**
+ * The BCP-47 code of the language the page shows.
+ *
+ * The language first resolves the way the SDK resolves it, so what the
+ * document announces is the language that is really on the page; a language
+ * the SDK does not know falls back to `en`, like the translations do.
+ */
+export function documentLanguage(language: string | undefined | null): string {
+  const resolved = resolveLocale(language);
+  return DOCUMENT_LANGUAGES[resolved] ?? resolved;
+}
+
+/**
+ * The direction of the page follows the language: the languages the SDK
+ * writes from right to left turn the document around, every other language
+ * leaves it left to right. The page falls back to left to right with `en`.
+ *
+ * The `lang` of the document follows the same language, in the standard
+ * BCP-47 code, so that the browser hyphenates and a screen reader reads the
+ * page in the language that is actually shown.
+ */
+export function applyDirection(language: string, doc: Document = document): void {
+  const direction = resolveDirection(language);
+  doc.documentElement.dir = direction;
+  doc.documentElement.lang = documentLanguage(language);
+  if (doc.body) doc.body.dir = direction;
 }
 
 /** Removes the inline overrides and classes when the app shell goes away. */

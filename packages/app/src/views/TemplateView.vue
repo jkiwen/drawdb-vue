@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { createId, deepClone } from "@drawdb/core";
+import { t } from "@drawdb/vue-sdk";
 import { appTemplates, findTemplate } from "../services/templates.ts";
 import { getStorage } from "../services/storage.ts";
 
@@ -27,8 +28,10 @@ async function useTemplate() {
 <template>
   <section class="view" data-testid="template-view">
     <div class="view-header">
-      <h1>Templates</h1>
-      <RouterLink class="button" to="/" data-testid="link-home">Back</RouterLink>
+      <h1>{{ t("templates") }}</h1>
+      <RouterLink class="button" to="/" data-testid="link-home">
+        {{ t("back") }}
+      </RouterLink>
     </div>
 
     <template v-if="current">

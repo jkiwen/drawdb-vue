@@ -2,11 +2,11 @@
 import { computed, ref } from "vue";
 import type { PropType } from "vue";
 import {
-  AREA_DESCRIPTION_MAX_LENGTH,
-  AREA_NAME_MAX_LENGTH,
   validateAreaProps,
 } from "@drawdb/core";
 import type { Area, AreaPropsIssueCode } from "@drawdb/core";
+import { areaErrorMessages } from "../../i18n/area-errors.ts";
+import { t } from "../../i18n/index.ts";
 import { useDiagramStore } from "../../stores/diagram.ts";
 import { DEFAULT_AREA_OPACITY } from "../../utils/elements.ts";
 
@@ -31,12 +31,6 @@ const diagram = useDiagramStore();
 const PANEL_WIDTH = 232;
 /** The height of the panel, in canvas units. */
 const PANEL_HEIGHT = 208;
-
-const ERROR_MESSAGES: Record<AreaPropsIssueCode, string> = {
-  name_required: "The name of the area is required.",
-  name_too_long: `The name of the area is limited to ${AREA_NAME_MAX_LENGTH} characters.`,
-  description_too_long: `The description of the area is limited to ${AREA_DESCRIPTION_MAX_LENGTH} characters.`,
-};
 
 /**
  * The drafts of the name and the description.
@@ -119,12 +113,12 @@ function onOpacityChange(event: Event): void {
       @pointerdown.stop
     >
       <div class="ddb-area-details__head">
-        <span class="ddb-area-details__title">Area details</span>
+        <span class="ddb-area-details__title">{{ t("area_details") }}</span>
         <button
           class="ddb-area-details__close"
           type="button"
           :data-testid="`area-details-close-${area.id}`"
-          title="Close the details"
+          :title="t('close_details')"
           @click="$emit('close')"
         >
           ✕
@@ -135,7 +129,7 @@ function onOpacityChange(event: Event): void {
         type="text"
         :value="nameDraft"
         :disabled="locked"
-        placeholder="Area name"
+        :placeholder="t('edit_panel_area_name')"
         :data-testid="`area-details-name-${area.id}`"
         @input="nameDraft = ($event.target as HTMLInputElement).value"
         @blur="commitText"
@@ -145,7 +139,7 @@ function onOpacityChange(event: Event): void {
         class="ddb-area-details__textarea"
         :value="descriptionDraft"
         :disabled="locked"
-        placeholder="Description"
+        :placeholder="t('edit_panel_description')"
         rows="2"
         :data-testid="`area-details-description-${area.id}`"
         @input="descriptionDraft = ($event.target as HTMLTextAreaElement).value"
@@ -156,10 +150,10 @@ function onOpacityChange(event: Event): void {
         class="ddb-area-details__error"
         :data-testid="`area-details-error-${area.id}`"
       >
-        {{ errors.map((code) => ERROR_MESSAGES[code]).join(" ") }}
+        {{ areaErrorMessages(errors) }}
       </p>
       <label class="ddb-area-details__row">
-        <span>Color</span>
+        <span>{{ t("edit_panel_appearance_color") }}</span>
         <input
           type="color"
           :value="colorDraft"
@@ -169,7 +163,7 @@ function onOpacityChange(event: Event): void {
         />
       </label>
       <label class="ddb-area-details__row">
-        <span>Opacity {{ opacityDraft }}%</span>
+        <span>{{ t("edit_panel_area_opacity") }} {{ opacityDraft }}%</span>
         <input
           type="range"
           min="0"

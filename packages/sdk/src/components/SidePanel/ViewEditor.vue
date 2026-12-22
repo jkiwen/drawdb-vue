@@ -3,6 +3,7 @@ import type { Field, View, ViewColumn, ViewCondition, ViewJoin } from "@drawdb/c
 import { NButton } from "naive-ui";
 import { computed } from "vue";
 import { useDiagramStore } from "../../stores/diagram.ts";
+import { t } from "../../i18n/index.ts";
 
 /**
  * One view: its name, its base table, its joins, its columns and its
@@ -119,7 +120,7 @@ function removeCondition(position: number): void {
     />
 
     <div class="view-editor__section">
-      <div class="view-editor__section-title">Base table</div>
+      <div class="view-editor__section-title">{{ t("base_table") }}</div>
       <select
         class="view-editor__select"
         :data-testid="'view-base-table-' + view.id"
@@ -134,7 +135,7 @@ function removeCondition(position: number): void {
     </div>
 
     <div class="view-editor__section">
-      <div class="view-editor__section-title">Joins</div>
+      <div class="view-editor__section-title">{{ t("joins") }}</div>
       <div
         v-for="(join, position) in view.joins ?? []"
         :key="join.id ?? position"
@@ -167,7 +168,7 @@ function removeCondition(position: number): void {
     </div>
 
     <div class="view-editor__section">
-      <div class="view-editor__section-title">Columns</div>
+      <div class="view-editor__section-title">{{ t("columns") }}</div>
       <div
         v-for="(column, position) in view.columns ?? []"
         :key="column.id ?? position"
@@ -217,7 +218,7 @@ function removeCondition(position: number): void {
     </div>
 
     <div class="view-editor__section">
-      <div class="view-editor__section-title">Conditions</div>
+      <div class="view-editor__section-title">{{ t("conditions") }}</div>
       <div
         v-for="(condition, position) in view.conditions ?? []"
         :key="condition.id ?? position"

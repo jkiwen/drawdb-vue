@@ -120,7 +120,7 @@ function onToggleLock(event: Event): void {
         type="button"
         class="ddb-table__lock-toggle"
         :data-testid="`table-lock-toggle-${table.id}`"
-        :title="table.locked ? 'Unlock the table' : 'Lock the table'"
+        :title="table.locked ? t('unlock_table') : t('lock_table')"
         @pointerdown.stop
         @click="onToggleLock"
       >
@@ -131,7 +131,7 @@ function onToggleLock(event: Event): void {
         type="button"
         class="ddb-table__details-toggle"
         :data-testid="`table-details-toggle-${table.id}`"
-        title="The details of the table"
+        :title="t('table_details')"
         @pointerdown.stop
         @click="onToggleDetails"
       >

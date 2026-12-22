@@ -72,7 +72,7 @@
   width: 180px;
   padding: 8px;
   gap: 2px;
-  border-right: 1px solid var(--ddb-border);
+  border-inline-end: 1px solid var(--ddb-border);
   overflow-y: auto;
 }
 
@@ -83,7 +83,7 @@
   background: transparent;
   color: var(--ddb-text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -204,7 +204,7 @@
 }
 
 .id {
-  margin-left: 6px;
+  margin-inline-start: 6px;
   font-family: var(--ddb-font-mono);
   font-size: 11px;
   color: var(--ddb-text-muted);
@@ -220,7 +220,7 @@
 .table td {
   padding: 3px 6px;
   border-bottom: 1px solid var(--ddb-border);
-  text-align: left;
+  text-align: start;
 }
 
 .table thead th {
@@ -264,14 +264,14 @@
   cursor: pointer;
 }
 .scopeButton + .scopeButton {
-  border-left: 1px solid var(--ddb-border);
+  border-inline-start: 1px solid var(--ddb-border);
 }
 .scopeButtonOn {
   background: var(--ddb-accent);
   color: #fff;
 }
 .scopeRow .linkButton {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 12px;
 }
 .scopeHint {
@@ -284,7 +284,7 @@
 }
 .originBadge {
   display: inline-block;
-  margin-right: 6px;
+  margin-inline-end: 6px;
   padding: 0 5px;
   border: 1px solid var(--ddb-border);
   border-radius: 999px;

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { LocalizedIssue } from "../../composables/use-issues.ts";
 import { useIssues } from "../../composables/use-issues.ts";
 import { useUIStore } from "../../stores/ui.ts";
+import { t } from "../../i18n/index.ts";
 
 /** The issues tab of the side panel. */
 
@@ -37,7 +38,9 @@ function anchor(issue: LocalizedIssue): string {
 <template>
   <div class="issues-tab" data-testid="issues-tab">
     <section v-if="errors.length > 0" class="issues-group" data-testid="issues-errors">
-      <h4 class="issues-group__title">Errors</h4>
+      <h4 class="issues-group__title">
+        {{ t("bottom_alerts_filter_error") }}
+      </h4>
       <ul class="issues-list" data-testid="issues-list">
         <li v-for="issue in errors" :key="`${issue.code}-${anchor(issue)}`">
           <button
@@ -53,7 +56,9 @@ function anchor(issue: LocalizedIssue): string {
     </section>
 
     <section v-if="warnings.length > 0" class="issues-group" data-testid="issues-warnings">
-      <h4 class="issues-group__title">Warnings</h4>
+      <h4 class="issues-group__title">
+        {{ t("bottom_alerts_filter_warning") }}
+      </h4>
       <ul class="issues-list" data-testid="issues-list">
         <li v-for="issue in warnings" :key="`${issue.code}-${anchor(issue)}`">
           <button
@@ -110,7 +115,7 @@ function anchor(issue: LocalizedIssue): string {
   color: inherit;
   font: inherit;
   font-size: var(--ddb-text-body);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color var(--ddb-duration-fast) var(--ddb-easing);
 }

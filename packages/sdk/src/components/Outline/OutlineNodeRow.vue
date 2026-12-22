@@ -51,7 +51,7 @@ function commit(): void {
 <template>
   <div
     :class="[classes.row, current ? classes.current : '']"
-    :style="{ paddingLeft: `${row.depth * 14 + 6}px` }"
+    :style="{ paddingInlineStart: `${row.depth * 14 + 6}px` }"
     :data-testid="`outline-row-${row.node.id}`"
     :data-current="current ? 'true' : undefined"
     :title="row.node.altLabel"

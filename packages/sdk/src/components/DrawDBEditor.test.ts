@@ -161,6 +161,29 @@ describe("DrawDBEditor", () => {
     assert.equal(getLocale(), "en");
   });
 
+  it("marks the editor with the direction of the locale", async () => {
+    const wrapper = mountEditor({ locale: "en" });
+    const root = wrapper.find('[data-testid="drawdb-editor"]');
+    assert.equal(root.attributes("dir"), "ltr");
+
+    await wrapper.setProps({ locale: "ar" });
+    assert.equal(root.attributes("dir"), "rtl");
+    await wrapper.setProps({ locale: "fa" });
+    assert.equal(root.attributes("dir"), "rtl");
+    await wrapper.setProps({ locale: "he" });
+    assert.equal(root.attributes("dir"), "rtl");
+    await wrapper.setProps({ locale: "ur" });
+    assert.equal(root.attributes("dir"), "rtl");
+    await wrapper.setProps({ locale: "ug" });
+    assert.equal(root.attributes("dir"), "rtl");
+
+    // The left-to-right languages are marked as well, so a page that was
+    // turned around by an earlier locale comes back.
+    await wrapper.setProps({ locale: "en" });
+    assert.equal(root.attributes("dir"), "ltr");
+    assert.equal(getLocale(), "en");
+  });
+
   it("applies the initial value in the uncontrolled mode", () => {
     mountEditor({ initialValue: diagramFixture() });
     assert.equal(useDiagramStore().diagram.title, "shop");

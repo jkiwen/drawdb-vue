@@ -253,7 +253,7 @@ defineExpose({ openDialog, closeDialog });
 .ddb-editor__plugin-slot {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
 }
 
 .ddb-editor__edit-panel {

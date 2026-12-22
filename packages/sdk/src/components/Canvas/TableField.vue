@@ -233,7 +233,7 @@ function onRemove(event: Event): void {
           class="ddb-table__field-unique"
           data-testid="field-unique"
           :data-field-id="row.rowId"
-          title="Unique"
+          :title="t('unique')"
         >
           U
         </span>
@@ -242,7 +242,7 @@ function onRemove(event: Event): void {
           class="ddb-table__field-foreign"
           data-testid="field-foreign"
           :data-field-id="row.rowId"
-          title="Foreign key"
+          :title="t('foreign_key')"
         >
           FK
         </span>

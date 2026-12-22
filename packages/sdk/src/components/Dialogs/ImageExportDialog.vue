@@ -3,6 +3,7 @@ import { ref, watch } from "vue";
 import { exportDiagramJson } from "@drawdb/core";
 import { useDiagramStore } from "../../stores/diagram.ts";
 import { exportPng } from "../../composables/use-image-export.ts";
+import { t } from "../../i18n/index.ts";
 
 defineOptions({ name: "DrawDBImageExportDialog" });
 
@@ -103,7 +104,7 @@ function close(): void {
 
 <template>
   <div v-if="props.open" class="ddb-image-export" data-testid="image-export-dialog">
-    <h2 class="ddb-image-export__title">Export the image</h2>
+    <h2 class="ddb-image-export__title">{{ t("export_image") }}</h2>
     <div
       class="ddb-image-export__preview"
       data-testid="image-export-preview"

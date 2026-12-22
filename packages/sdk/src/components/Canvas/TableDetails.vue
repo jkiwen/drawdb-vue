@@ -11,6 +11,7 @@ import { computed } from "vue";
 import type { PropType } from "vue";
 import type { Table } from "@drawdb/core";
 import { useDiagramStore } from "../../stores/diagram.ts";
+import { t } from "../../i18n/index.ts";
 import ColorPicker from "../EditPanel/ColorPicker.vue";
 
 const props = defineProps({
@@ -33,7 +34,9 @@ function commitColor(color: string): void {
 <template>
   <div class="ddb-table__details" @pointerdown.stop>
     <div class="ddb-table__details-color-row">
-      <span class="ddb-table__details-label">Color</span>
+      <span class="ddb-table__details-label">
+        {{ t("edit_panel_appearance_color") }}
+      </span>
       <ColorPicker
         :value="table.color ?? ''"
         :disabled="locked"

@@ -16,6 +16,11 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* The diagram is a coordinate system, not a sentence: its tables and its
+     relationship lines are placed in pixels and never mirror, so the HTML
+     inside the foreign objects stays left to right even when the interface
+     around the canvas turns around. */
+  direction: ltr;
   background-color: #ffffff;
   background-image: radial-gradient(rgb(118, 118, 209) 1px, #ffffff 1px);
   background-size: var(--ddb-grid-size, 10px) var(--ddb-grid-size, 10px);

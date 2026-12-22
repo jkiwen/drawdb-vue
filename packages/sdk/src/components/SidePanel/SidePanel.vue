@@ -149,7 +149,7 @@ const tabProps = computed(() => {
   width: 100%;
   height: 100%;
   background: var(--ddb-surface);
-  border-right: 1px solid var(--ddb-border);
+  border-inline-end: 1px solid var(--ddb-border);
   position: relative;
   z-index: var(--ddb-z-panel);
 }
@@ -179,7 +179,7 @@ const tabProps = computed(() => {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ddb-text-muted);
-  padding-left: var(--ddb-space-1);
+  padding-inline-start: var(--ddb-space-1);
 }
 
 .side-panel__group-tabs {

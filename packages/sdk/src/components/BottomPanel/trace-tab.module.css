@@ -57,7 +57,7 @@
 .table th,
 .table td {
   padding: 3px var(--ddb-space-2, 8px);
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -77,13 +77,13 @@
 }
 
 .metricCell {
-  text-align: left;
+  text-align: start;
 }
 
 .numberCell {
-  text-align: right;
+  text-align: end;
 }
 
 .numberCell:first-child {
-  text-align: left;
+  text-align: start;
 }

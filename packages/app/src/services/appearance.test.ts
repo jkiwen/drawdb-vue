@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
+import { resolveDirection } from "@drawdb/vue-sdk";
 import {
   applyAppearance,
+  applyDirection,
   applyFontSize,
   applyTheme,
   clearAppearance,
+  documentLanguage,
   fontSizeTokens,
   resolveTheme,
   systemPrefersDark,
@@ -13,6 +16,7 @@ import {
 afterEach(() => {
   clearAppearance(document);
   document.documentElement.removeAttribute("style");
+  applyDirection("en", document);
 });
 
 describe("appearance resolution", () => {
@@ -40,6 +44,76 @@ describe("appearance resolution", () => {
     assert.equal(root.dataset.theme, "dark");
     assert.equal(applyTheme("auto", document, false), "light");
     assert.equal(root.dataset.theme, "light");
+  });
+});
+
+describe("the direction of the page", () => {
+  it("turns the document around for a right-to-left language", () => {
+    applyDirection("ar", document);
+    assert.equal(document.documentElement.dir, "rtl");
+    assert.equal(document.body.dir, "rtl");
+    assert.equal(document.documentElement.lang, "ar");
+
+    applyDirection("ug", document);
+    assert.equal(document.documentElement.dir, "rtl");
+    assert.equal(document.body.dir, "rtl");
+    assert.equal(document.documentElement.lang, "ug");
+
+    // The page comes back when the language does.
+    applyDirection("en", document);
+    assert.equal(document.documentElement.dir, "ltr");
+    assert.equal(document.body.dir, "ltr");
+    assert.equal(document.documentElement.lang, "en");
+  });
+
+  it("leaves every other language left to right", () => {
+    applyDirection("de", document);
+    assert.equal(document.documentElement.dir, "ltr");
+    assert.equal(document.documentElement.lang, "de");
+    applyDirection("xx-YY", document);
+    assert.equal(document.documentElement.dir, "ltr");
+    assert.equal(document.body.dir, "ltr");
+    // The page announces a language it does not know as english, the
+    // language it falls back to.
+    assert.equal(document.documentElement.lang, "en");
+  });
+
+  it("announces the language of the document in the standard BCP-47 code", () => {
+    // The files of the SDK are not all named after the standard code, and a
+    // browser only knows the standard one.
+    const cases: Record<string, string> = {
+      cz: "cs",
+      tm: "ta",
+      od: "or",
+      jp: "ja",
+      tl: "fil",
+      no: "no",
+      de: "de",
+      "zh-CN": "zh-CN",
+      "pt-BR": "pt-BR",
+      ar: "ar",
+    };
+    for (const [language, expected] of Object.entries(cases)) {
+      assert.equal(documentLanguage(language), expected, language);
+      applyDirection(language, document);
+      assert.equal(document.documentElement.lang, expected, language);
+      assert.equal(document.documentElement.dir, resolveDirection(language), language);
+    }
+
+    // A browser code that the SDK maps onto one of its files round-trips
+    // back to the same standard code.
+    assert.equal(documentLanguage("cs"), "cs");
+    assert.equal(documentLanguage("ta"), "ta");
+    assert.equal(documentLanguage("or"), "or");
+    assert.equal(documentLanguage("ja"), "ja");
+    assert.equal(documentLanguage("fil"), "fil");
+    assert.equal(documentLanguage("nb"), "no");
+
+    // Unknown and empty languages fall back to english.
+    assert.equal(documentLanguage("xx-YY"), "en");
+    assert.equal(documentLanguage(undefined), "en");
+    assert.equal(documentLanguage(null), "en");
+    assert.equal(documentLanguage(""), "en");
   });
 });
 

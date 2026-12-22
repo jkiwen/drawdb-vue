@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { getDirection, t } from "../../i18n/index.ts";
 import classes from "./ResizablePanel.module.css";
 
 /**
@@ -40,10 +41,26 @@ const panelStyle = computed(() => ({
 }));
 
 /**
- * The direction a drag moves the edge of the panel. Dragging away from the
- * canvas widens a left panel and shrinks a right one.
+ * The side of the screen the panel sits on.
+ *
+ * A right-to-left locale mirrors the row of the layout: the panel that comes
+ * first in the DOM is the one the user sees on the right. The `side` prop
+ * keeps naming the edge of the DOM the panel owns, which is what the layout
+ * and its CSS describe; a drag and the chevron answer to the edge the user
+ * sees, so they read this one.
  */
-const dragSign = computed(() => (props.side === "left" ? 1 : -1));
+const visualSide = computed<"left" | "right">(() => {
+  const mirrored = getDirection() === "rtl";
+  if (props.side === "left") return mirrored ? "right" : "left";
+  return mirrored ? "left" : "right";
+});
+
+/**
+ * The direction a drag moves the edge of the panel. Dragging away from the
+ * canvas widens a panel that sits on the left of the screen and shrinks one
+ * that sits on its right, in either locale.
+ */
+const dragSign = computed(() => (visualSide.value === "left" ? 1 : -1));
 
 function clamp(value: number): number {
   return Math.min(props.maxWidth, Math.max(props.minWidth, value));
@@ -116,13 +133,13 @@ function toggleCollapsed(): void {
     <button
       type="button"
       :class="classes.toggle"
-      :aria-label="collapsed ? 'Expand panel' : 'Collapse panel'"
+      :aria-label="collapsed ? t('panel_expand') : t('panel_collapse')"
       :aria-expanded="!collapsed"
       data-testid="panel-collapse-toggle"
       @click="toggleCollapsed"
     >
       <svg
-        :class="[classes.chevron, (side === 'right') !== collapsed && classes.chevronFlipped]"
+        :class="[classes.chevron, (visualSide === 'right') !== collapsed && classes.chevronFlipped]"
         viewBox="0 0 16 16"
         width="12"
         height="12"

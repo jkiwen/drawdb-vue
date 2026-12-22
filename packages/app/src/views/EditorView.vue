@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { createEmptyDiagram, type Diagram } from "@drawdb/core";
-import { DrawDBEditor, useSettingsStore } from "@drawdb/vue-sdk";
+import { DrawDBEditor, t, useSettingsStore } from "@drawdb/vue-sdk";
 import { useResolvedTheme } from "../composables/use-app-appearance.ts";
 import { getStorage } from "../services/storage.ts";
 import { downloadJsonText } from "../services/diagram-io.ts";
@@ -122,12 +122,12 @@ watch(id, load);
 <template>
   <section class="view editor" data-testid="editor-view">
     <div class="editor-toolbar" data-testid="editor-toolbar">
-      <span class="editor-toolbar__label">Diagram</span>
+      <span class="editor-toolbar__label">{{ t("diagram") }}</span>
       <button class="button ghost" type="button" data-testid="auto-layout" @click="autoLayout">
-        Auto layout
+        {{ t("auto_layout") }}
       </button>
       <button class="button ghost" type="button" data-testid="validate-diagram" @click="validate">
-        Validate
+        {{ t("validate_diagram") }}
       </button>
     </div>
     <DrawDBEditor

@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from "vue";
 import { setLocale, useSettingsStore } from "@drawdb/vue-sdk";
 import {
+  applyDirection,
   applyAppearance,
   clearAppearance,
   resolveTheme,
@@ -50,12 +51,14 @@ export function useAppAppearance(): { resolvedTheme: ComputedRef<ResolvedTheme> 
     () => {
       style();
       setLocale(settings.settings.language);
+      applyDirection(settings.settings.language, document);
     },
     { immediate: true },
   );
   onScopeDispose(() => {
     clearAppearance();
     setLocale("en");
+    applyDirection("en", document);
   });
   return { resolvedTheme };
 }

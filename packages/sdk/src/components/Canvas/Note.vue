@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import type { PropType } from "vue";
 import type { Note } from "@drawdb/core";
+import { t } from "../../i18n/index.ts";
 import { useDiagramStore } from "../../stores/diagram.ts";
 import { elementBounds, heldByLockedArea } from "../../utils/elements.ts";
 import { DEFAULT_NOTE_HEIGHT, DEFAULT_NOTE_WIDTH } from "./geometry.ts";
@@ -225,7 +226,7 @@ function onToggleLock(): void {
             class="ddb-note__lock"
             type="button"
             :data-testid="`note-lock-toggle-${note.id}`"
-            :title="locked ? 'Unlock the note' : 'Lock the note'"
+            :title="locked ? t('unlock_note') : t('lock_note')"
             @pointerdown.stop
             @click="onToggleLock"
           >
@@ -237,7 +238,7 @@ function onToggleLock(): void {
           class="ddb-note__content-input"
           :data-testid="`note-content-${note.id}`"
           :value="note.content"
-          placeholder="Write a note…"
+          :placeholder="t('note_placeholder')"
           @input="onContentInput"
           @blur="onCommitContent"
           @pointerdown="onContentPointerDown"

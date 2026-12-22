@@ -30,7 +30,7 @@
 
 .tables-tab__item {
   flex: 1;
-  text-align: left;
+  text-align: start;
   font-size: var(--ddb-text-body);
   min-height: var(--ddb-hit-target);
   padding: 0 var(--ddb-space-1);

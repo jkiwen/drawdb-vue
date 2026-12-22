@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import type { PropType } from "vue";
+import { computed, type PropType } from "vue";
 import type { Area } from "@drawdb/core";
+import { t } from "../../i18n/index.ts";
 import { DEFAULT_AREA_OPACITY, withOpacity } from "../../utils/elements.ts";
 import AreaDetails from "./AreaDetails.vue";
 import AreaLinkBadge from "./AreaLinkBadge.vue";
@@ -214,10 +214,10 @@ function onToggleDetails(event?: MouseEvent): void {
       :transform="`translate(${toggle.x} ${toggle.y})`"
       :data-testid="`area-toggle-${area.id}`"
       role="button"
-      :aria-label="collapsed ? 'Expand the area' : 'Collapse the area'"
+      :aria-label="collapsed ? t('expand_area') : t('collapse_area')"
       @pointerdown.stop      @click="onToggle"
     >
-      <title>{{ collapsed ? "Expand the area" : "Collapse the area" }}</title>
+      <title>{{ collapsed ? t("expand_area") : t("collapse_area") }}</title>
       <rect
         class="ddb-area__button-box ddb-area__toggle-box"
         :width="BUTTON_SIZE"
@@ -232,11 +232,11 @@ function onToggleDetails(event?: MouseEvent): void {
       :transform="`translate(${detailsButton.x} ${detailsButton.y})`"
       :data-testid="`area-details-toggle-${area.id}`"
       role="button"
-      aria-label="Edit the details of the area"
+      :aria-label="t('edit_area_details')"
       @pointerdown.stop
       @click="onToggleDetails"
     >
-      <title>Edit the details of the area</title>
+      <title>{{ t("edit_area_details") }}</title>
       <rect
         class="ddb-area__button-box"
         :width="BUTTON_SIZE"
@@ -253,11 +253,11 @@ function onToggleDetails(event?: MouseEvent): void {
       :transform="`translate(${lockButton.x} ${lockButton.y})`"
       :data-testid="`area-lock-toggle-${area.id}`"
       role="button"
-      :aria-label="locked ? 'Unlock the area' : 'Lock the area'"
+      :aria-label="locked ? t('unlock_area') : t('lock_area')"
       @pointerdown.stop
       @click="onToggleLock"
     >
-      <title>{{ locked ? "Unlock the area" : "Lock the area" }}</title>
+      <title>{{ locked ? t("unlock_area") : t("lock_area") }}</title>
       <rect
         class="ddb-area__button-box"
         :width="BUTTON_SIZE"

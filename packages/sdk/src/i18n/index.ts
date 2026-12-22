@@ -134,6 +134,13 @@ export const localeMessages: Record<string, Record<string, string>> = {
  *
  * The React application calls the simplified Chinese "zh", the browsers send
  * "zh-CN" and "zh-Hans"; the Japanese of the application is called "jp".
+ *
+ * A browser sends the standard BCP-47 code of a language, so the codes that
+ * differ from the file names of the SDK are mapped here as well: the Czech of
+ * the files is "cz" and not "cs", the Turkmen is "tm" and not "ta", the Odia
+ * is "od" and not "or", Norwegian is one file "no" for "nb" and "nn", and
+ * Filipino is spelled "tl" for Tagalog. Without these a browser that speaks
+ * one of them would silently fall back to English.
  */
 const ALIASES: Record<string, string> = {
   zh: "zh-CN",
@@ -146,6 +153,12 @@ const ALIASES: Record<string, string> = {
   ja: "jp",
   in: "id",
   iw: "he",
+  cs: "cz",
+  ta: "tm",
+  or: "od",
+  nb: "no",
+  nn: "no",
+  fil: "tl",
 };
 
 /**
@@ -252,6 +265,32 @@ export function setLocale(locale: string): void {
 /** The locale of the shared instance. */
 export function getLocale(): string {
   return shared.global.locale.value;
+}
+
+/**
+ * The locales the SDK writes from right to left.
+ *
+ * The words of these five languages run the other way, and an interface that
+ * stays left to right reads backwards around them. Every other locale of the
+ * SDK is written from left to right.
+ */
+const RTL_LOCALES: ReadonlySet<string> = new Set(["ar", "fa", "he", "ur", "ug"]);
+
+/** Whether a locale of the SDK is written from right to left. */
+export function isRTLLocale(locale: string | undefined | null): boolean {
+  return RTL_LOCALES.has(resolveLocale(locale));
+}
+
+/** The direction of the interface of a locale: `rtl` or `ltr`. */
+export function resolveDirection(
+  locale: string | undefined | null,
+): "rtl" | "ltr" {
+  return isRTLLocale(locale) ? "rtl" : "ltr";
+}
+
+/** The direction of the interface of the locale of the shared instance. */
+export function getDirection(): "rtl" | "ltr" {
+  return resolveDirection(getLocale());
 }
 
 /** Translates a key with the shared instance. */

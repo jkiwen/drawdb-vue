@@ -124,7 +124,7 @@
   color: inherit;
   font: inherit;
   font-size: var(--ddb-text-body, 13px);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 

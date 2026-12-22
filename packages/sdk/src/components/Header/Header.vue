@@ -3,6 +3,7 @@ import { NButton, NInput, NSelect, NSpace, NTag } from "naive-ui";
 import { computed, ref, watch } from "vue";
 import { useDiagramStore } from "../../stores/diagram.ts";
 import { useSaveStore } from "../../stores/save.ts";
+import { t } from "../../i18n/index.ts";
 import MenuBar from "./MenuBar.vue";
 import { DATABASE_OPTIONS } from "../../utils/database-options.ts";
 
@@ -86,8 +87,8 @@ function saveDiagram(): void {
           class="header__title"
           size="small"
           data-testid="diagram-title-input"
-          placeholder="Untitled diagram"
-          aria-label="Diagram title"
+          :placeholder="t('untitled_diagram')"
+          :aria-label="t('untitled_diagram')"
           @blur="commitTitle"
           @keyup.enter="commitTitle"
         />
@@ -161,7 +162,7 @@ function saveDiagram(): void {
   align-items: center;
   gap: var(--ddb-space-2);
   min-width: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
   flex-wrap: nowrap;
 }
 

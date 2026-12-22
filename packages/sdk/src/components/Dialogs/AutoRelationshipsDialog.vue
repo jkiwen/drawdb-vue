@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { inferRelationships } from "@drawdb/core";
 import type { Relationship } from "@drawdb/core";
 import { useDiagramStore } from "../../stores/diagram.ts";
+import { t } from "../../i18n/index.ts";
 
 defineOptions({ name: "DrawDBAutoRelationshipsDialog" });
 
@@ -51,7 +52,9 @@ function close(): void {
     class="ddb-auto-relationships"
     data-testid="auto-relationships-dialog"
   >
-    <h2 class="ddb-auto-relationships__title">Auto create relationships</h2>
+    <h2 class="ddb-auto-relationships__title">
+      {{ t("auto_create_relationships") }}
+    </h2>
     <p
       v-if="candidates.length === 0"
       class="ddb-auto-relationships__empty"

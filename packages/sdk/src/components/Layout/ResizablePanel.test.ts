@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { afterEach, describe, it } from "node:test";
 import { mount } from "@vue/test-utils";
+import { setLocale } from "../../i18n/index.ts";
 import ResizablePanel from "./ResizablePanel.vue";
 
 function mountPanel(props: Record<string, unknown> = {}) {
@@ -126,5 +127,53 @@ describe("ResizablePanel", () => {
     document.dispatchEvent(new MouseEvent("mouseup"));
     document.dispatchEvent(new MouseEvent("mousemove", { clientX: 320 }));
     assert.ok(!wrapper.emitted("update:width"));
+  });
+});
+
+describe("ResizablePanel in a right-to-left locale", () => {
+  // Every spec file shares one process, so the locale goes back to english.
+  afterEach(() => {
+    setLocale("en");
+  });
+
+  it("widens a left panel when its resizer is dragged to the left", () => {
+    setLocale("ar");
+    const wrapper = mountPanel({ side: "left", width: 280 });
+    dragResizer(wrapper, 280, 240);
+    const events = wrapper.emitted("update:width");
+    assert.ok(events && events.length > 0);
+    assert.equal(events[events.length - 1][0], 320);
+  });
+
+  it("shrinks a left panel when its resizer is dragged to the right", () => {
+    setLocale("he");
+    const wrapper = mountPanel({ side: "left", width: 280 });
+    dragResizer(wrapper, 280, 320);
+    const events = wrapper.emitted("update:width");
+    assert.ok(events && events.length > 0);
+    assert.equal(events[events.length - 1][0], 240);
+  });
+
+  it("widens a right panel when its resizer is dragged to the right", () => {
+    setLocale("fa");
+    const wrapper = mountPanel({
+      side: "right",
+      width: 320,
+      minWidth: 280,
+      maxWidth: 400,
+      defaultWidth: 320,
+    });
+    dragResizer(wrapper, 300, 340);
+    const events = wrapper.emitted("update:width");
+    assert.ok(events && events.length > 0);
+    assert.equal(events[events.length - 1][0], 360);
+  });
+
+  it("keeps naming the edge of the DOM the panel owns", () => {
+    setLocale("ar");
+    const wrapper = mountPanel({ side: "left" });
+    const panel = wrapper.find('[data-testid="resizable-panel"]');
+    // The layout and its CSS describe the edge of the DOM, not the screen.
+    assert.equal(panel.attributes("data-side"), "left");
   });
 });

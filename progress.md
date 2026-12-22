@@ -1135,3 +1135,12 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
    - `NODE_OPTIONS=--max-old-space-size=8192 pnpm e2e` 退出码 0：Chromium 60 passed（3.2m），含新增宽画布用例与原 `table-frame.spec.ts` 两例，无 failed / flaky。
    - `git diff --check` 退出码 0（仅 `Table.vue` 既有 CRLF 工作副本提示，无空白错误）；调试用 Vite 仍服务 `http://127.0.0.1:5173/`。
    - 最终工作树：`packages/sdk/src/components/Canvas/Canvas.vue`、`LogicalTable.vue`、`Table.vue`、`canvas.css`、`progress.md`、新增 `canvas-viewport-culling.test.ts`、`canvas-viewport.spec.ts`、`table-frame.spec.ts`；未提交、未推送。
+
+### 多语言全量修正与 i18n 维护规则沉淀（2026-12-22，AgentTeams `i18n-fix`，11 任务）
+
+用户先令审计 SDK 多语言现状，再令「修正全部问题」，由 5 成员团队分批完成，最后按用户要求提交并沉淀规则文档。
+
+1. **修正范围**：(a) t1 P1 漏改——`Header.vue` 标题输入与 `TemplateView.vue` 改用已有键 `untitled_diagram`/`templates`，`i18n/index.ts` 的 `ALIASES` 补 `cs→cz、ta→tm、or→od、nb/nn→no、fil→tl`（此前浏览器标准码回落英文），`docs/plan.md` 口径 36→51 locale；(b) t2 Canvas 硬编码——`Area/AreaDetails/Note/TableField/TableHeader/ResizablePanel` 共 19 处字面英文改走 `t()`，两份重复 `ERROR_MESSAGES` 合并为 `i18n/area-errors.ts`，16 新键×51 语言；(c) t3 RTL——`isRTLLocale/resolveDirection/getDirection`、`DrawDBEditor` 根 `:dir`、16 个样式文件改逻辑属性（canvas.css 坐标系刻意保持 LTR）、`ResizablePanel` 拖拽镜像、app `applyDirection` 同步 `documentElement`/`body`；(d) t6 `documentElement.lang` 同步（`DOCUMENT_LANGUAGES` 标准码映射 cz→cs 等）；(e) t4 tl.json 同值 97→62（补译 38 条真他加禄语，保留品牌/DB 术语/借词）；(f) t7 zh-CN 主 locale 17 处英文整句补译（`sql_header`、`default_type_mismatch` 等）；(g) t8/t11 残留 11 处文本节点 + `EditorView` 两按钮；(h) t9 Header 菜单 33 标签接入 i18n（`types.ts` label 全改键，18 复用 + 15 新键），`Header.test.ts` 新增 51 locale ×33 标签全译断言与英文原文 e2e 契约断言。
+2. **教训与约束**：t4 连续 3 次死于提供商 `PI_AI_ERROR (repetition_truncation)`，改由新成员分批写临时文件、聊天只报进度后成功——长清单类任务不要让单回合输出整表；改 51 个 locale 的任务必须串行（t4 依赖 t2、t9 依赖 t7+t8），并发写会互相覆盖；i18n 测试是 `node:test`，直接 `vitest run` 报 "No test suite found"，必须走 `scripts/run-tests.mjs`。
+3. **规则沉淀**：新增 `docs/i18n-maintenance.md`（位置索引、硬规则、51 文件批量改写安全流程、locale 码与别名、RTL 规则、验证命令与本机构建环境要点、允许残留的英文清单），根 `AGENTS.md` 快查表加链接；`.gitignore` 增 `.tmp-build/`。
+4. **最终实测门禁（t10 收口，退出码全 0）**：`pnpm typecheck` 0；`run-tests.mjs` `tests 1805` / `pass 1804` / `fail 0` / `skipped 1`；`pnpm build`（`NODE_OPTIONS=--max-old-space-size=8192` + `TMP/TEMP` 指向工作区 `.tmp-build`，`turbo --force` 真实重建）4 successful / 0 cached；`pnpm e2e` 60 passed / 0 failed；keyset 复核 51 文件 / en 739 键 / 0 漂移 / 0 占位符失配 / 0 空值；grep 复核全部清单硬编码 0 残留（仅剩品牌名 `drawDB` 与单字符 `placeholder="W"/"H"`）。已按用户要求提交。

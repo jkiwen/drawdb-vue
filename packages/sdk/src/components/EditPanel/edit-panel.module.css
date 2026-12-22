@@ -23,7 +23,7 @@
   color: var(--ddb-fg-muted, #808080);
   font: inherit;
   font-weight: 600;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -47,7 +47,7 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .group-caret {
@@ -206,7 +206,7 @@
   font: inherit;
   font-size: 11px;
   line-height: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -606,7 +606,7 @@
   display: flex;
   align-items: stretch;
   gap: 4px;
-  padding-right: 4px;
+  padding-inline-end: 4px;
   border-bottom: 1px solid var(--ddb-border, #3c3c3c);
 }
 .field-tools .overview {

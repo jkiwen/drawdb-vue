@@ -4,7 +4,11 @@ import {
   LANGUAGES,
   availableLocales,
   createI18n,
+  getDirection,
+  isRTLLocale,
   localeMessages,
+  resolveDirection,
+  resolveLocale,
   setLocale,
   t,
 } from "./index.ts";
@@ -39,6 +43,28 @@ describe("the translations of the SDK", () => {
   it("resolves the chinese locale of the browser", async () => {
     const i18n = await createI18n("zh");
     assert.equal(i18n.global.locale.value, "zh-CN");
+  });
+
+  it("maps the standard browser codes onto the files of the SDK", () => {
+    // The browser sends the BCP-47 code, the files of the SDK are named after
+    // the codes of the React application; without the map these fall back to
+    // English even though a translation exists.
+    assert.equal(resolveLocale("cs"), "cz");
+    assert.equal(resolveLocale("ta"), "tm");
+    assert.equal(resolveLocale("or"), "od");
+    assert.equal(resolveLocale("nb"), "no");
+    assert.equal(resolveLocale("nn"), "no");
+    assert.equal(resolveLocale("fil"), "tl");
+  });
+
+  it("keeps the locales that are already spelled the way the browser sends them", () => {
+    assert.equal(resolveLocale("cz"), "cz");
+    assert.equal(resolveLocale("tm"), "tm");
+    assert.equal(resolveLocale("od"), "od");
+    assert.equal(resolveLocale("no"), "no");
+    assert.equal(resolveLocale("tl"), "tl");
+    // An unknown language still falls back to English.
+    assert.equal(resolveLocale("xx"), "en");
   });
 
   it("offers every locale of the application", () => {
@@ -101,5 +127,49 @@ describe("the translations of the SDK", () => {
     assert.equal(i18n.global.t("scope_tables", { count: 1 }), "1 tabulka");
     assert.equal(i18n.global.t("scope_tables", { count: 3 }), "3 tabulky");
     assert.equal(i18n.global.t("scope_tables", { count: 22 }), "22 tabulek");
+  });
+});
+
+describe("the direction of the interface of the SDK", () => {
+  beforeEach(() => {
+    setLocale("en");
+  });
+
+  it("writes the five right-to-left languages of the SDK from right to left", () => {
+    for (const code of ["ar", "fa", "he", "ur", "ug"]) {
+      assert.ok(availableLocales.includes(code), `${code} has a file of its own`);
+      assert.equal(isRTLLocale(code), true, code);
+      assert.equal(resolveDirection(code), "rtl", code);
+    }
+  });
+
+  it("reads the direction of a locale with a region or an alias", () => {
+    assert.equal(resolveDirection("ar-EG"), "rtl");
+    assert.equal(resolveDirection("fa-AF"), "rtl");
+    assert.equal(resolveDirection("he-IL"), "rtl");
+    assert.equal(resolveDirection("ur-PK"), "rtl");
+    assert.equal(resolveDirection("ug-CN"), "rtl");
+    // The old spelling of Hebrew a browser still sends.
+    assert.equal(resolveDirection("iw"), "rtl");
+  });
+
+  it("keeps every other locale left to right", () => {
+    assert.equal(resolveDirection("en"), "ltr");
+    assert.equal(resolveDirection("de"), "ltr");
+    assert.equal(resolveDirection("zh-CN"), "ltr");
+    assert.equal(resolveDirection("xx-YY"), "ltr");
+    assert.equal(resolveDirection(undefined), "ltr");
+    assert.equal(resolveDirection(null), "ltr");
+    assert.equal(isRTLLocale("en"), false);
+  });
+
+  it("follows the locale of the shared instance", () => {
+    assert.equal(getDirection(), "ltr");
+    setLocale("ar");
+    assert.equal(getDirection(), "rtl");
+    setLocale("ur");
+    assert.equal(getDirection(), "rtl");
+    setLocale("en");
+    assert.equal(getDirection(), "ltr");
   });
 });

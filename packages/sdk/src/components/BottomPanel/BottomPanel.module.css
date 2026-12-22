@@ -163,7 +163,7 @@
   color: inherit;
   font: inherit;
   font-size: var(--ddb-text-body, 13px);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -191,7 +191,7 @@
 /* The one-time toast of ruling Q9. */
 .toast {
   position: absolute;
-  right: var(--ddb-space-3, 12px);
+  inset-inline-end: var(--ddb-space-3, 12px);
   bottom: calc(100% + var(--ddb-space-2, 8px));
   display: flex;
   align-items: center;

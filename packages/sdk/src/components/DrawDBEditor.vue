@@ -23,7 +23,7 @@ import { useEditorPlugins } from "../composables/use-editor-plugins.ts";
 import { useEditorSync } from "../composables/use-editor-sync.ts";
 import { usePanelHotkeys } from "../composables/use-panel-hotkeys.ts";
 import { resolvePinia } from "../composables/pinia.ts";
-import { setLocale } from "../i18n/index.ts";
+import { getLocale, resolveDirection, setLocale } from "../i18n/index.ts";
 import { useDialogStore } from "../stores/dialogs.ts";
 import { useImportWizardStore } from "../stores/import-wizard.ts";
 import { useImportEntry } from "../composables/use-import-entry.ts";
@@ -264,10 +264,12 @@ defineExpose({
 </script>
 
 <template>
+  <!-- The interface turns around with the language of the host application. -->
   <NConfigProvider
     :theme="theme"
     class="ddb-editor"
     data-testid="drawdb-editor"
+    :dir="resolveDirection(getLocale())"
     @dragover.prevent
     @drop.prevent="onDrop"
   >

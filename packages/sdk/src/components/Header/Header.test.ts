@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import Header from "./Header.vue";
+import { DEFAULT_MENU_GROUPS } from "./types.ts";
 import { naive } from "../../../../../scripts/naive-ui-mock.mjs";
 import { useDiagramStore } from "../../stores/diagram.ts";
 import { availableLocales, getLocale, localeMessages, setLocale } from "../../i18n/index.ts";
@@ -122,4 +123,106 @@ test("returns focus to the menu trigger before reporting the comparison selectio
   assert.deepEqual(wrapper.emitted("menu"), [["file:compare-erwin"]]);
   assert.equal(document.activeElement, trigger);
   wrapper.unmount();
+});
+
+test("every menu entry is translated in every locale", async () => {
+  const { wrapper } = mountHeader();
+  try {
+    for (const locale of availableLocales) {
+      setLocale(locale);
+      await nextTick();
+      const dropdowns = wrapper.findAllComponents({ name: "NDropdown" });
+      assert.equal(dropdowns.length, DEFAULT_MENU_GROUPS.length, locale);
+      for (const [index, group] of DEFAULT_MENU_GROUPS.entries()) {
+        const trigger = wrapper.find(`[data-testid="menu-${group.key}"]`);
+        assert.equal(
+          trigger.text().trim(),
+          localeMessages[locale][group.label],
+          `${locale}: group ${group.key}`,
+        );
+        const options = dropdowns[index].props("options") as { key: string; label: string }[];
+        assert.equal(options.length, group.items.length, `${locale}: group ${group.key}`);
+        for (const [position, item] of group.items.entries()) {
+          const translated = localeMessages[locale][item.label];
+          assert.equal(typeof translated, "string", `${locale}: ${item.label}`);
+          assert.ok(translated.length > 0, `${locale}: ${item.label} is empty`);
+          assert.notEqual(translated, item.label, `${locale}: ${item.label} is not translated`);
+          assert.equal(options[position].key, item.key, `${locale}: ${group.key}/${item.key}`);
+          assert.equal(
+            options[position].label,
+            translated,
+            `${locale}: ${group.key}/${item.key}`,
+          );
+        }
+      }
+    }
+    assert.equal(availableLocales.length, 51);
+  } finally {
+    setLocale("en");
+    wrapper.unmount();
+  }
+});
+
+test("the English menu keeps the wording the end-to-end tests click", async () => {
+  // The end-to-end specs open the menu with getByText, so the English values
+  // of the keys below are part of the contract and must not be reworded.
+  const expected: Record<string, string> = {
+    file: "File",
+    edit: "Edit",
+    view: "View",
+    help: "Help",
+    "file:new": "New diagram",
+    "file:open": "Open",
+    "file:save": "Save",
+    "file:import-sql": "Import SQL",
+    "file:import-dbml": "Import DBML",
+    "file:import-json": "Import JSON",
+    "file:import-erwin": "Import erwin XML",
+    "file:compare-erwin": "Compare erwin with database",
+    "file:export-sql": "Export SQL",
+    "file:export-dbml": "Export DBML",
+    "file:export-json": "Export JSON",
+    "file:export-png": "Export PNG",
+    "file:toggle-fullscreen": "Fullscreen",
+    "edit:add-table": "Add table",
+    "edit:add-relationship": "Add relationship",
+    "edit:add-note": "Add note",
+    "edit:add-area": "Add area",
+    "edit:auto-layout": "Auto layout",
+    "edit:auto-relationships": "Auto create relationships",
+    "edit:delete": "Delete selection",
+    "view:zoom-in": "Zoom in",
+    "view:zoom-out": "Zoom out",
+    "view:reset-view": "Reset view",
+    "view:toggle-grid": "Toggle grid",
+    "view:toggle-sidebar": "Toggle side panel",
+    "view:toggle-view-mode": "Toggle view mode",
+    "view:validate": "Validate diagram",
+    "help:documentation": "Documentation",
+    "help:about": "About drawDB",
+  };
+  const { wrapper } = mountHeader();
+  try {
+    setLocale("en");
+    await nextTick();
+    const dropdowns = wrapper.findAllComponents({ name: "NDropdown" });
+    for (const [index, group] of DEFAULT_MENU_GROUPS.entries()) {
+      assert.equal(
+        wrapper.find(`[data-testid="menu-${group.key}"]`).text().trim(),
+        expected[group.key],
+        `group ${group.key}`,
+      );
+      const options = dropdowns[index].props("options") as { key: string; label: string }[];
+      for (const item of group.items) {
+        assert.equal(
+          options.find((option) => option.key === item.key)?.label,
+          expected[`${group.key}:${item.key}`],
+          `${group.key}/${item.key}`,
+        );
+      }
+    }
+  } finally {
+    setLocale("en");
+    wrapper.unmount();
+  }
 });

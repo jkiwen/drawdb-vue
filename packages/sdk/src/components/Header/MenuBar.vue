@@ -9,7 +9,9 @@ import type { MenuBarGroup } from "./types.ts";
  * The menu bar of the editor.
  *
  * The entries are described by the `groups` property, the component itself
- * only reports the selected entry through the `select` event.
+ * only reports the selected entry through the `select` event. The labels of
+ * the groups and of the entries are i18n keys, resolved here, so that the
+ * menu follows the language of the editor.
  */
 const props = defineProps({
   groups: {
@@ -27,11 +29,8 @@ const bar = ref<HTMLElement | null>(null);
 const localizedGroups = computed(() =>
   props.groups.map((group) => ({
     ...group,
-    items: group.items.map((item) =>
-      item.key === "compare-erwin"
-        ? { ...item, label: t("erwin_compare_title") }
-        : item,
-    ),
+    label: t(group.label),
+    items: group.items.map((item) => ({ ...item, label: t(item.label) })),
   })),
 );
 

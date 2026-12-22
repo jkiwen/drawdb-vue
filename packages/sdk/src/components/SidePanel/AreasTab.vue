@@ -2,11 +2,10 @@
 import { computed, reactive, ref } from "vue";
 import { NButton, NEmpty, NInput, NTag } from "naive-ui";
 import {
-  AREA_DESCRIPTION_MAX_LENGTH,
-  AREA_NAME_MAX_LENGTH,
   validateAreaProps,
 } from "@drawdb/core";
 import type { Area, AreaPropsIssueCode } from "@drawdb/core";
+import { areaErrorMessages } from "../../i18n/area-errors.ts";
 import { useDiagramStore } from "../../stores/diagram.ts";
 import { useUIStore } from "../../stores/ui.ts";
 import { t } from "../../i18n/index.ts";
@@ -17,12 +16,6 @@ const diagram = useDiagramStore();
 const ui = useUIStore();
 
 const areas = computed(() => diagram.areas);
-
-const ERROR_MESSAGES: Record<AreaPropsIssueCode, string> = {
-  name_required: "The name of the area is required.",
-  name_too_long: `The name of the area is limited to ${AREA_NAME_MAX_LENGTH} characters.`,
-  description_too_long: `The description of the area is limited to ${AREA_DESCRIPTION_MAX_LENGTH} characters.`,
-};
 
 /** The id of the area whose name and description are being edited. */
 const editingId = ref<string | null>(null);
@@ -140,7 +133,7 @@ function saveEdit(): void {
             class="entity-tab__error"
             :data-testid="`area-error-${area.id}`"
           >
-            {{ errors.map((code) => ERROR_MESSAGES[code]).join(" ") }}
+            {{ areaErrorMessages(errors) }}
           </p>
           <div class="entity-tab__actions">
             <NButton

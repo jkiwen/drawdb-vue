@@ -50,11 +50,11 @@
 }
 
 .left .resizer {
-  right: -3px;
+  inset-inline-end: -3px;
 }
 
 .right .resizer {
-  left: -3px;
+  inset-inline-start: -3px;
 }
 
 .resizer:hover {
@@ -81,15 +81,17 @@
 }
 
 .left .toggle {
-  right: -14px;
-  border-radius: 0 6px 6px 0;
-  border-left: none;
+  inset-inline-end: -14px;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+  border-inline-start: none;
 }
 
 .right .toggle {
-  left: -14px;
-  border-radius: 6px 0 0 6px;
-  border-right: none;
+  inset-inline-start: -14px;
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
+  border-inline-end: none;
 }
 
 .toggle:hover {

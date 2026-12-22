@@ -991,7 +991,7 @@ git commit -m "feat(sdk): add physical/logical view mode"
 - Test: `packages/sdk/src/i18n/index.test.ts`
 
 **Interfaces:**
-- Produces: `createI18n(locale)` function returning Vue I18n instance; 36 locale JSON files.
+- Produces: `createI18n(locale)` function returning Vue I18n instance; 51 locale JSON files.
 
 - [x] **Step 1: Write the failing test**
 
