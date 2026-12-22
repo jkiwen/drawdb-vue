@@ -4,7 +4,7 @@ import { createPinia } from "pinia";
 import { mount } from "@vue/test-utils";
 import { createMemoryHistory } from "vue-router";
 import { MemoryStorageAdapter, createEmptyDiagram } from "@drawdb/core";
-import { DrawDBEditor } from "@drawdb/vue-sdk";
+import { DrawDBEditor, LANGUAGES, getLocale, setLocale } from "@drawdb/vue-sdk";
 import { naive } from "../../../../scripts/naive-ui-mock.mjs";
 import App from "../App.vue";
 import { createAppRouter } from "../router/index.ts";
@@ -142,6 +142,29 @@ test("the menu of the editor opens the documentation", async () => {
   }
 
   assert.deepEqual(opened, ["https://drawdb.app"]);
+});
+
+test("the toolbar of the editor switches the language", async () => {
+  const { wrapper } = await mountEditor();
+  setLocale("en");
+
+  const select = wrapper.find('[data-testid="editor-language"] select');
+  assert.equal(select.exists(), true);
+  assert.equal(select.findAll("option").length, LANGUAGES.length);
+
+  await select.setValue("zh-CN");
+  await settle();
+
+  // The labels of the toolbar follow the new locale right away.
+  assert.equal(getLocale(), "zh-CN");
+  assert.match(wrapper.find('[data-testid="auto-layout"]').text(), /自动布局/);
+  assert.equal(
+    (wrapper.find('[data-testid="editor-language"] select').element as HTMLSelectElement)
+      .value,
+    "zh-CN",
+  );
+
+  setLocale("en");
 });
 
 test("the export of the editor downloads the diagram as json", async () => {

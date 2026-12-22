@@ -96,4 +96,25 @@ test.describe("the language of the editor", () => {
 
     expect(missing).toEqual([]);
   });
+
+  test("switches the language from the toolbar of the editor", async ({
+    page,
+  }) => {
+    await openEditor(page, "i18n-3");
+
+    const language = page.getByTestId("editor-language").locator("select");
+    await expect(language).toBeVisible();
+    await expect(language.locator("option")).toHaveCount(LANGUAGES.length);
+    await expect(language).toHaveValue("en");
+    await expect(page.getByTestId("auto-layout")).toHaveText("Auto layout");
+
+    await language.selectOption("zh-CN");
+
+    await expect(language).toHaveValue("zh-CN");
+    await expect(page.getByTestId("auto-layout")).toHaveText("自动布局");
+    await expect(page.getByTestId("validate-diagram")).toHaveText("校验图表");
+
+    await language.selectOption("en");
+    await expect(page.getByTestId("auto-layout")).toHaveText("Auto layout");
+  });
 });

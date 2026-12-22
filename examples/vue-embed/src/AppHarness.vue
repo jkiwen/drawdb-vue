@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { DrawDBEditor } from "@drawdb/vue-sdk";
+import { DrawDBEditor, LANGUAGES, setLocale } from "@drawdb/vue-sdk";
 import type { Diagram } from "@drawdb/core";
 import AppHost from "./AppHost.vue";
 
@@ -168,6 +168,29 @@ const diagram = ref<Diagram | undefined>({
 const saved = ref(false);
 const log = ref<string[]>([]);
 
+/**
+ * The locale of the SDK editor.
+ *
+ * The harness has no preferences dialog of its own, so the language switch
+ * lives in the test panel: it is what makes the 51 translations testable by
+ * hand on this page.
+ */
+const language = ref("en");
+
+const languageOptions = LANGUAGES.map((entry) => ({
+  value: entry.code,
+  label:
+    entry.nativeName === entry.name
+      ? entry.nativeName
+      : `${entry.nativeName} · ${entry.name}`,
+}));
+
+/** Applies the chosen language to the SDK editor below. */
+function changeLanguage(event: Event): void {
+  language.value = (event.target as HTMLSelectElement).value;
+  setLocale(language.value);
+}
+
 const tableCount = computed(() => diagram.value?.tables.length ?? 0);
 const relationshipCount = computed(
   () => diagram.value?.relationships.length ?? 0,
@@ -271,6 +294,24 @@ function record(message: string): void {
           </div>
 
           <div class="control-group">
+            <span class="control-group__label">Language</span>
+            <select
+              class="control control--language"
+              data-testid="test-language"
+              :value="language"
+              @change="changeLanguage"
+            >
+              <option
+                v-for="option in languageOptions"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+
+          <div class="control-group">
             <span class="control-group__label">State</span>
             <span class="readout" data-testid="test-readout">
               {{ tableCount }} tables · {{ relationshipCount }} relations
@@ -314,6 +355,7 @@ function record(message: string): void {
             v-model="diagram"
             database="mysql"
             :auto-save="false"
+            :locale="language"
             @save="saved = true; record('The editor emitted save.')"
           />
         </div>
@@ -595,6 +637,11 @@ function record(message: string): void {
 
 .control:hover {
   background: #f4f5f7;
+}
+
+.control--language {
+  min-width: 200px;
+  cursor: pointer;
 }
 
 .control--primary {

@@ -1144,3 +1144,12 @@ progress.md 此前挂着的「自定义类型的物化与内联之争、以及�
 2. **教训与约束**：t4 连续 3 次死于提供商 `PI_AI_ERROR (repetition_truncation)`，改由新成员分批写临时文件、聊天只报进度后成功——长清单类任务不要让单回合输出整表；改 51 个 locale 的任务必须串行（t4 依赖 t2、t9 依赖 t7+t8），并发写会互相覆盖；i18n 测试是 `node:test`，直接 `vitest run` 报 "No test suite found"，必须走 `scripts/run-tests.mjs`。
 3. **规则沉淀**：新增 `docs/i18n-maintenance.md`（位置索引、硬规则、51 文件批量改写安全流程、locale 码与别名、RTL 规则、验证命令与本机构建环境要点、允许残留的英文清单），根 `AGENTS.md` 快查表加链接；`.gitignore` 增 `.tmp-build/`。
 4. **最终实测门禁（t10 收口，退出码全 0）**：`pnpm typecheck` 0；`run-tests.mjs` `tests 1805` / `pass 1804` / `fail 0` / `skipped 1`；`pnpm build`（`NODE_OPTIONS=--max-old-space-size=8192` + `TMP/TEMP` 指向工作区 `.tmp-build`，`turbo --force` 真实重建）4 successful / 0 cached；`pnpm e2e` 60 passed / 0 failed；keyset 复核 51 文件 / en 739 键 / 0 漂移 / 0 占位符失配 / 0 空值；grep 复核全部清单硬编码 0 残留（仅剩品牌名 `drawDB` 与单字符 `placeholder="W"/"H"`）。已按用户要求提交。
+
+### 测试页面补语言切换入口（2026-12-22）
+
+用户反馈 SDK 与 APP 测试页面没有语言切换按钮、无法人工测试。两处入口此前都缺：语言选择只存在于首页的 PreferencesDialog，编辑器页没有；example harness 完全没有。
+
+1. **APP**：`packages/app/src/views/EditorView.vue` 工具栏新增语言 `<select>`（`data-testid="editor-language"`，51 选项，标签与 PreferencesDialog 一致），变更走 `settings.update({language})` + `setLocale()`，沿用 `useAppAppearance` 监听器同步 `documentElement.lang/dir`；样式在 `packages/app/src/styles.css`（`.editor-toolbar__language` 推到行尾、`.editor-toolbar__select` 复用 preferences 的 select 基样式）。
+2. **SDK harness**：`examples/vue-embed/src/AppHarness.vue` 测试面板新增 Language 下拉（`data-testid="test-language"`），直接 `setLocale()` 并把 `:locale` 绑到同一 ref，页面切换/组件重挂载不会回跳英文；harness 是宿主自有英文 UI，标签不走 i18n。
+3. **回归**：`EditorView.test.ts` 新增工具栏切换用例（51 选项、切 zh-CN 后按钮文案变「自动布局」、值回写）；`e2e/i18n.spec.ts` 新增真浏览器用例（en→zh-CN→en 双向断言，`validate_diagram` = 校验图表）。
+4. **实测门禁（全 0）**：`pnpm typecheck`；`run-tests.mjs` `tests 1806 / pass 1805 / fail 0 / skipped 1`；`pnpm e2e` `61 passed`（基线 60+1）；`pnpm build`（8G 堆 + TMP 指向 `.tmp-build`）4 successful。另用一次性 Playwright 探针实测 harness：51 选项、切 zh-CN 中文出现、切 ar 出现阿拉伯文且编辑器根 `dir=rtl`、切回 en 恢复，探针用后已删。开发服务：harness `localhost:5173`、standalone app `127.0.0.1:5174`。未提交。

@@ -2,7 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { createEmptyDiagram, type Diagram } from "@drawdb/core";
-import { DrawDBEditor, t, useSettingsStore } from "@drawdb/vue-sdk";
+import {
+  DrawDBEditor,
+  LANGUAGES,
+  setLocale,
+  t,
+  useSettingsStore,
+} from "@drawdb/vue-sdk";
 import { useResolvedTheme } from "../composables/use-app-appearance.ts";
 import { getStorage } from "../services/storage.ts";
 import { downloadJsonText } from "../services/diagram-io.ts";
@@ -38,6 +44,29 @@ interface EditorInstance {
 const editor = ref<EditorInstance | undefined>(undefined);
 
 const id = computed(() => String(route.params.id ?? ""));
+
+/** The choices of the language switch of the toolbar, labelled like the preferences dialog. */
+const languageOptions = computed(() =>
+  LANGUAGES.map((language) => ({
+    value: language.code,
+    label:
+      language.nativeName === language.name
+        ? language.nativeName
+        : `${language.nativeName} · ${language.name}`,
+  })),
+);
+
+/**
+ * Switches the language of the editor from the toolbar.
+ *
+ * The preferences dialog only exists on the home view, so the editor needs
+ * its own switch: manual i18n testing happens on this page.
+ */
+function setLanguage(event: Event): void {
+  const language = (event.target as HTMLSelectElement).value;
+  settings.update({ language });
+  setLocale(language);
+}
 
 /**
  * The bridge the end to end tests drive the editor with.
@@ -129,6 +158,22 @@ watch(id, load);
       <button class="button ghost" type="button" data-testid="validate-diagram" @click="validate">
         {{ t("validate_diagram") }}
       </button>
+      <label class="editor-toolbar__language" data-testid="editor-language">
+        <span class="editor-toolbar__label">{{ t("language") }}</span>
+        <select
+          class="editor-toolbar__select"
+          :value="settings.settings.language"
+          @change="setLanguage"
+        >
+          <option
+            v-for="option in languageOptions"
+            :key="option.value"
+            :value="option.value"
+          >
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
     </div>
     <DrawDBEditor
       v-if="ready && diagram"

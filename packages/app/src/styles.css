@@ -211,6 +211,27 @@ body {
   text-transform: uppercase;
 }
 
+/* The language switch of the toolbar: pushed to the end so it never crowds the actions. */
+.editor-toolbar__language {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.editor-toolbar__select {
+  min-height: 28px;
+  min-width: 180px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
